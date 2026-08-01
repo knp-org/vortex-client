@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    GlassButton, GlassHeading, GlassText, GlassSpinner,
+    GlassButton, GlassCard, GlassHeading, GlassText, GlassSpinner,
     IconChevronDown, IconPlaySolid,
 } from '@knp-org/liquid-glass-ui';
 import { SeriesDetail, Episode } from '@/types';
@@ -44,7 +44,7 @@ export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
                         </GlassButton>
 
                         {isSeasonOpen && (
-                            <div className="absolute top-full right-0 mt-2 w-48 bg-black/90 backdrop-blur-glass border border-outline rounded-xl overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.1)] font-label">
+                            <GlassCard className="absolute top-full right-0 mt-2 w-48 p-0 rounded-xl overflow-hidden font-label z-40">
                                 {series.seasons.map((season) => (
                                     <button
                                         key={season.season_number}
@@ -57,7 +57,7 @@ export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
                                         Season {season.season_number}
                                     </button>
                                 ))}
-                            </div>
+                            </GlassCard>
                         )}
                     </div>
                 )}
@@ -84,9 +84,9 @@ export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
                                     )}
                                     {/* Play overlay */}
                                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+                                        <GlassCard className="w-10 h-10 p-0 rounded-full flex items-center justify-center">
                                             <IconPlaySolid size={20} glow={false} className="ml-0.5" />
-                                        </div>
+                                        </GlassCard>
                                     </div>
                                 </div>
                                 <div className="px-1">

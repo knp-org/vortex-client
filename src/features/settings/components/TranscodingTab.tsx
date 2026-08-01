@@ -1,6 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { GlassButton, GlassInput, GlassSelect, GlassToggle, GlassHeading, GlassText, GlassTooltip } from '@knp-org/liquid-glass-ui';
-import { Server, Monitor, Cpu, Activity } from 'lucide-react';
+import {
+    GlassButton,
+    GlassHeading,
+    GlassInput,
+    GlassSelect,
+    GlassText,
+    GlassToggle,
+    GlassTooltip,
+    IconActivity,
+    IconCpu,
+    IconMonitor,
+    IconServer
+} from '@knp-org/liquid-glass-ui';
 import { TranscodeSettings } from '@/types';
 import { settingsService } from '@/services';
 
@@ -60,10 +71,10 @@ export const TranscodingTab: React.FC = () => {
     };
 
     const encoderIcon = (encoder: string) =>
-        encoder.includes("NVIDIA") ? <Monitor size={16} /> :
-            encoder.includes("Intel") ? <Cpu size={16} /> :
-                encoder.includes("VAAPI") ? <Server size={16} /> :
-                    encoder.includes("Software") ? <Activity size={16} /> : null;
+        encoder.includes("NVIDIA") ? <IconMonitor size={16} /> :
+            encoder.includes("Intel") ? <IconCpu size={16} /> :
+                encoder.includes("VAAPI") ? <IconServer size={16} /> :
+                    encoder.includes("Software") ? <IconActivity size={16} /> : null;
 
     const encoderDescription = (encoder: string) =>
         encoder.includes("Auto") ? "Automatically select the best available hardware encoder." :

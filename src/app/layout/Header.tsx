@@ -1,8 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {
+    GlassCard,
+    GlassDivider,
+    GlassSearch,
+    GlassSpinner,
+    GlassText,
+    IconFilm,
+    IconLogOut,
+    IconSettings,
+    IconTv
+} from '@knp-org/liquid-glass-ui';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '@/shared/ui/Logo';
 import { useAuth } from '@/features/auth';
-import { Search, Film, Tv, X, LogOut, Settings } from 'lucide-react';
 import { resolveImageUrl, api } from '@/services';
 
 interface SearchResult {
@@ -71,7 +81,7 @@ export const Header: React.FC = () => {
     };
 
     return (
-        <header className="h-16 w-full max-w-6xl px-6 flex items-center justify-between bg-surface/80 backdrop-blur-dock rounded-2xl border border-t-[rgba(255,255,255,0.3)] border-l-[rgba(255,255,255,0.3)] border-b-[rgba(255,255,255,0.05)] border-r-[rgba(255,255,255,0.05)] shadow-[0_0_40px_rgba(255,255,255,0.05)] text-primary z-50">
+        <GlassCard className="h-16 w-full max-w-6xl px-6 py-0 flex items-center justify-between rounded-2xl text-primary z-50">
             {/* Left: Logo */}
             <div className="flex items-center space-x-2.5 cursor-pointer group" onClick={() => navigate('/')}>
                 <Logo size={28} className="group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]" />
@@ -86,33 +96,20 @@ export const Header: React.FC = () => {
                 className="absolute left-1/2 -translate-x-1/2 w-full max-w-[320px]"
             >
                 <div className="relative">
-                    <div className="flex items-center gap-3 bg-black/40 hover:bg-black/60 text-outline-variant rounded-full px-4 py-2 transition-all border border-outline focus-within:border-white/40 focus-within:bg-black/80 shadow-inner">
-                        <Search size={18} className="text-outline flex-shrink-0" />
-                        <input
-                            ref={inputRef}
-                            type="text"
-                            placeholder="Search movies, shows..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            onFocus={() => setIsSearchOpen(true)}
-                            className="bg-transparent outline-none text-sm text-primary placeholder-outline-variant w-full font-label"
-                        />
-                        {searchQuery && (
-                            <button
-                                onClick={() => { setSearchQuery(''); inputRef.current?.focus(); }}
-                                className="text-outline hover:text-primary transition-colors"
-                            >
-                                <X size={16} />
-                            </button>
-                        )}
-                    </div>
+                    <GlassSearch
+                        ref={inputRef}
+                        placeholder="Search movies, shows..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onFocus={() => setIsSearchOpen(true)}
+                    />
 
                     {/* Dropdown Results */}
                     {isSearchOpen && (searchQuery.trim() || isLoading) && (
-                        <div className="absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-surface border border-outline rounded-xl overflow-hidden shadow-2xl z-50 max-h-[400px] overflow-y-auto">
+                        <GlassCard className="absolute top-full left-0 right-0 mt-2 p-0 rounded-xl overflow-hidden z-50 max-h-[400px] overflow-y-auto">
                             {isLoading ? (
-                                <div className="p-4 text-center text-gray-500 text-sm">
-                                    <div className="w-5 h-5 border-2 border-white/50 rounded-full animate-spin border-t-transparent mx-auto" />
+                                <div className="p-4 flex justify-center">
+                                    <GlassSpinner size={20} />
                                 </div>
                             ) : searchResults.length > 0 ? (
                                 searchResults.map((result) => (
@@ -127,7 +124,7 @@ export const Header: React.FC = () => {
                                                 <img src={resolveImageUrl(result.poster_url)} alt="" className="w-full h-full object-cover" />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-gray-600">
-                                                    {result.media_type === 'series' ? <Tv size={16} /> : <Film size={16} />}
+                                                    {result.media_type === 'series' ? <IconTv size={16} /> : <IconFilm size={16} />}
                                                 </div>
                                             )}
                                         </div>
@@ -144,11 +141,11 @@ export const Header: React.FC = () => {
                                     </button>
                                 ))
                             ) : searchQuery.trim() ? (
-                                <div className="p-4 text-center text-gray-500 text-sm">
+                                <GlassText variant="muted" className="p-4 text-center text-sm">
                                     No results found
-                                </div>
+                                </GlassText>
                             ) : null}
-                        </div>
+                        </GlassCard>
                     )}
                 </div>
             </div>
@@ -169,7 +166,7 @@ export const Header: React.FC = () => {
 
                     {/* Dropdown Menu */}
                     {isDropdownOpen && (
-                        <div className="absolute top-full right-0 mt-3 w-48 bg-black/90 backdrop-blur-glass border border-outline shadow-[0_0_20px_rgba(255,255,255,0.05)] rounded-xl overflow-hidden py-1">
+                        <GlassCard className="absolute top-full right-0 mt-3 w-48 p-0 rounded-xl overflow-hidden py-1">
                             <button
                                 onClick={() => {
                                     navigate('/settings', { state: { tab: 'account' } });
@@ -177,10 +174,10 @@ export const Header: React.FC = () => {
                                 }}
                                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-primary hover:bg-white/10 transition-colors font-label"
                             >
-                                <Settings size={16} />
+                                <IconSettings size={16} />
                                 Account Settings
                             </button>
-                            <div className="h-px bg-white/10 my-1" />
+                            <GlassDivider />
                             <button
                                 onClick={() => {
                                     logout();
@@ -188,14 +185,14 @@ export const Header: React.FC = () => {
                                 }}
                                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-400 hover:bg-red-500/10 transition-colors font-label"
                             >
-                                <LogOut size={16} />
+                                <IconLogOut size={16} />
                                 Sign Out
                             </button>
-                        </div>
+                        </GlassCard>
                     )}
                 </div>
 
             </div>
-        </header>
+        </GlassCard>
     );
 };

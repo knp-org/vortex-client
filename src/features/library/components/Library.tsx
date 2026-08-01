@@ -1,8 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/app/layout/MainLayout';
-import { Film, Tv, Music, BookOpen, Image, FileQuestion } from 'lucide-react';
-import { GlassButton, GlassHeading, GlassText, IconPlus, IconTrash } from '@knp-org/liquid-glass-ui';
+import {
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassSkeleton,
+    GlassText,
+    IconBookOpen,
+    IconFileQuestion,
+    IconFilm,
+    IconImage,
+    IconMusicNote,
+    IconPlus,
+    IconTrash,
+    IconTv
+} from '@knp-org/liquid-glass-ui';
 import { MediaCard } from '@/features/media';
 import { TrackList, useMusicPlayer } from '@/features/music';
 import { AddToPlaylistModal } from '@/features/music';
@@ -67,13 +80,13 @@ export const Library: React.FC = () => {
 
     const getIcon = (type?: string) => {
         switch (type) {
-            case 'movies': return <Film size={32} className="text-primary" />;
-            case 'tv_shows': return <Tv size={32} className="text-primary" />;
+            case 'movies': return <IconFilm size={32} className="text-primary" />;
+            case 'tv_shows': return <IconTv size={32} className="text-primary" />;
             case 'music':
-            case 'music_videos': return <Music size={32} className="text-primary" />;
-            case 'books': return <BookOpen size={32} className="text-primary" />;
-            case 'images': return <Image size={32} className="text-primary" />;
-            default: return <FileQuestion size={32} className="text-primary" />;
+            case 'music_videos': return <IconMusicNote size={32} className="text-primary" />;
+            case 'books': return <IconBookOpen size={32} className="text-primary" />;
+            case 'images': return <IconImage size={32} className="text-primary" />;
+            default: return <IconFileQuestion size={32} className="text-primary" />;
         }
     };
 
@@ -114,7 +127,7 @@ export const Library: React.FC = () => {
     const skeleton = (
         <div className={`grid ${gridCols} gap-4 md:gap-6`}>
             {[...Array(12)].map((_, i) => (
-                <div key={i} className="aspect-[2/3] bg-surface/50 rounded-xl animate-pulse backdrop-blur-surface border border-white/5" />
+                <GlassSkeleton key={i} variant="card" className="aspect-[2/3] rounded-xl" height="auto" />
             ))}
         </div>
     );
@@ -141,7 +154,7 @@ export const Library: React.FC = () => {
             return tracks.length === 0
                 ? <GlassText className="block text-center py-20 text-xl">No tracks found.</GlassText>
                 : (
-                    <div className="bg-surface/40 backdrop-blur-surface border border-outline rounded-2xl p-3 md:p-4">
+                    <GlassCard className="rounded-2xl p-3 md:p-4">
                         <TrackList
                             tracks={tracks}
                             currentId={player.current?.id}
@@ -150,7 +163,7 @@ export const Library: React.FC = () => {
                             onAdd={(itemId) => setAddItems([itemId])}
                             onAddMany={setAddItems}
                         />
-                    </div>
+                    </GlassCard>
                 );
         }
         // albums
@@ -164,9 +177,9 @@ export const Library: React.FC = () => {
             <div className="p-8 space-y-8 animate-fade-in">
                 {/* Header */}
                 <div className="flex items-center space-x-4">
-                    <div className="p-3 bg-surface/80 backdrop-blur-surface rounded-2xl border border-outline shadow-inner">
+                    <GlassCard className="p-3 rounded-2xl">
                         {getIcon(library?.library_type)}
-                    </div>
+                    </GlassCard>
                     <div>
                         <GlassHeading as="h1" size="medium">{library?.name || 'Library'}</GlassHeading>
                         <GlassText variant="muted" className="text-sm">{headerCount}</GlassText>

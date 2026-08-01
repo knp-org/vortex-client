@@ -1,6 +1,13 @@
 import React, { useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { X, FileVideo, Music, Copy, Monitor } from 'lucide-react';
+import {
+    GlassBadge,
+    GlassCard,
+    GlassModal,
+    IconCopy,
+    IconFileVideo,
+    IconMonitor,
+    IconMusicNote
+} from '@knp-org/liquid-glass-ui';
 import { MediaInfo } from '@/types/media';
 
 /**
@@ -64,28 +71,27 @@ export const MediaInfoModal: React.FC<MediaInfoModalProps> = ({
         </div>
     );
 
-    return createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface/80 backdrop-blur-surface border border-outline rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-[0_0_40px_rgba(255,255,255,0.05)] overflow-hidden">
-                {/* Header */}
-                <div className="p-5 border-b border-outline flex items-center justify-between bg-white/5">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-xl font-bold text-primary font-heading">Media Info</h2>
-                        <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-xs border border-primary/20 font-mono">
-                            {info?.container || media.file_path?.split('.').pop() || 'Unknown'}
-                        </span>
-                    </div>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                        <X size={20} className="text-outline-variant hover:text-primary" />
-                    </button>
-                </div>
-
-                <div className="overflow-y-auto p-6 space-y-8 custom-scrollbar">
+    return (
+        <GlassModal
+            isOpen
+            onClose={onClose}
+            className="max-w-4xl"
+            footer={null}
+            title={
+                <span className="flex items-center gap-3">
+                    Media Info
+                    <GlassBadge active className="font-mono">
+                        {info?.container || media.file_path?.split('.').pop() || 'Unknown'}
+                    </GlassBadge>
+                </span>
+            }
+        >
+            <div className="overflow-y-auto max-h-[70vh] space-y-8 custom-scrollbar">
 
                     {/* General Section */}
-                    <div className="bg-surface/50 rounded-xl p-5 border border-outline shadow-inner">
+                    <GlassCard className="rounded-xl p-5">
                         <h3 className="text-lg font-semibold text-primary mb-4 flex items-center gap-2 font-heading">
-                            <Monitor size={18} className="text-primary" />
+                            <IconMonitor size={18} className="text-primary" />
                             General
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
@@ -103,19 +109,19 @@ export const MediaInfoModal: React.FC<MediaInfoModalProps> = ({
                                             className="opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 hover:text-primary rounded"
                                             title="Copy path"
                                         >
-                                            <Copy size={12} />
+                                            <IconCopy size={12} />
                                         </button>
                                     )}
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </GlassCard>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Video Section */}
-                        <div className="bg-surface/50 rounded-xl p-5 border border-outline h-fit shadow-inner">
+                        <GlassCard className="rounded-xl p-5 h-fit">
                             <h3 className="text-lg font-semibold text-primary mb-4 flex items-center gap-2 font-heading">
-                                <FileVideo size={18} className="text-primary" />
+                                <IconFileVideo size={18} className="text-primary" />
                                 Video
                             </h3>
                             {info?.video ? (
@@ -137,12 +143,12 @@ export const MediaInfoModal: React.FC<MediaInfoModalProps> = ({
                             ) : (
                                 <div className="text-outline-variant font-body italic">No video stream info</div>
                             )}
-                        </div>
+                        </GlassCard>
 
                         {/* Audio Section */}
-                        <div className="bg-surface/50 rounded-xl p-5 border border-outline h-fit shadow-inner">
+                        <GlassCard className="rounded-xl p-5 h-fit">
                             <h3 className="text-lg font-semibold text-primary mb-4 flex items-center gap-2 font-heading">
-                                <Music size={18} className="text-primary" />
+                                <IconMusicNote size={18} className="text-primary" />
                                 Audio
                             </h3>
                             {info?.audio && info.audio.length > 0 ? (
@@ -167,11 +173,9 @@ export const MediaInfoModal: React.FC<MediaInfoModalProps> = ({
                             ) : (
                                 <div className="text-outline-variant font-body italic">No audio stream info</div>
                             )}
-                        </div>
+                        </GlassCard>
                     </div>
-                </div>
             </div>
-        </div>,
-        document.body
+        </GlassModal>
     );
 };

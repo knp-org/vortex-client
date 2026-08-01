@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { GlassModal, GlassButton, GlassInput, GlassSelect, GlassToggle, GlassAlert, GlassCard } from '@knp-org/liquid-glass-ui';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import {
+    GlassAlert,
+    GlassButton,
+    GlassCard,
+    GlassInput,
+    GlassModal,
+    GlassSelect,
+    GlassToggle,
+    IconChevronDown,
+    IconChevronUp
+} from '@knp-org/liquid-glass-ui';
 import { MultiDirectoryPicker } from '@/shared/ui/MultiDirectoryPicker';
 import { libraryService, providerService } from '@/services';
 import type { ProviderInfo, LibraryProviderInput } from '@/types/providers';
@@ -145,8 +154,8 @@ export const EditLibraryModal: React.FC<EditLibraryModalProps> = ({ isOpen, onCl
                                     <GlassCard key={p.provider_id} className="flex items-center justify-between p-3">
                                         <div className="flex items-center space-x-3">
                                             <div className="flex flex-col gap-0.5">
-                                                <button type="button" onClick={() => moveProvider(idx, -1)} disabled={idx === 0} className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"><ChevronUp size={14} /></button>
-                                                <button type="button" onClick={() => moveProvider(idx, 1)} disabled={idx === providers.length - 1} className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"><ChevronDown size={14} /></button>
+                                                <button type="button" onClick={() => moveProvider(idx, -1)} disabled={idx === 0} className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"><IconChevronUp size={14} /></button>
+                                                <button type="button" onClick={() => moveProvider(idx, 1)} disabled={idx === providers.length - 1} className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"><IconChevronDown size={14} /></button>
                                             </div>
                                             <span className="text-sm text-primary font-body">{info?.name || p.provider_id}</span>
                                         </div>

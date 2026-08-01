@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import { PlayerControls } from './PlayerControls';
 import { OverlayWindowControls } from './OverlayWindowControls';
 import { useMpvPlayerBackend } from '../backends/useMpvPlayerBackend';
+import { OVERLAY_WAKE_EVENT } from '../backends/mpvOverlayWindow';
 
 /**
  * Transparent, always-on-top overlay window that renders the player controls
@@ -25,6 +27,15 @@ export const MpvOverlay: React.FC<{ id?: string }> = ({ id }) => {
             document.body.style.background = prev.body;
         };
     }, []);
+
+    // The overlay is hidden while the main window is minimized. On restore it
+    // is re-shown, but the controls have auto-hidden by then and would stay
+    // blank until the mouse moved over them — reset the timer instead.
+    const { onInteraction } = backend;
+    useEffect(() => {
+        const unlisten = listen(OVERLAY_WAKE_EVENT, () => onInteraction());
+        return () => { unlisten.then((un) => un()).catch(() => {}); };
+    }, [onInteraction]);
 
     return (
         <div

@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+    IconArrowLeft,
+    IconBookOpen,
+    IconCheck,
+    IconSettings2,
+    IconSpinner
+} from '@knp-org/liquid-glass-ui';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, Loader2, Settings2 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import ePub from 'epubjs';
@@ -344,7 +350,7 @@ export const Reader: React.FC = () => {
     if (!info) {
         return (
             <div className="h-full w-full flex items-center justify-center bg-background text-outline-variant">
-                <Loader2 className="animate-spin" size={28} />
+                <IconSpinner className="animate-spin" size={28} />
             </div>
         );
     }
@@ -355,9 +361,9 @@ export const Reader: React.FC = () => {
             <div className="flex items-center justify-between px-4 py-2 bg-surface/80 backdrop-blur-surface border-b border-outline text-primary shadow-[0_0_20px_rgba(255,255,255,0.05)] z-30">
                 <div className="flex items-center gap-3 min-w-0">
                     <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-white/10" title="Back">
-                        <ArrowLeft size={20} />
+                        <IconArrowLeft size={20} />
                     </button>
-                    <BookOpen size={18} className="text-primary shrink-0" />
+                    <IconBookOpen size={18} className="text-primary shrink-0" />
                     <span className="truncate text-sm font-heading">{info.title ?? 'Reading'}</span>
                 </div>
 
@@ -369,7 +375,7 @@ export const Reader: React.FC = () => {
                     )}
                     <div className="relative">
                         <button onClick={() => setMenuOpen((o) => !o)} className="p-2 rounded-full hover:bg-white/10" title="Reading mode">
-                            <Settings2 size={18} />
+                            <IconSettings2 size={18} />
                         </button>
                         {menuOpen && (
                             <div className="absolute top-full right-0 mt-2 w-52 bg-black/90 backdrop-blur-glass border border-outline rounded-xl overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.1)] z-40">
@@ -380,7 +386,7 @@ export const Reader: React.FC = () => {
                                         className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between hover:bg-white/5 font-label ${readingMode === opt.id ? 'text-primary bg-white/10' : 'text-outline-variant'}`}
                                     >
                                         <span>{opt.label}</span>
-                                        {readingMode === opt.id && <Check size={15} />}
+                                        {readingMode === opt.id && <IconCheck size={15} />}
                                     </button>
                                 ))}
                             </div>
@@ -421,7 +427,7 @@ export const Reader: React.FC = () => {
                         />
                     ) : (
                         <div className="h-full flex items-center justify-center text-white/50">
-                            <Loader2 className="animate-spin" size={26} />
+                            <IconSpinner className="animate-spin" size={26} />
                         </div>
                     )
                 )}

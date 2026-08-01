@@ -1,5 +1,10 @@
 import React from 'react';
-import { SkipForward, ListVideo } from 'lucide-react';
+import {
+    GlassButton,
+    GlassText,
+    IconListVideo,
+    IconNextTrack
+} from '@knp-org/liquid-glass-ui';
 
 interface EpisodeEndOverlayProps {
     /** Title of the next episode, shown as "Up next". */
@@ -20,25 +25,28 @@ export const EpisodeEndOverlay: React.FC<EpisodeEndOverlayProps> = ({
 }) => (
     <div className="absolute bottom-28 right-8 z-50 flex flex-col items-end gap-3 animate-fade-in">
         {nextTitle && (
-            <p className="text-white/70 text-sm font-label max-w-xs truncate">
+            <GlassText className="text-white/70 text-sm max-w-xs truncate">
                 Up next: <span className="text-white">{nextTitle}</span>
-            </p>
+            </GlassText>
         )}
         <div className="flex items-center gap-3">
-            <button
+            <GlassButton
+                shape="pill"
                 onClick={onWatchCredits}
-                className="h-11 px-5 gap-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/10 backdrop-blur-xl flex items-center justify-center transition-all hover:scale-105 font-medium font-heading"
+                className="h-11 px-5 gap-2 text-white transition-all hover:scale-105"
             >
-                <ListVideo size={18} />
+                <IconListVideo size={18} />
                 <span>Watch Credits</span>
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
+                variant="primary"
+                shape="pill"
                 onClick={onNextEpisode}
-                className="h-11 px-6 gap-2 rounded-full bg-white text-black flex items-center justify-center transition-all hover:scale-105 hover:bg-gray-200 font-semibold font-heading shadow-[0_0_20px_rgba(255,255,255,0.25)]"
+                className="h-11 px-6 gap-2 transition-all hover:scale-105"
             >
-                <SkipForward size={18} className="fill-current" />
+                <IconNextTrack size={18} className="fill-current" />
                 <span>Next Episode</span>
-            </button>
+            </GlassButton>
         </div>
     </div>
 );

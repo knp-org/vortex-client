@@ -7,6 +7,7 @@ import { api } from '@/services';
 import { useMediaTitle } from '../hooks/useMediaTitle';
 import { useAutoHideControls } from '../hooks/useAutoHideControls';
 import { usePlayerKeyboard } from '../hooks/usePlayerKeyboard';
+import { useMpvTracks } from '../hooks/useMpvTracks';
 
 interface MpvSnapshot {
     time: number;
@@ -26,6 +27,13 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
     const [volume, setVolume] = useState(1);
     const [muted, setMuted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    // mpv reports the selected streams as `sid`/`aid`: a track id, or `false`
+    // when subtitles are off. Sourced from the poll so the menus stay correct
+    // even when the selection changes outside the UI.
+    const [activeSubtitleId, setActiveSubtitleId] = useState<string | null>(null);
+    const [activeAudioIndex, setActiveAudioIndex] = useState<number | null>(null);
+
+    const tracks = useMpvTracks(activeSubtitleId, activeAudioIndex);
 
     const lastTimeRef = useRef(0);
     const lastDurationRef = useRef(0);
@@ -65,6 +73,8 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
                 setPaused(s.paused);
                 setVolume(Math.min(1, Math.max(0, s.volume / 100)));
                 setMuted(s.volume <= 0);
+                setActiveSubtitleId(typeof s.sid === 'number' ? String(s.sid) : null);
+                setActiveAudioIndex(typeof s.aid === 'number' ? s.aid : null);
                 if (s.time > 5 && s.duration > 0 && Math.floor(s.time) % 10 === 0) saveProgress();
             } catch {
                 clearInterval(poll);
@@ -168,6 +178,7 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
         isFullscreen,
         title,
         showControls,
+        tracks,
         onPlayPause,
         onSeek,
         onSeekPreview,

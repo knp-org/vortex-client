@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { GlassCard, GlassButton, GlassInput, GlassSelect, GlassToggle, GlassAlert, GlassHeading, GlassText } from '@knp-org/liquid-glass-ui';
-import { Settings2, Subtitles, MonitorPlay, Save } from 'lucide-react';
+import {
+    GlassAlert,
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassInput,
+    GlassSelect,
+    GlassText,
+    GlassToggle,
+    IconMonitorPlay,
+    IconSave,
+    IconSettings2,
+    IconSubtitles
+} from '@knp-org/liquid-glass-ui';
 import { api } from '@/services';
 import type { Setting } from '@/types/settings';
 
@@ -82,7 +94,7 @@ export const PlayerTab: React.FC = () => {
                 {/* Playback Configuration */}
                 <GlassCard className="p-6 space-y-6">
                     <GlassHeading size="small" className="flex items-center gap-2 font-heading">
-                        <Settings2 size={18} />
+                        <IconSettings2 size={18} />
                         Playback
                     </GlassHeading>
 
@@ -133,7 +145,7 @@ export const PlayerTab: React.FC = () => {
                 {/* Subtitles & Display */}
                 <GlassCard className="p-6 space-y-6">
                     <GlassHeading size="small" className="flex items-center gap-2 font-heading">
-                        <Subtitles size={18} />
+                        <IconSubtitles size={18} />
                         Subtitles & Display
                     </GlassHeading>
 
@@ -155,7 +167,7 @@ export const PlayerTab: React.FC = () => {
                         </Row>
 
                         <div className="p-4 bg-black/30 rounded-xl border border-white/5 flex items-center gap-3">
-                            <MonitorPlay className="text-outline-variant" size={20} />
+                            <IconMonitorPlay className="text-outline-variant" size={20} />
                             <p className="text-xs text-outline-variant font-body leading-relaxed">
                                 Note: Hardware acceleration depends on your browser and operating system capabilities. If you experience playback issues, try disabling this option.
                             </p>
@@ -170,7 +182,7 @@ export const PlayerTab: React.FC = () => {
                     onClick={handleSave}
                     disabled={isSaving}
                 >
-                    <Save size={16} className="mr-2" />
+                    <IconSave size={16} className="mr-2" />
                     {isSaving ? 'Saving...' : 'Save Player Settings'}
                 </GlassButton>
             </div>

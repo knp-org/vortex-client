@@ -141,6 +141,19 @@ fn mpv_command(state: tauri::State<Mutex<MpvState>>, args: Vec<serde_json::Value
     Ok(())
 }
 
+/// mpv's `track-list`: every audio / subtitle / video stream in the playing
+/// file, as mpv itself sees them. Returned raw so the frontend owns the mapping
+/// to its own track types; the shape is documented in mpv's manual under
+/// `track-list`. Empty until mpv has finished loading the file.
+#[tauri::command]
+fn mpv_tracks(state: tauri::State<Mutex<MpvState>>) -> Result<serde_json::Value, String> {
+    let socket = {
+        let guard = state.lock().unwrap();
+        guard.socket.clone().ok_or("mpv not running")?
+    };
+    get_prop(&socket, "track-list").ok_or_else(|| "track list unavailable".to_string())
+}
+
 /// Snapshot of playback state for the overlay controls. Errors once mpv has
 /// exited (socket unreachable) so the overlay can close and return to the app.
 #[tauri::command]
@@ -255,7 +268,8 @@ pub fn run() {
             mpv_stop,
             mpv_get_time,
             mpv_command,
-            mpv_state
+            mpv_state,
+            mpv_tracks
         ])
         // Kill mpv if the main window is closed (don't leave playback orphaned).
         .on_window_event(|window, event| {

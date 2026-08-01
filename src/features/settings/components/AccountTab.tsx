@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
-import { GlassCard, GlassButton, GlassInput, GlassHeading, GlassText, GlassBadge } from '@knp-org/liquid-glass-ui';
+import {
+    GlassBadge,
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassInput,
+    GlassText,
+    IconCalendar,
+    IconLock,
+    IconLogOut,
+    IconShield
+} from '@knp-org/liquid-glass-ui';
 import { useAuth } from '@/features/auth';
-import { Lock, Shield, Calendar, LogOut } from 'lucide-react';
 import { api } from '@/services';
 
 export const AccountTab: React.FC = () => {
@@ -65,12 +75,12 @@ export const AccountTab: React.FC = () => {
                         <GlassHeading size="small" className="mb-2 font-heading">{user?.username}</GlassHeading>
                         <div className="flex flex-wrap gap-3 text-sm">
                             <GlassBadge>
-                                <Shield size={14} className="text-primary mr-1.5" />
+                                <IconShield size={14} className="text-primary mr-1.5" />
                                 <span className="capitalize">{user?.role || 'User'}</span>
                             </GlassBadge>
                             {user?.created_at && (
                                 <GlassBadge>
-                                    <Calendar size={14} className="text-primary mr-1.5" />
+                                    <IconCalendar size={14} className="text-primary mr-1.5" />
                                     <span>Joined: {new Date(user.created_at).toLocaleDateString()}</span>
                                 </GlassBadge>
                             )}
@@ -78,7 +88,7 @@ export const AccountTab: React.FC = () => {
                     </div>
 
                     <GlassButton variant="danger" onClick={logout}>
-                        <LogOut size={16} className="mr-2" />
+                        <IconLogOut size={16} className="mr-2" />
                         Sign Out
                     </GlassButton>
                 </div>
@@ -87,7 +97,7 @@ export const AccountTab: React.FC = () => {
             {/* Security */}
             <GlassCard className="p-6">
                 <GlassHeading size="small" className="mb-6 flex items-center gap-2 font-heading">
-                    <Lock className="text-primary" size={20} />
+                    <IconLock className="text-primary" size={20} />
                     Change Password
                 </GlassHeading>
 

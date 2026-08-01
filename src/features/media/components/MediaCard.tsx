@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import { Tv, Film, Image as ImageIcon, FileSearch, ListPlus } from 'lucide-react';
 import {
+    GlassButton,
     GlassCard,
     GlassHeading,
     GlassText,
-    GlassButton,
-    IconPlaySolid,
-    IconMoreVertical,
-    IconSync,
     IconEdit,
+    IconFileSearch,
+    IconFilm,
+    IconImage,
     IconInfo,
+    IconListPlus,
+    IconMoreVertical,
+    IconPlaySolid,
+    IconSync,
+    IconTv
 } from '@knp-org/liquid-glass-ui';
 import { mediaService, resolveImageUrl } from '@/services';
 import { IdentifyModal } from './IdentifyModal';
@@ -121,7 +125,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center bg-white/5 text-white/20">
-                            {isGallery ? <ImageIcon size={40} /> : isSeries ? <Tv size={40} /> : <Film size={40} />}
+                            {isGallery ? <IconImage size={40} /> : isSeries ? <IconTv size={40} /> : <IconFilm size={40} />}
                         </div>
                     )}
 
@@ -130,9 +134,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                         {/* Play Icon — hidden for cards that open a detail view rather
                             than starting playback (albums, series/folders). */}
                         {!isAlbum && !isSeries && (
-                            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3 text-white transform scale-0 group-hover:scale-100 transition-transform duration-300 delay-75 shadow-lg border border-white/20 pointer-events-none">
+                            <GlassCard className="w-12 h-12 p-0 rounded-full flex items-center justify-center mb-3 text-white transform scale-0 group-hover:scale-100 transition-transform duration-300 delay-75 pointer-events-none">
                                 <IconPlaySolid size={24} glow={false} className="ml-1" />
-                            </div>
+                            </GlassCard>
                         )}
 
                         {/* Title */}
@@ -176,10 +180,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                         </GlassButton>
 
                         {showMenu && (
-                            <div className="mt-1 w-36 bg-[#15151c]/95 backdrop-blur-glass border border-outline rounded-lg shadow-[0_8px_24px_rgba(0,0,0,0.6)] overflow-hidden animate-fade-in text-left">
+                            <GlassCard className="mt-1 w-36 p-0 rounded-lg overflow-hidden animate-fade-in text-left">
                                 {isAlbum ? (
                                     <button onClick={(e) => handleAction(e, 'playlist')} className="w-full px-2.5 py-1.5 text-[11px] text-outline-variant hover:bg-white/10 hover:text-primary flex items-center gap-2 font-label">
-                                        <ListPlus size={12} /> Add to Playlist
+                                        <IconListPlus size={12} /> Add to Playlist
                                     </button>
                                 ) : (
                                     <>
@@ -190,7 +194,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                                             <IconEdit size={12} glow={false} /> Edit Metadata
                                         </button>
                                         <button onClick={(e) => handleAction(e, 'identify')} className="w-full px-2.5 py-1.5 text-[11px] text-outline-variant hover:bg-white/10 hover:text-primary flex items-center gap-2 font-label">
-                                            <FileSearch size={12} /> Identity
+                                            <IconFileSearch size={12} /> Identity
                                         </button>
                                         {!isSeries && (
                                             <button onClick={(e) => handleAction(e, 'info')} className="w-full px-2.5 py-1.5 text-[11px] text-outline-variant hover:bg-white/10 hover:text-primary flex items-center gap-2 border-t border-white/5 font-label">
@@ -199,7 +203,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
                                         )}
                                     </>
                                 )}
-                            </div>
+                            </GlassCard>
                         )}
                     </div>
                 )}

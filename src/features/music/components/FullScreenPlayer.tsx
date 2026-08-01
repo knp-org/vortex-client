@@ -1,9 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    Play, Pause, SkipBack, SkipForward, Rewind, FastForward,
-    Shuffle, Repeat, Repeat1, Volume2, Volume1, VolumeX,
-    ChevronDown, Music, ListMusic, Mic2, Plus, RefreshCw
-} from 'lucide-react';
+    IconChevronDown,
+    IconListMusic,
+    IconLoop,
+    IconMicVocal,
+    IconMusicNote,
+    IconNextTrack,
+    IconPause,
+    IconPlay,
+    IconPlus,
+    IconPrevTrack,
+    IconRepeatOne,
+    IconSeekBackward,
+    IconSeekForward,
+    IconShuffle,
+    IconSync,
+    IconVolumeHigh,
+    IconVolumeLow,
+    IconVolumeMute
+} from '@knp-org/liquid-glass-ui';
 import { resolveImageUrl, mediaService } from '@/services';
 import type { Lyrics } from '@/types';
 import { usePlatform } from '@/shared/hooks/usePlatform';
@@ -36,7 +51,7 @@ export const FullScreenPlayer: React.FC = () => {
     if (!p.expanded || !p.hasTrack || !p.current) return null;
     const t = p.current;
     const cover = t.cover_url ? resolveImageUrl(t.cover_url) : undefined;
-    const VolIcon = p.muted || p.volume === 0 ? VolumeX : p.volume < 0.5 ? Volume1 : Volume2;
+    const VolIcon = p.muted || p.volume === 0 ? IconVolumeMute : p.volume < 0.5 ? IconVolumeLow : IconVolumeHigh;
 
     return (
         <div className={`fixed left-0 right-0 bottom-0 z-50 flex flex-col bg-[#08080c] animate-fade-in overflow-hidden ${isTauri ? 'top-8' : 'top-0'}`}>
@@ -56,7 +71,7 @@ export const FullScreenPlayer: React.FC = () => {
                     title="Collapse"
                     className="p-2 rounded-full text-outline-variant hover:text-primary hover:bg-white/10 transition-colors"
                 >
-                    <ChevronDown size={24} />
+                    <IconChevronDown size={24} />
                 </button>
                 <div className="text-xs uppercase tracking-widest text-outline-variant font-label">Now Playing</div>
                 <button
@@ -64,7 +79,7 @@ export const FullScreenPlayer: React.FC = () => {
                     title="Add to playlist"
                     className="p-2 rounded-full text-outline-variant hover:text-primary hover:bg-white/10 transition-colors"
                 >
-                    <Plus size={22} />
+                    <IconPlus size={22} />
                 </button>
             </div>
 
@@ -75,7 +90,7 @@ export const FullScreenPlayer: React.FC = () => {
                     <div className="w-full max-w-sm aspect-square rounded-2xl overflow-hidden bg-white/5 border border-outline shadow-[0_12px_48px_rgba(0,0,0,0.6)] flex items-center justify-center">
                         {cover
                             ? <img src={cover} alt={t.album || ''} className="w-full h-full object-cover" />
-                            : <Music size={72} className="text-outline-variant" />}
+                            : <IconMusicNote size={72} className="text-outline-variant" />}
                     </div>
 
                     <div className="text-center max-w-sm w-full px-2">
@@ -99,28 +114,28 @@ export const FullScreenPlayer: React.FC = () => {
                     <div className="flex items-center gap-4 text-outline-variant">
                         <button onClick={p.toggleShuffle} title="Shuffle"
                             className={`relative p-2 rounded-full transition-colors ${p.shuffle ? 'text-primary bg-primary/15' : 'hover:text-primary'}`}>
-                            <Shuffle size={20} />
+                            <IconShuffle size={20} />
                             {p.shuffle && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary" />}
                         </button>
                         <button onClick={() => p.skip(-10)} title="Back 10s" className="p-2 rounded-full hover:text-primary transition-colors">
-                            <Rewind size={20} />
+                            <IconSeekBackward size={20} />
                         </button>
                         <button onClick={p.prev} title="Previous" className="p-2 rounded-full hover:text-primary transition-colors">
-                            <SkipBack size={24} className="fill-current" />
+                            <IconPrevTrack size={24} className="fill-current" />
                         </button>
                         <button onClick={p.togglePlay} title={p.isPlaying ? 'Pause' : 'Play'}
                             className="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center hover:scale-105 transition-transform">
-                            {p.isPlaying ? <Pause size={26} className="fill-current" /> : <Play size={26} className="fill-current ml-0.5" />}
+                            {p.isPlaying ? <IconPause size={26} className="fill-current" /> : <IconPlay size={26} className="fill-current ml-0.5" />}
                         </button>
                         <button onClick={p.next} title="Next" className="p-2 rounded-full hover:text-primary transition-colors">
-                            <SkipForward size={24} className="fill-current" />
+                            <IconNextTrack size={24} className="fill-current" />
                         </button>
                         <button onClick={() => p.skip(10)} title="Forward 10s" className="p-2 rounded-full hover:text-primary transition-colors">
-                            <FastForward size={20} />
+                            <IconSeekForward size={20} />
                         </button>
                         <button onClick={p.cycleRepeat} title={`Repeat: ${p.repeat}`}
                             className={`relative p-2 rounded-full transition-colors ${p.repeat !== 'off' ? 'text-primary bg-primary/15' : 'hover:text-primary'}`}>
-                            {p.repeat === 'one' ? <Repeat1 size={20} /> : <Repeat size={20} />}
+                            {p.repeat === 'one' ? <IconRepeatOne size={20} /> : <IconLoop size={20} />}
                             {p.repeat !== 'off' && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary" />}
                         </button>
                     </div>
@@ -145,8 +160,8 @@ export const FullScreenPlayer: React.FC = () => {
                 {/* Right: lyrics / queue panel */}
                 <div className="flex-1 min-w-0 lg:max-w-md flex flex-col min-h-0">
                     <div className="shrink-0 flex items-center gap-2 mb-3">
-                        <TabButton active={tab === 'lyrics'} onClick={() => setTab('lyrics')} icon={Mic2} label="Lyrics" />
-                        <TabButton active={tab === 'queue'} onClick={() => setTab('queue')} icon={ListMusic} label="Up Next" />
+                        <TabButton active={tab === 'lyrics'} onClick={() => setTab('lyrics')} icon={IconMicVocal} label="Lyrics" />
+                        <TabButton active={tab === 'queue'} onClick={() => setTab('queue')} icon={IconListMusic} label="Up Next" />
                     </div>
                     <div className="flex-1 min-h-0">
                         {tab === 'lyrics'
@@ -231,7 +246,7 @@ const LyricsPanel: React.FC<{ trackId: number; position: number; onSeek: (s: num
                             onClick={() => setForceRefresh(f => f + 1)}
                             className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 text-outline-variant hover:text-primary transition-colors text-sm font-label"
                         >
-                            <RefreshCw size={16} /> Retry Download
+                            <IconSync size={16} /> Retry Download
                         </button>
                     </div>
                 </Centered>
@@ -245,7 +260,7 @@ const LyricsPanel: React.FC<{ trackId: number; position: number; onSeek: (s: num
                     className="absolute top-0 right-2 p-2 rounded-full text-outline-variant hover:text-primary hover:bg-white/10 transition-colors z-10"
                     title="Re-download lyrics"
                 >
-                    <RefreshCw size={16} />
+                    <IconSync size={16} />
                 </button>
                 <div ref={scrollRef} className="relative h-full overflow-y-auto pr-2 space-y-1 scroll-smooth lyrics-scroll pt-2">
                     {lyrics.lines.map((line, i) => {
@@ -298,7 +313,7 @@ const QueuePanel: React.FC = () => {
                         }`}
                     >
                         <span className={`w-6 text-center text-xs tabular-nums shrink-0 ${current ? 'text-primary' : 'text-outline-variant/60'}`}>
-                            {current ? <Music size={14} className="mx-auto" /> : i + 1}
+                            {current ? <IconMusicNote size={14} className="mx-auto" /> : i + 1}
                         </span>
                         <div className="min-w-0 flex-1">
                             <div className={`text-sm font-heading truncate ${current ? 'text-primary' : 'text-on-surface'}`}>

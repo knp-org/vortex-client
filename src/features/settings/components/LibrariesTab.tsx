@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { GlassCard, GlassButton, GlassDropdown, GlassHeading } from '@knp-org/liquid-glass-ui';
+import {
+    GlassButton,
+    GlassCard,
+    GlassDropdown,
+    GlassHeading,
+    IconBookOpen,
+    IconEdit,
+    IconFilm,
+    IconMusicNote,
+    IconScan,
+    IconSync,
+    IconTrash,
+    IconTv
+} from '@knp-org/liquid-glass-ui';
 import { AddLibraryModal, EditLibraryModal } from '@/features/library';
 import { ConfirmModal } from '@/shared/ui/ConfirmModal';
-import { Film, Tv, Music, BookOpen, Trash2, RefreshCw, Scan, Edit2 } from 'lucide-react';
 import { Library } from '@/types';
 import { libraryService } from '@/services';
 
@@ -79,9 +91,9 @@ export const LibrariesTab: React.FC = () => {
     };
 
     const libraryIcon = (type: Library['library_type']) =>
-        type === 'movies' ? <Film size={20} /> :
-            type === 'tv_shows' ? <Tv size={20} /> :
-                type === 'books' ? <BookOpen size={20} /> : <Music size={20} />;
+        type === 'movies' ? <IconFilm size={20} /> :
+            type === 'tv_shows' ? <IconTv size={20} /> :
+                type === 'books' ? <IconBookOpen size={20} /> : <IconMusicNote size={20} />;
 
     return (
         <>
@@ -146,20 +158,20 @@ export const LibrariesTab: React.FC = () => {
                                             label="Manage"
                                             items={[
                                                 {
-                                                    label: <span className="flex items-center gap-2"><Scan size={16} /> Scan Files</span>,
+                                                    label: <span className="flex items-center gap-2"><IconScan size={16} /> Scan Files</span>,
                                                     onClick: () => handleScan(lib.id),
                                                 },
                                                 {
-                                                    label: <span className="flex items-center gap-2"><RefreshCw size={16} /> Refresh Metadata</span>,
+                                                    label: <span className="flex items-center gap-2"><IconSync size={16} /> Refresh Metadata</span>,
                                                     onClick: () => handleRefresh(lib.id),
                                                 },
                                                 { label: '', isSeparator: true },
                                                 {
-                                                    label: <span className="flex items-center gap-2"><Edit2 size={16} /> Edit Library</span>,
+                                                    label: <span className="flex items-center gap-2"><IconEdit size={16} /> Edit Library</span>,
                                                     onClick: () => handleEditClick(lib),
                                                 },
                                                 {
-                                                    label: <span className="flex items-center gap-2 text-error"><Trash2 size={16} /> Delete Library</span>,
+                                                    label: <span className="flex items-center gap-2 text-error"><IconTrash size={16} /> Delete Library</span>,
                                                     onClick: () => handleDeleteClick(lib.id),
                                                 },
                                             ]}

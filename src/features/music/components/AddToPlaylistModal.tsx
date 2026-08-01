@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Plus, ListMusic } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
-import { Input } from '@/shared/ui/Input';
+import {
+    GlassButton,
+    GlassInput,
+    GlassModal,
+    GlassText,
+    IconListMusic,
+    IconPlus
+} from '@knp-org/liquid-glass-ui';
 import { playlistService } from '@/services';
 import type { Playlist } from '@/types';
 
@@ -43,47 +47,48 @@ export const AddToPlaylistModal: React.FC<{ itemIds: number[]; onClose: () => vo
         }
     };
 
-    return createPortal(
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface/90 backdrop-blur-glass border border-outline rounded-2xl w-full max-w-md shadow-[0_8px_30px_rgba(0,0,0,0.6)]">
-                <div className="p-5 border-b border-outline flex items-center justify-between bg-white/5">
-                    <h2 className="text-lg font-bold text-primary font-heading flex items-center gap-2">
-                        <ListMusic size={18} className="text-primary" /> Add to Playlist
-                    </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                        <X size={18} className="text-outline-variant hover:text-primary" />
-                    </button>
+    return (
+        <GlassModal
+            isOpen
+            onClose={onClose}
+            className="max-w-md"
+            title={<span className="flex items-center gap-2"><IconListMusic size={18} /> Add to Playlist</span>}
+            footer={null}
+        >
+            <div className="space-y-4">
+                <div className="max-h-56 overflow-y-auto flex flex-col gap-1">
+                    {playlists.map(pl => (
+                        <GlassButton
+                            key={pl.id}
+                            variant="ghost"
+                            disabled={busy}
+                            onClick={() => addAll(pl.id)}
+                            className="w-full text-left py-3 px-2 rounded-lg flex items-center justify-between disabled:opacity-50"
+                        >
+                            <GlassText as="span">{pl.name}</GlassText>
+                            <GlassText as="span" variant="muted" className="text-xs">{pl.track_count} tracks</GlassText>
+                        </GlassButton>
+                    ))}
+                    {playlists.length === 0 && (
+                        <GlassText variant="muted">No playlists yet — create one below.</GlassText>
+                    )}
                 </div>
 
-                <div className="p-5 space-y-4">
-                    <div className="max-h-56 overflow-y-auto divide-y divide-outline/40">
-                        {playlists.map(pl => (
-                            <button
-                                key={pl.id}
-                                disabled={busy}
-                                onClick={() => addAll(pl.id)}
-                                className="w-full text-left py-3 px-2 hover:bg-white/5 rounded-lg flex items-center justify-between transition-colors disabled:opacity-50"
-                            >
-                                <span className="text-primary font-heading">{pl.name}</span>
-                                <span className="text-xs text-outline-variant font-label">{pl.track_count} tracks</span>
-                            </button>
-                        ))}
-                        {playlists.length === 0 && (
-                            <p className="text-outline-variant text-sm py-3 font-body">No playlists yet — create one below.</p>
-                        )}
-                    </div>
+                <form onSubmit={createAndAdd} className="flex items-end gap-2 pt-2">
+                    <GlassInput
+                        label="New playlist"
+                        containerClassName="flex-1"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        placeholder="Playlist name"
+                    />
+                    <GlassButton type="submit" variant="primary" disabled={!newName.trim() || busy}>
+                        <IconPlus size={16} /> Create
+                    </GlassButton>
+                </form>
 
-                    <form onSubmit={createAndAdd} className="flex items-end gap-2 pt-2 border-t border-outline/50">
-                        <div className="flex-1">
-                            <Input label="New playlist" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Playlist name" />
-                        </div>
-                        <Button type="submit" icon={Plus} disabled={!newName.trim() || busy}>Create</Button>
-                    </form>
-
-                    {msg && <p className="text-error text-sm font-body">{msg}</p>}
-                </div>
+                {msg && <GlassText className="text-error text-sm">{msg}</GlassText>}
             </div>
-        </div>,
-        document.body
+        </GlassModal>
     );
 };

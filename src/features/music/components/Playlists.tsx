@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/app/layout/MainLayout';
 import {
-    GlassButton, GlassHeading, GlassText, GlassSpinner, GlassInput, GlassModal,
+    GlassButton, GlassCard, GlassHeading, GlassText, GlassSpinner, GlassInput, GlassModal,
     IconArrowLeft, IconPlaySolid, IconPlus, IconTrash, IconPlaylists,
 } from '@knp-org/liquid-glass-ui';
 import { playlistService } from '@/services';
@@ -46,10 +46,18 @@ const PlaylistList: React.FC = () => {
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {playlists.map(pl => (
-                        <button
+                        <GlassCard
                             key={pl.id}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => navigate(`/playlists/${pl.id}`)}
-                            className="text-left bg-surface/50 backdrop-blur-surface border border-outline rounded-2xl p-5 hover:bg-white/5 transition-colors flex items-center gap-4"
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    navigate(`/playlists/${pl.id}`);
+                                }
+                            }}
+                            className="text-left rounded-2xl p-5 cursor-pointer flex items-center gap-4"
                         >
                             <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                                 <IconPlaylists size={22} glow={false} />
@@ -58,7 +66,7 @@ const PlaylistList: React.FC = () => {
                                 <div className="text-primary font-heading truncate">{pl.name}</div>
                                 <div className="text-xs text-outline-variant font-label">{pl.track_count} tracks</div>
                             </div>
-                        </button>
+                        </GlassCard>
                     ))}
                 </div>
             )}
@@ -112,7 +120,7 @@ const PlaylistView: React.FC<{ id: number }> = ({ id }) => {
                 </div>
             </div>
 
-            <div className="bg-surface/40 backdrop-blur-surface border border-outline rounded-2xl p-3 md:p-4">
+            <GlassCard className="rounded-2xl p-3 md:p-4">
                 <TrackList
                     tracks={pl.tracks}
                     currentId={player.current?.id}
@@ -120,7 +128,7 @@ const PlaylistView: React.FC<{ id: number }> = ({ id }) => {
                     onPlay={(i) => player.playQueue(pl.tracks, i)}
                     onRemove={removeTrack}
                 />
-            </div>
+            </GlassCard>
 
             <GlassModal
                 isOpen={confirmDelete}

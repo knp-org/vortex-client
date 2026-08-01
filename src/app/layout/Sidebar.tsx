@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from 'react';
+import {
+    GlassCard,
+    GlassHeading,
+    IconBookOpen,
+    IconFileQuestion,
+    IconFilm,
+    IconHome,
+    IconImage,
+    IconListMusic,
+    IconMusicNote,
+    IconSettings,
+    IconTv
+} from '@knp-org/liquid-glass-ui';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Home, Film, Tv, Music, Settings, FileQuestion, BookOpen, Image, ListMusic } from 'lucide-react';
 import { api } from '@/services';
 
 interface LibraryData {
@@ -35,21 +47,21 @@ export const Sidebar: React.FC = () => {
 
     const getIconForType = (type: string) => {
         switch (type) {
-            case 'movies': return Film;
-            case 'tv_shows': return Tv;
-            case 'music': return Music;
-            case 'music_videos': return Music;
-            case 'books': return BookOpen;
-            case 'images': return Image;
-            default: return FileQuestion;
+            case 'movies': return IconFilm;
+            case 'tv_shows': return IconTv;
+            case 'music': return IconMusicNote;
+            case 'music_videos': return IconMusicNote;
+            case 'books': return IconBookOpen;
+            case 'images': return IconImage;
+            default: return IconFileQuestion;
         }
     };
 
     return (
         <aside className="w-64 flex-shrink-0 flex flex-col pr-6 h-full">
-            <div className="bg-surface/50 backdrop-blur-surface border border-t-[rgba(255,255,255,0.3)] border-l-[rgba(255,255,255,0.3)] border-b-[rgba(255,255,255,0.05)] border-r-[rgba(255,255,255,0.05)] shadow-[0_0_20px_rgba(255,255,255,0.05)] rounded-2xl h-full w-full flex flex-col p-4">
+            <GlassCard className="h-full w-full flex flex-col p-4">
                 <div className="mb-6 px-2">
-                    <h2 className="text-xs font-semibold text-outline-variant uppercase tracking-wider font-label">Libraries</h2>
+                    <GlassHeading as="h2" className="text-xs font-semibold uppercase tracking-wider text-muted">Libraries</GlassHeading>
                 </div>
 
                 <nav className="space-y-1 flex-1">
@@ -59,7 +71,7 @@ export const Sidebar: React.FC = () => {
                         className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer group text-outline-variant hover:bg-white/10 hover:text-primary font-heading`}
                     >
                         <span className="text-lg group-hover:scale-110 transition-transform duration-200">
-                            <Home size={20} />
+                            <IconHome size={20} />
                         </span>
                         <span className="font-bold">Home</span>
                     </div>
@@ -93,7 +105,7 @@ export const Sidebar: React.FC = () => {
                             : 'text-outline-variant hover:bg-white/5 hover:text-primary'
                             } font-heading`}
                     >
-                        <span className="text-lg"><ListMusic size={20} /></span>
+                        <span className="text-lg"><IconListMusic size={20} /></span>
                         <span className="font-bold">Playlists</span>
                     </div>
                     <div
@@ -104,12 +116,12 @@ export const Sidebar: React.FC = () => {
                             } font-heading`}
                     >
                         <span className="text-lg">
-                            <Settings size={20} />
+                            <IconSettings size={20} />
                         </span>
                         <span className="font-bold">Settings</span>
                     </div>
                 </div>
-            </div>
+            </GlassCard>
         </aside>
     );
 };

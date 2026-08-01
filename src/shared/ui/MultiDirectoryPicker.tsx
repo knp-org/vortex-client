@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { GlassModal, GlassButton, GlassCard } from '@knp-org/liquid-glass-ui';
+import {
+    GlassButton,
+    GlassCard,
+    GlassModal,
+    IconArrowUp,
+    IconFolder,
+    IconPlus,
+    IconX
+} from '@knp-org/liquid-glass-ui';
 import { api } from '@/services';
-import { Folder, Plus, X, ArrowUp } from 'lucide-react';
 
 interface DirectoryEntry {
     name: string;
@@ -71,7 +78,7 @@ export const MultiDirectoryPicker: React.FC<MultiDirectoryPickerProps> = ({ valu
                     {values.map((path) => (
                         <GlassCard key={path} className="flex items-center justify-between px-3 py-2">
                             <div className="flex items-center space-x-2 min-w-0">
-                                <Folder size={16} className="text-primary shrink-0" />
+                                <IconFolder size={16} className="text-primary shrink-0" />
                                 <span className="text-sm text-outline-variant font-mono truncate">{path}</span>
                             </div>
                             <button
@@ -80,7 +87,7 @@ export const MultiDirectoryPicker: React.FC<MultiDirectoryPickerProps> = ({ valu
                                 className="p-1 text-outline-variant hover:text-error rounded-lg hover:bg-white/10 transition-colors shrink-0"
                                 aria-label="Remove folder"
                             >
-                                <X size={16} />
+                                <IconX size={16} />
                             </button>
                         </GlassCard>
                     ))}
@@ -89,7 +96,7 @@ export const MultiDirectoryPicker: React.FC<MultiDirectoryPickerProps> = ({ valu
 
             <GlassButton type="button" onClick={() => setIsOpen(true)} className="w-full">
                 <span className="flex items-center justify-center space-x-2">
-                    <Plus size={16} />
+                    <IconPlus size={16} />
                     <span>Add Folder</span>
                 </span>
             </GlassButton>
@@ -108,7 +115,7 @@ export const MultiDirectoryPicker: React.FC<MultiDirectoryPickerProps> = ({ valu
             >
                 <div className="flex items-center space-x-2 mb-3">
                     <GlassButton size="sm" onClick={handleUpClick} disabled={isLoading}>
-                        <ArrowUp size={14} className="mr-1" /> Up
+                        <IconArrowUp size={14} className="mr-1" /> Up
                     </GlassButton>
                     <div className="text-xs font-mono text-primary truncate flex-1 bg-surface/50 border border-outline/50 p-2 rounded-xl shadow-inner">
                         {currentPath}
@@ -127,7 +134,7 @@ export const MultiDirectoryPicker: React.FC<MultiDirectoryPickerProps> = ({ valu
                                 onClick={() => handleEntryClick(entry)}
                                 className="flex items-center p-3 rounded-xl hover:bg-white/5 cursor-pointer transition-colors group"
                             >
-                                <Folder size={20} className="mr-3 text-primary group-hover:scale-110 transition-transform shrink-0" />
+                                <IconFolder size={20} className="mr-3 text-primary group-hover:scale-110 transition-transform shrink-0" />
                                 <span className="text-primary text-sm font-body font-medium select-none truncate">
                                     {entry.name}
                                 </span>

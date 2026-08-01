@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Play, Plus, Trash2, Volume2, CheckSquare, Square, X, ListMusic } from 'lucide-react';
+import {
+    IconCheckSquare,
+    IconListMusic,
+    IconPlay,
+    IconPlus,
+    IconSquare,
+    IconTrash,
+    IconVolumeHigh,
+    IconX
+} from '@knp-org/liquid-glass-ui';
 import type { Track } from '@/types';
 
 const fmt = (s?: number) => {
@@ -50,7 +59,7 @@ export const TrackList: React.FC<Props> = ({ tracks, currentId, isPlaying, onPla
                             disabled={tracks.length === 0}
                             className="text-xs font-label text-outline-variant hover:text-primary flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors disabled:opacity-40"
                         >
-                            <CheckSquare size={14} /> Select
+                            <IconCheckSquare size={14} /> Select
                         </button>
                     ) : (
                         <>
@@ -66,14 +75,14 @@ export const TrackList: React.FC<Props> = ({ tracks, currentId, isPlaying, onPla
                                     disabled={selected.size === 0}
                                     className="text-xs font-label text-primary hover:text-primary flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors disabled:opacity-40"
                                 >
-                                    <ListMusic size={14} /> Add
+                                    <IconListMusic size={14} /> Add
                                 </button>
                                 <button
                                     onClick={exitSelect}
                                     title="Cancel"
                                     className="p-1.5 rounded-full text-outline-variant hover:text-primary hover:bg-white/10 transition-colors"
                                 >
-                                    <X size={15} />
+                                    <IconX size={15} />
                                 </button>
                             </div>
                         </>
@@ -94,18 +103,20 @@ export const TrackList: React.FC<Props> = ({ tracks, currentId, isPlaying, onPla
                             {selecting ? (
                                 <div className="w-6 flex items-center justify-center text-outline-variant">
                                     {isSelected
-                                        ? <CheckSquare size={16} className="text-primary" />
-                                        : <Square size={16} />}
+                                        ? <IconCheckSquare size={16} className="text-primary" />
+                                        : <IconSquare size={16} />}
                                 </div>
                             ) : (
-                                <>
-                                    <div className="w-6 text-center text-xs text-outline-variant font-label">
+                                // One slot: the number (or the "now playing" icon)
+                                // swaps out for the play icon on hover.
+                                <div className="w-6 flex items-center justify-center text-xs text-outline-variant font-label">
+                                    <span className="group-hover:hidden">
                                         {active && isPlaying
-                                            ? <Volume2 size={14} className="text-primary mx-auto" />
+                                            ? <IconVolumeHigh size={14} className="text-primary" />
                                             : (t.track_number ?? i + 1)}
-                                    </div>
-                                    <Play size={14} className="hidden group-hover:block text-primary -ml-6" />
-                                </>
+                                    </span>
+                                    <IconPlay size={14} className="hidden group-hover:block text-primary" />
+                                </div>
                             )}
                             <div className="flex-1 min-w-0">
                                 <div className={`truncate font-heading ${active ? 'text-primary' : 'text-primary'}`}>
@@ -120,7 +131,7 @@ export const TrackList: React.FC<Props> = ({ tracks, currentId, isPlaying, onPla
                                     title="Add to playlist"
                                     className="p-1.5 rounded-full text-outline-variant hover:text-primary hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all"
                                 >
-                                    <Plus size={15} />
+                                    <IconPlus size={15} />
                                 </button>
                             )}
                             {!selecting && onRemove && (
@@ -129,7 +140,7 @@ export const TrackList: React.FC<Props> = ({ tracks, currentId, isPlaying, onPla
                                     title="Remove"
                                     className="p-1.5 rounded-full text-outline-variant hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all"
                                 >
-                                    <Trash2 size={15} />
+                                    <IconTrash size={15} />
                                 </button>
                             )}
                         </div>

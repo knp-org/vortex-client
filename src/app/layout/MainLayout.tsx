@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { GlassCard } from '@knp-org/liquid-glass-ui';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
@@ -27,9 +28,15 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 {!isSettingsPage && <Sidebar />}
 
                 <main className="flex-1 min-w-0 h-full relative">
-                    <div className={`${isSettingsPage ? '' : 'bg-surface backdrop-blur-surface border border-t-[rgba(255,255,255,0.3)] border-l-[rgba(255,255,255,0.3)] border-b-[rgba(255,255,255,0.05)] border-r-[rgba(255,255,255,0.05)] shadow-[0_0_20px_rgba(255,255,255,0.05)] rounded-2xl p-6'} h-full w-full overflow-y-auto relative ${isDetailPage ? 'glass-scrollbar' : 'scrollbar-hide'}`}>
-                        {children}
-                    </div>
+                    {isSettingsPage ? (
+                        <div className={`h-full w-full overflow-y-auto relative ${isDetailPage ? 'glass-scrollbar' : 'scrollbar-hide'}`}>
+                            {children}
+                        </div>
+                    ) : (
+                        <GlassCard className={`p-6 h-full w-full overflow-y-auto relative ${isDetailPage ? 'glass-scrollbar' : 'scrollbar-hide'}`}>
+                            {children}
+                        </GlassCard>
+                    )}
                 </main>
             </div>
         </div>

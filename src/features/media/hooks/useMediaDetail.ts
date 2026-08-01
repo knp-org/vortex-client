@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { SeriesDetail, CreditDto, Episode } from '@/types';
 import { mediaService, bookService } from '@/services';
 import type { BookInfo } from '@/services';
+import { openExternal } from '@/shared/utils';
 
 /**
  * All data, state, and actions for the media/series detail screen. The screen
@@ -188,8 +189,21 @@ export function useMediaDetail() {
         }
     };
 
+    // A trailer may arrive as a full URL or as a bare YouTube video id.
+    const rawTrailer = (isSeries ? series?.trailer_url : media?.trailer_url) || '';
+    const trailerUrl = !rawTrailer
+        ? undefined
+        : /^https?:\/\//i.test(rawTrailer)
+            ? rawTrailer
+            : `https://www.youtube.com/watch?v=${rawTrailer}`;
+
+    const openTrailer = () => {
+        if (trailerUrl) void openExternal(trailerUrl);
+    };
+
     return {
         navigate, isSeries, isBook,
+        trailerUrl, openTrailer,
         media, series, bookInfo, isLoading, error,
         selectedSeason, setSelectedSeason, episodes, isEpisodesLoading,
         isSeasonOpen, setIsSeasonOpen,

@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { GlassCard, GlassButton, GlassToggle, GlassBadge } from '@knp-org/liquid-glass-ui';
-import { ChevronUp, ChevronDown } from 'lucide-react';
+import {
+    GlassBadge,
+    GlassButton,
+    GlassCard,
+    GlassToggle,
+    IconChevronDown,
+    IconChevronUp
+} from '@knp-org/liquid-glass-ui';
 import { providerService } from '@/services';
 import type { ProviderInfo } from '@/types/providers';
 import { ConfigFieldInput } from './ConfigFieldInput';
@@ -67,14 +73,14 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
                         disabled={index === 0}
                         className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"
                         title="Move up (higher priority)"
-                    ><ChevronUp size={16} /></GlassButton>
+                    ><IconChevronUp size={16} /></GlassButton>
                     <GlassButton
                         variant="ghost"
                         onClick={() => onMoveDown(provider.id)}
                         disabled={index === total - 1}
                         className="text-outline-variant hover:text-primary disabled:opacity-20 p-0.5"
                         title="Move down (lower priority)"
-                    ><ChevronDown size={16} /></GlassButton>
+                    ><IconChevronDown size={16} /></GlassButton>
                 </div>
 
                 {/* Info */}

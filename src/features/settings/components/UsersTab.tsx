@@ -1,7 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { GlassCard, GlassButton, GlassInput, GlassModal, GlassCheckbox, GlassSpinner, GlassBadge, GlassHeading, GlassText } from '@knp-org/liquid-glass-ui';
+import {
+    GlassBadge,
+    GlassButton,
+    GlassCard,
+    GlassCheckbox,
+    GlassHeading,
+    GlassInput,
+    GlassModal,
+    GlassSpinner,
+    GlassText,
+    IconShield,
+    IconTrash,
+    IconUser,
+    IconUserPlus
+} from '@knp-org/liquid-glass-ui';
 import { useAuth } from '@/features/auth';
-import { Shield, UserPlus, Trash2, User as UserIcon } from 'lucide-react';
 import { ConfirmModal } from '@/shared/ui/ConfirmModal';
 import { authService, type AuthUser } from '@/services';
 
@@ -64,7 +77,7 @@ export const UsersTab: React.FC = () => {
                     <GlassText variant="muted" className="text-sm mt-1 font-body">Create and manage user accounts.</GlassText>
                 </div>
                 <GlassButton variant="primary" size="sm" onClick={() => setShowCreate(true)} className="shrink-0">
-                    <UserPlus size={16} className="mr-2" />
+                    <IconUserPlus size={16} className="mr-2" />
                     Add User
                 </GlassButton>
             </div>
@@ -82,7 +95,7 @@ export const UsersTab: React.FC = () => {
                         {users.map((u) => (
                             <div key={u.id} className="flex items-center gap-4 py-3">
                                 <div className="w-10 h-10 rounded-full bg-white/10 border border-outline flex items-center justify-center text-primary">
-                                    <UserIcon size={18} />
+                                    <IconUser size={18} />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="text-primary font-medium font-heading truncate">{u.username}</div>
@@ -93,7 +106,7 @@ export const UsersTab: React.FC = () => {
                                     )}
                                 </div>
                                 <GlassBadge active={u.role === 'admin'}>
-                                    <Shield size={12} className="mr-1.5" />
+                                    <IconShield size={12} className="mr-1.5" />
                                     <span className="capitalize">{u.role}</span>
                                 </GlassBadge>
                                 <GlassButton
@@ -103,7 +116,7 @@ export const UsersTab: React.FC = () => {
                                     title={u.id === user?.id ? "You can't delete your own account" : 'Delete user'}
                                     className="p-2 rounded-full text-outline-variant hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed"
                                 >
-                                    <Trash2 size={16} />
+                                    <IconTrash size={16} />
                                 </GlassButton>
                             </div>
                         ))}

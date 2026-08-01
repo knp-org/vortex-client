@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/app/layout/MainLayout';
 import {
-    GlassButton, GlassHeading, GlassSpinner,
+    GlassButton, GlassCard, GlassHeading, GlassSpinner,
     IconArrowLeft, IconPlaySolid, IconPlus, IconMusicNote,
 } from '@knp-org/liquid-glass-ui';
 import { resolveImageUrl, mediaService } from '@/services';
@@ -74,7 +74,7 @@ export const AlbumDetail: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-surface/40 backdrop-blur-surface border border-outline rounded-2xl p-3 md:p-4">
+                <GlassCard className="rounded-2xl p-3 md:p-4">
                     <TrackList
                         tracks={album.tracks}
                         currentId={player.current?.id}
@@ -83,7 +83,7 @@ export const AlbumDetail: React.FC = () => {
                         onAdd={(itemId) => setAddItems([itemId])}
                         onAddMany={setAddItems}
                     />
-                </div>
+                </GlassCard>
             </div>
 
             {addItems && <AddToPlaylistModal itemIds={addItems} onClose={() => setAddItems(null)} />}

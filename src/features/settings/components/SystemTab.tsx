@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
-import { GlassCard, GlassButton, GlassHeading, GlassText } from '@knp-org/liquid-glass-ui';
+import {
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassText,
+    IconDatabase,
+    IconPower
+} from '@knp-org/liquid-glass-ui';
 import { ConfirmModal } from '@/shared/ui/ConfirmModal';
-import { Power, Database } from 'lucide-react';
 import { systemService, SystemAction } from '@/services';
 
 export const SystemTab: React.FC = () => {
@@ -56,7 +62,7 @@ export const SystemTab: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
                     <GlassCard className="p-6 space-y-4">
                         <div className="flex items-center space-x-3 text-error">
-                            <Database size={24} />
+                            <IconDatabase size={24} />
                             <GlassHeading size="small" className="font-heading">Database Management</GlassHeading>
                         </div>
                         <p className="text-outline-variant text-sm leading-relaxed font-body">
@@ -75,7 +81,7 @@ export const SystemTab: React.FC = () => {
 
                     <GlassCard className="p-6 space-y-4">
                         <div className="flex items-center space-x-3 text-primary">
-                            <Power size={24} />
+                            <IconPower size={24} />
                             <GlassHeading size="small" className="font-heading">Server Control</GlassHeading>
                         </div>
                         <div className="space-y-4">

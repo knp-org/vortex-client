@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
+import {
+    GlassButton,
+    IconTitlebarClose,
+    IconTitlebarMaximize,
+    IconTitlebarMinimize,
+    IconTitlebarUnmaximize
+} from '@knp-org/liquid-glass-ui';
 
 /**
  * Minimize / maximize / close controls for the transparent mpv overlay window.
@@ -51,47 +58,39 @@ export const OverlayWindowControls: React.FC<{ onClose: () => void }> = ({ onClo
     return (
         <div className="flex items-center space-x-1 pointer-events-auto">
             {/* Minimize */}
-            <button
+            <GlassButton
+                variant="ghost"
                 onClick={minimize}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                 title="Minimize"
                 aria-label="Minimize window"
             >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-            </button>
+                <IconTitlebarMinimize size={14} glow={false} />
+            </GlassButton>
 
             {/* Maximize / Restore */}
-            <button
+            <GlassButton
+                variant="ghost"
                 onClick={toggleMaximize}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                 title={isMaximized ? 'Restore' : 'Maximize'}
                 aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
             >
-                {isMaximized ? (
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4 14V4h10M8 8h12v12H8z" />
-                    </svg>
-                ) : (
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2" />
-                    </svg>
-                )}
-            </button>
+                {isMaximized
+                    ? <IconTitlebarMaximize size={14} glow={false} />
+                    : <IconTitlebarUnmaximize size={14} glow={false} />}
+            </GlassButton>
 
             {/* Close */}
-            <button
+            <GlassButton
+                variant="ghost"
                 onClick={onClose}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-red-500 hover:text-white transition-all duration-150 cursor-pointer"
                 title="Close"
                 aria-label="Close window"
             >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-            </button>
+                <IconTitlebarClose size={14} glow={false} />
+            </GlassButton>
         </div>
     );
 };

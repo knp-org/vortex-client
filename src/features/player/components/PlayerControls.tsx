@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 import {
-    ArrowLeft,
-    Play,
-    Pause,
-    Volume2,
-    VolumeX,
-    Maximize,
-    Minimize,
-    SkipBack,
-    SkipForward,
-    Subtitles,
-    Check,
-    AudioLines,
-} from 'lucide-react';
+    GlassButton,
+    GlassCard,
+    GlassSlider,
+    GlassText,
+    IconArrowLeft,
+    IconAudioLines,
+    IconCheck,
+    IconMaximize,
+    IconMinimize,
+    IconNextTrack,
+    IconPause,
+    IconPlay,
+    IconPrevTrack,
+    IconSubtitles,
+    IconVolumeHigh,
+    IconVolumeMute
+} from '@knp-org/liquid-glass-ui';
 import { formatTime } from '../utils/formatTime';
 import { api } from '@/services';
 import type { Setting } from '@/types/settings';
@@ -71,8 +75,6 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
         fetchSettings();
     }, []);
 
-    const pct = duration > 0 ? (currentTime / duration) * 100 : 0;
-
     const handleSeekInput = (e: React.ChangeEvent<HTMLInputElement>) => {
         const t = Number(e.target.value);
         if (seekOnRelease) {
@@ -99,17 +101,18 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
         <div
             className={`absolute top-0 left-0 right-0 p-6 bg-gradient-to-b from-black/80 to-transparent ${overlayMode ? 'z-20' : 'z-10'}`}
         >
-            <button
+            <GlassButton
                 type="button"
+                variant="ghost"
                 className="flex items-center gap-3 text-outline-variant hover:text-primary transition-colors"
                 onClick={(e) => {
                     e.stopPropagation();
                     onBack();
                 }}
             >
-                <ArrowLeft size={24} />
+                <IconArrowLeft size={24} />
                 <span className="text-lg font-medium truncate max-w-[60vw]">{title || 'Back'}</span>
-            </button>
+            </GlassButton>
         </div>
     );
 
@@ -119,15 +122,17 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
 
             <div className={controlsLayerClass}>
                 <div className="absolute inset-0 flex items-center justify-center">
-                    <button
-                        className={`${interactiveClass} w-20 h-20 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/70 transition-all hover:scale-110`}
+                    <GlassButton
+                        shape="circle"
+                        size="lg"
+                        className={`${interactiveClass} w-20 h-20 text-white transition-all hover:scale-110`}
                         onClick={(e) => {
                             e.stopPropagation();
                             onPlayPause();
                         }}
                     >
-                        {playing ? <Pause size={36} /> : <Play size={36} className="ml-1" />}
-                    </button>
+                        {playing ? <IconPause size={36} /> : <IconPlay size={36} className="ml-1" />}
+                    </GlassButton>
                 </div>
 
                 <div
@@ -135,11 +140,10 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                     onClick={(e) => e.stopPropagation()}
                 >
                     <div className="mb-3 flex items-center gap-3">
-                        <span className="text-xs text-white/80 tabular-nums w-14 text-right">
+                        <GlassText as="span" className="text-xs text-white/80 tabular-nums w-14 text-right">
                             {formatTime(currentTime)}
-                        </span>
-                        <input
-                            type="range"
+                        </GlassText>
+                        <GlassSlider
                             min={0}
                             max={duration || 100}
                             step={1}
@@ -147,39 +151,35 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                             onChange={handleSeekInput}
                             onMouseUp={seekOnRelease ? handleSeekRelease : undefined}
                             onTouchEnd={seekOnRelease ? handleSeekRelease : undefined}
-                            className="flex-1 h-1 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary"
-                            style={{
-                                background: `linear-gradient(to right, rgb(255,255,255) 0%, rgb(255,255,255) ${pct}%, rgba(255,255,255,0.3) ${pct}%, rgba(255,255,255,0.3) 100%)`,
-                            }}
+                            className="flex-1 cursor-pointer"
                         />
-                        <span className="text-xs text-white/80 tabular-nums w-14">{formatTime(duration)}</span>
+                        <GlassText as="span" className="text-xs text-white/80 tabular-nums w-14">{formatTime(duration)}</GlassText>
                     </div>
 
                     <div className="flex items-center gap-4 text-outline-variant">
-                        <button className="hover:text-primary transition-colors" onClick={onPlayPause}>
-                            {playing ? <Pause size={24} /> : <Play size={24} />}
-                        </button>
-                        <button className="hover:text-primary transition-colors flex items-center gap-1" onClick={() => onSkip(-skipBackward)}>
-                            <SkipBack size={20} />
+                        <GlassButton variant="ghost" className="hover:text-primary transition-colors" onClick={onPlayPause}>
+                            {playing ? <IconPause size={24} /> : <IconPlay size={24} />}
+                        </GlassButton>
+                        <GlassButton variant="ghost" className="hover:text-primary transition-colors flex items-center gap-1" onClick={() => onSkip(-skipBackward)}>
+                            <IconPrevTrack size={20} />
                             <span className="text-[10px] opacity-70 font-mono">-{skipBackward}s</span>
-                        </button>
-                        <button className="hover:text-primary transition-colors flex items-center gap-1" onClick={() => onSkip(skipForward)}>
-                            <SkipForward size={20} />
+                        </GlassButton>
+                        <GlassButton variant="ghost" className="hover:text-primary transition-colors flex items-center gap-1" onClick={() => onSkip(skipForward)}>
+                            <IconNextTrack size={20} />
                             <span className="text-[10px] opacity-70 font-mono">+{skipForward}s</span>
-                        </button>
+                        </GlassButton>
 
                         <div className="flex items-center gap-2">
-                            <button className="hover:text-primary transition-colors" onClick={onToggleMute}>
-                                {muted || volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
-                            </button>
-                            <input
-                                type="range"
+                            <GlassButton variant="ghost" className="hover:text-primary transition-colors" onClick={onToggleMute}>
+                                {muted || volume === 0 ? <IconVolumeMute size={20} /> : <IconVolumeHigh size={20} />}
+                            </GlassButton>
+                            <GlassSlider
                                 min={0}
                                 max={1}
                                 step={0.05}
                                 value={muted ? 0 : volume}
                                 onChange={(e) => onVolumeChange(Number(e.target.value))}
-                                className="w-24 h-1 rounded-full appearance-none cursor-pointer bg-white/30 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+                                className="w-24 cursor-pointer"
                             />
                         </div>
 
@@ -187,7 +187,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
 
                         {tracks && tracks.subtitles.length > 0 && (
                             <div className="relative">
-                                <button
+                                <GlassButton
+                                    variant="ghost"
                                     className={`transition-colors ${tracks.activeSubtitleId ? 'text-primary' : 'hover:text-primary'}`}
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -195,24 +196,26 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                                         setShowAudioMenu(false);
                                     }}
                                 >
-                                    <Subtitles size={20} />
-                                </button>
+                                    <IconSubtitles size={20} />
+                                </GlassButton>
                                 {showSubtitleMenu && (
-                                    <div className="absolute bottom-10 right-0 bg-black/95 border border-white/10 rounded-lg py-1 min-w-[200px] max-h-[300px] overflow-y-auto shadow-xl backdrop-blur-sm">
-                                        <div className="px-3 py-1.5 text-xs text-white/50 uppercase tracking-wide">Subtitles</div>
-                                        <button
+                                    <GlassCard className="absolute bottom-10 right-0 p-0 py-1 rounded-lg min-w-[200px] max-h-[300px] overflow-y-auto">
+                                        <GlassText variant="muted" className="px-3 py-1.5 text-xs uppercase tracking-wide">Subtitles</GlassText>
+                                        <GlassButton
+                                            variant="ghost"
                                             className="w-full flex items-center gap-2 px-3 py-2 text-sm text-white hover:bg-white/10 transition-colors"
                                             onClick={() => {
                                                 tracks.onSelectSubtitle(null);
                                                 setShowSubtitleMenu(false);
                                             }}
                                         >
-                                            <span className="w-4">{!tracks.activeSubtitleId && <Check size={14} />}</span>
+                                            <span className="w-4">{!tracks.activeSubtitleId && <IconCheck size={14} />}</span>
                                             Off
-                                        </button>
+                                        </GlassButton>
                                         {tracks.subtitles.map((sub) => (
-                                            <button
+                                            <GlassButton
                                                 key={sub.id}
+                                                variant="ghost"
                                                 className="w-full flex items-center gap-2 px-3 py-2 text-sm text-white hover:bg-white/10 transition-colors"
                                                 onClick={() => {
                                                     tracks.onSelectSubtitle(sub.id);
@@ -221,23 +224,24 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                                             >
                                                 <span className="w-4">
                                                     {tracks.activeSubtitleId === sub.id && (
-                                                        <Check size={14} className="text-primary" />
+                                                        <IconCheck size={14} className="text-primary" />
                                                     )}
                                                 </span>
                                                 <span className="flex-1 text-left truncate">{sub.label}</span>
                                                 <span className="text-[10px] text-white/40 uppercase">
                                                     {sub.source === 'embedded' ? 'EMB' : 'EXT'}
                                                 </span>
-                                            </button>
+                                            </GlassButton>
                                         ))}
-                                    </div>
+                                    </GlassCard>
                                 )}
                             </div>
                         )}
 
                         {tracks && tracks.audioTracks.length > 1 && (
                             <div className="relative">
-                                <button
+                                <GlassButton
+                                    variant="ghost"
                                     className="hover:text-primary transition-colors"
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -245,14 +249,15 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                                         setShowSubtitleMenu(false);
                                     }}
                                 >
-                                    <AudioLines size={20} />
-                                </button>
+                                    <IconAudioLines size={20} />
+                                </GlassButton>
                                 {showAudioMenu && (
-                                    <div className="absolute bottom-10 right-0 bg-black/95 border border-white/10 rounded-lg py-1 min-w-[220px] max-h-[300px] overflow-y-auto shadow-xl backdrop-blur-sm">
-                                        <div className="px-3 py-1.5 text-xs text-white/50 uppercase tracking-wide">Audio</div>
+                                    <GlassCard className="absolute bottom-10 right-0 p-0 py-1 rounded-lg min-w-[220px] max-h-[300px] overflow-y-auto">
+                                        <GlassText variant="muted" className="px-3 py-1.5 text-xs uppercase tracking-wide">Audio</GlassText>
                                         {tracks.audioTracks.map((track) => (
-                                            <button
+                                            <GlassButton
                                                 key={track.index}
+                                                variant="ghost"
                                                 className="w-full flex items-center gap-2 px-3 py-2 text-sm text-white hover:bg-white/10 transition-colors"
                                                 onClick={() => {
                                                     tracks.onSelectAudio(track.index);
@@ -261,20 +266,20 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
                                             >
                                                 <span className="w-4">
                                                     {tracks.activeAudioIndex === track.index && (
-                                                        <Check size={14} className="text-primary" />
+                                                        <IconCheck size={14} className="text-primary" />
                                                     )}
                                                 </span>
                                                 <span className="flex-1 text-left truncate">{track.label}</span>
-                                            </button>
+                                            </GlassButton>
                                         ))}
-                                    </div>
+                                    </GlassCard>
                                 )}
                             </div>
                         )}
 
-                        <button className="hover:text-primary transition-colors" onClick={onToggleFullscreen}>
-                            {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-                        </button>
+                        <GlassButton variant="ghost" className="hover:text-primary transition-colors" onClick={onToggleFullscreen}>
+                            {isFullscreen ? <IconMinimize size={20} /> : <IconMaximize size={20} />}
+                        </GlassButton>
                     </div>
                 </div>
             </div>

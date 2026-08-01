@@ -1,14 +1,24 @@
 import React from 'react';
 import { MainLayout } from '@/app/layout/MainLayout';
 import {
-    GlassButton, GlassHeading, GlassText, GlassSpinner, GlassBadge,
-    IconArrowLeft, IconPlay, IconPlaySolid, IconSearch, IconFavorites,
-    IconMoreVertical, IconSync,
+    GlassBadge,
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassSpinner,
+    GlassText,
+    IconArrowLeft,
+    IconBookOpen,
+    IconFavorites,
+    IconMoreVertical,
+    IconPlay,
+    IconPlaySolid,
+    IconSearch,
+    IconSync
 } from '@knp-org/liquid-glass-ui';
 import { IdentifyModal } from './IdentifyModal';
 import { CastRow } from './CastRow';
 import { EpisodesSection } from './EpisodesSection';
-import { BookOpen } from 'lucide-react';
 import { resolveImageUrl } from '@/services';
 import { useMediaDetail } from '../hooks/useMediaDetail';
 
@@ -20,6 +30,7 @@ export const MediaDetail: React.FC = () => {
         isSeasonOpen, setIsSeasonOpen,
         isIdentifyOpen, setIsIdentifyOpen, isMenuOpen, setIsMenuOpen,
         parsedCast, handleIdentify, handleRefresh, handlePlay,
+        trailerUrl, openTrailer,
         isFavorite, toggleFavorite,
     } = useMediaDetail();
 
@@ -77,7 +88,6 @@ export const MediaDetail: React.FC = () => {
 
     const ageRating = isSeries ? series?.age_rating : media?.age_rating;
     const studio = isSeries ? series?.studio : media?.studio;
-    const trailerUrl = isSeries ? series?.trailer_url : media?.trailer_url;
     const originCountry = isSeries ? series?.origin_country : media?.origin_country;
     const collectionName = isSeries ? series?.collection_name : media?.collection_name;
     const creatorRaw = isSeries ? series?.creator : media?.creator;
@@ -91,7 +101,7 @@ export const MediaDetail: React.FC = () => {
 
     return (
         <MainLayout>
-            <div className="min-h-screen pb-20 animate-fade-in bg-black/40 backdrop-blur-xl rounded-t-[3rem] mt-4 mx-4">
+            <GlassCard className="min-h-screen p-0 pb-20 animate-fade-in rounded-t-[3rem] mt-4 mx-4">
                 {/* Backdrop Section - Reduced height */}
                 <div className="relative h-[50vh] w-full overflow-hidden rounded-t-[3rem] shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
                     {/* Back Button */}
@@ -153,13 +163,13 @@ export const MediaDetail: React.FC = () => {
                     <div className="flex flex-col md:flex-row gap-8 items-start">
 
                         {/* Poster - Distinct and overlapping */}
-                        <div className="w-48 md:w-72 shrink-0 rounded-2xl overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-t-[rgba(255,255,255,0.3)] border-l-[rgba(255,255,255,0.3)] border-b-[rgba(255,255,255,0.05)] border-r-[rgba(255,255,255,0.05)] bg-surface/50 backdrop-blur-glass">
+                        <GlassCard className="w-48 md:w-72 shrink-0 p-0 rounded-2xl overflow-hidden">
                             {posterUrl ? (
                                 <img src={resolveImageUrl(posterUrl)} alt={title} className="w-full h-auto object-cover aspect-[2/3]" />
                             ) : (
                                 <div className="w-full aspect-[2/3] bg-white/5 flex items-center justify-center text-white/20">No Poster</div>
                             )}
-                        </div>
+                        </GlassCard>
 
                         {/* Info Column */}
                         <div className="flex-1 pt-4 md:pt-12 text-primary">
@@ -201,7 +211,7 @@ export const MediaDetail: React.FC = () => {
                                 >
                                     {isBook ? (
                                         <span className="inline-flex items-center gap-2">
-                                            <BookOpen size={18} /> Read
+                                            <IconBookOpen size={18} /> Read
                                         </span>
                                     ) : (
                                         <IconPlaySolid size={18} glow={false} className="ml-0.5" />
@@ -212,7 +222,7 @@ export const MediaDetail: React.FC = () => {
                                     <GlassButton
                                         variant="secondary"
                                         shape="pill"
-                                        onClick={() => window.open(trailerUrl, '_blank')}
+                                        onClick={openTrailer}
                                         title="Watch Trailer"
                                     >
                                         <span className="inline-flex items-center gap-2">
@@ -240,7 +250,7 @@ export const MediaDetail: React.FC = () => {
                             {/* Details/File Info Grid */}
                             {isBook ? (
                                 <div className="space-y-6">
-                                    <div className="bg-surface/30 backdrop-blur-surface border border-outline rounded-2xl p-6">
+                                    <GlassCard className="rounded-2xl p-6">
                                         <GlassHeading as="h3" size="small" className="mb-4">File Information</GlassHeading>
                                         <div className="grid grid-cols-1 md:grid-cols-[120px_1fr] gap-y-3 text-sm font-body">
                                             <div className="text-outline-variant font-label">Format</div>
@@ -254,7 +264,7 @@ export const MediaDetail: React.FC = () => {
                                                 </>
                                             )}
                                         </div>
-                                    </div>
+                                    </GlassCard>
                                     
                                     <div>
                                         <GlassHeading as="h3" size="small" className="mb-3">Description</GlassHeading>
@@ -337,7 +347,7 @@ export const MediaDetail: React.FC = () => {
                     currentTitle={title || ""}
                     isSeries={!!isSeries}
                 />
-            </div>
+            </GlassCard>
         </MainLayout >
     );
 };

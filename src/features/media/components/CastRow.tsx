@@ -1,5 +1,5 @@
 import React from 'react';
-import { GlassHeading, GlassText, GlassBadge } from '@knp-org/liquid-glass-ui';
+import { GlassBadge, GlassCard, GlassHeading, GlassText } from '@knp-org/liquid-glass-ui';
 import { CreditDto } from '@/types';
 import { resolveImageUrl } from '@/services';
 
@@ -16,7 +16,7 @@ export const CastRow: React.FC<{ cast: CreditDto[] }> = ({ cast }) => {
             <div className="flex overflow-x-auto gap-4 pb-6 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent hover:scrollbar-thumb-white/20">
                 {cast.map((actor, idx) => (
                     <div key={idx} className="flex-none w-28 snap-start flex flex-col items-center text-center group">
-                        <div className="w-24 h-24 rounded-full overflow-hidden mb-3 ring-2 ring-white/5 group-hover:ring-primary/50 transition-all shadow-[0_0_20px_rgba(255,255,255,0.05)] bg-surface/50 backdrop-blur-surface relative">
+                        <GlassCard className="w-24 h-24 p-0 rounded-full overflow-hidden mb-3 ring-2 ring-white/5 group-hover:ring-primary/50 relative">
                             {actor.profile_url ? (
                                 <img
                                     src={resolveImageUrl(actor.profile_url)}
@@ -30,7 +30,7 @@ export const CastRow: React.FC<{ cast: CreditDto[] }> = ({ cast }) => {
                                 </div>
                             )}
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-white/10 transition-colors" />
-                        </div>
+                        </GlassCard>
                         <GlassHeading as="h4" size="none" className="!text-xs font-bold line-clamp-1 mb-0.5 w-full">
                             {actor.name}
                         </GlassHeading>

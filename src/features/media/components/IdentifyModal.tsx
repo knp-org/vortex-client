@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Search, Film, Tv } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
+import {
+    GlassBadge,
+    GlassButton,
+    GlassEmptyState,
+    GlassHeading,
+    GlassModal,
+    GlassSearch,
+    GlassSpinner,
+    GlassText,
+    IconFilm,
+    IconSearch,
+    IconTv
+} from '@knp-org/liquid-glass-ui';
 import { resolveImageUrl, api } from '@/services';
 
 interface IdentifyModalProps {
@@ -112,45 +122,38 @@ export const IdentifyModal: React.FC<IdentifyModalProps> = ({
         return String(index);
     };
 
-    if (!isOpen) return null;
-
-    return createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="bg-surface/80 backdrop-blur-surface border border-outline rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-[0_0_40px_rgba(255,255,255,0.05)]">
-                {/* Header */}
-                <div className="p-6 border-b border-outline flex items-center justify-between bg-white/5">
-                    <h2 className="text-xl font-bold text-primary font-heading">Identify {isSeries ? 'Series' : 'Movie'}</h2>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                        <X size={20} className="text-outline-variant hover:text-primary" />
-                    </button>
-                </div>
-
+    return (
+        <GlassModal
+            isOpen={isOpen}
+            onClose={onClose}
+            title={`Identify ${isSeries ? 'Series' : 'Movie'}`}
+            className="max-w-2xl"
+            footer={null}
+        >
+            <div className="relative flex flex-col max-h-[60vh]">
                 {/* Search Bar */}
-                <div className="p-6 pb-2">
-                    <div className="relative">
-                        <input
-                            type="text"
+                <div className="flex items-center gap-2 pb-2">
+                    <div className="flex-1">
+                        <GlassSearch
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleSearch(query)}
                             placeholder="Search for correct title..."
-                            className="w-full bg-surface border border-outline rounded-xl px-4 py-3 pl-12 text-primary focus:outline-none focus:border-primary transition-colors font-body shadow-inner"
                         />
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-outline-variant" size={20} />
-                        <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                            <Button size="sm" onClick={() => handleSearch(query)} disabled={isLoading}>
-                                {isLoading ? 'Searching...' : 'Search'}
-                            </Button>
-                        </div>
                     </div>
+                    <GlassButton variant="primary" size="sm" onClick={() => handleSearch(query)} disabled={isLoading}>
+                        {isLoading ? 'Searching...' : 'Search'}
+                    </GlassButton>
                 </div>
 
                 {/* Results List */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto py-2 space-y-2 custom-scrollbar">
                     {results.length === 0 && !isLoading && (
-                        <div className="text-center py-10 text-gray-500">
-                            No results found. Try a different search term.
-                        </div>
+                        <GlassEmptyState
+                            icon={<IconSearch size={40} />}
+                            title="No results found"
+                            description="Try a different search term."
+                        />
                     )}
 
                     {results.map((result, index) => (
@@ -164,54 +167,44 @@ export const IdentifyModal: React.FC<IdentifyModalProps> = ({
                                     <img src={resolveImageUrl(result.poster_url)} alt={result.title} className="w-full h-full object-cover" />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-outline-variant">
-                                        {result.media_type === 'series' ? <Tv size={16} /> : <Film size={16} />}
+                                        {result.media_type === 'series' ? <IconTv size={16} /> : <IconFilm size={16} />}
                                     </div>
                                 )}
                             </div>
 
                             <div className="flex-1 min-w-0">
-                                <h3 className="text-primary font-medium truncate group-hover:text-primary transition-colors font-heading">
+                                <GlassHeading as="h3" size="small" className="truncate">
                                     {result.title}
-                                </h3>
-                                <div className="text-sm text-outline-variant flex items-center gap-2 font-label mt-0.5">
-                                    {result.year && <span>{result.year}</span>}
-                                    <span className="capitalize px-1.5 py-0.5 rounded bg-white/5 text-xs border border-outline">
-                                        {result.media_type}
-                                    </span>
+                                </GlassHeading>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                    {result.year && <GlassText as="span" variant="muted" className="text-sm">{result.year}</GlassText>}
+                                    <GlassBadge className="capitalize">{result.media_type}</GlassBadge>
                                     {/* Show which provider this result came from */}
                                     {result.provider_ids && Object.keys(result.provider_ids).map(name => (
-                                        <span key={name} className="px-1.5 py-0.5 rounded bg-primary/10 text-[10px] text-primary border border-primary/20 uppercase">
-                                            {name}
-                                        </span>
+                                        <GlassBadge key={name} active className="uppercase">{name}</GlassBadge>
                                     ))}
                                 </div>
                                 {result.overview && (
-                                    <p className="text-xs text-outline-variant line-clamp-1 mt-1 font-body">{result.overview}</p>
+                                    <GlassText variant="muted" className="text-xs line-clamp-1 mt-1">{result.overview}</GlassText>
                                 )}
                             </div>
 
-                            <Button
-                                size="sm"
-                                variant="secondary"
-                                disabled={isIdentifying}
-                            >
+                            <GlassButton size="sm" disabled={isIdentifying}>
                                 Select
-                            </Button>
+                            </GlassButton>
                         </div>
                     ))}
                 </div>
 
-                {/* Footer */}
                 {isIdentifying && (
                     <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 rounded-2xl">
                         <div className="flex flex-col items-center gap-3">
-                            <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                            <p className="text-primary font-heading font-medium">Updating Metadata...</p>
+                            <GlassSpinner size={32} />
+                            <GlassText>Updating Metadata...</GlassText>
                         </div>
                     </div>
                 )}
             </div>
-        </div>,
-        document.body
+        </GlassModal>
     );
 };

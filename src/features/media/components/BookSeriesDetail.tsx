@@ -2,10 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/app/layout/MainLayout';
 import {
-    GlassButton, GlassHeading, GlassText, GlassSpinner, GlassBadge,
+    GlassBadge,
+    GlassButton,
+    GlassCard,
+    GlassHeading,
+    GlassSpinner,
+    GlassText,
     IconArrowLeft,
+    IconBookOpen
 } from '@knp-org/liquid-glass-ui';
-import { BookOpen } from 'lucide-react';
 import { resolveImageUrl, mediaService } from '@/services';
 import type { BookSeriesDetail as BookSeriesDetailType, BookDetail } from '@/types';
 
@@ -60,7 +65,7 @@ export const BookSeriesDetail: React.FC = () => {
 
     return (
         <MainLayout>
-            <div className="min-h-screen pb-20 animate-fade-in bg-black/40 backdrop-blur-xl rounded-t-[3rem] mt-4 mx-4">
+            <GlassCard className="min-h-screen p-0 pb-20 animate-fade-in rounded-t-[3rem] mt-4 mx-4">
                 <div className="relative h-[50vh] w-full overflow-hidden rounded-t-[3rem] shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
                     <div className="absolute top-0 left-0 p-6 z-30 flex gap-4">
                         <GlassButton shape="circle" onClick={() => navigate(-1)} aria-label="Back">
@@ -84,13 +89,13 @@ export const BookSeriesDetail: React.FC = () => {
 
                 <div className="container mx-auto px-4 md:px-8 relative z-20 -mt-48">
                     <div className="flex flex-col md:flex-row gap-8 items-start">
-                        <div className="w-48 md:w-72 shrink-0 rounded-2xl overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-t-[rgba(255,255,255,0.3)] border-l-[rgba(255,255,255,0.3)] border-b-[rgba(255,255,255,0.05)] border-r-[rgba(255,255,255,0.05)] bg-surface/50 backdrop-blur-glass">
+                        <GlassCard className="w-48 md:w-72 shrink-0 p-0 rounded-2xl overflow-hidden">
                             {series.poster_url ? (
                                 <img src={resolveImageUrl(series.poster_url)} alt={series.name} className="w-full h-auto object-cover aspect-[2/3]" />
                             ) : (
                                 <div className="w-full aspect-[2/3] bg-white/5 flex items-center justify-center text-white/20">No Poster</div>
                             )}
-                        </div>
+                        </GlassCard>
 
                         <div className="flex-1 pt-4 md:pt-12 text-primary">
                             <GlassHeading as="h1" size="large" className="text-4xl md:text-5xl mb-2 leading-tight">
@@ -117,7 +122,7 @@ export const BookSeriesDetail: React.FC = () => {
                                     title="Start Reading"
                                     className="!bg-white !text-black hover:!bg-white/90 active:!bg-white/80"
                                 >
-                                    <BookOpen className="w-4 h-4 mr-2" />
+                                    <IconBookOpen className="w-4 h-4 mr-2" />
                                     <span className="font-bold">Start Reading</span>
                                 </GlassButton>
                             </div>
@@ -151,7 +156,7 @@ export const BookSeriesDetail: React.FC = () => {
                                         <img src={resolveImageUrl(chapter.poster_url)} alt={chapter.title} className="w-full h-full object-cover" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center">
-                                            <BookOpen className="w-6 h-6 text-white/20" />
+                                            <IconBookOpen className="w-6 h-6 text-white/20" />
                                         </div>
                                     )}
                                 </div>
@@ -174,7 +179,7 @@ export const BookSeriesDetail: React.FC = () => {
                         ))}
                     </div>
                 </div>
-            </div>
+            </GlassCard>
         </MainLayout>
     );
 };
