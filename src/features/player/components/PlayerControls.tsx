@@ -121,20 +121,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
             {!overlayMode && topBar}
 
             <div className={controlsLayerClass}>
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <GlassButton
-                        shape="circle"
-                        size="lg"
-                        className={`${interactiveClass} w-20 h-20 text-white transition-all hover:scale-110`}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onPlayPause();
-                        }}
-                    >
-                        {playing ? <IconPause size={36} /> : <IconPlay size={36} className="ml-1" />}
-                    </GlassButton>
-                </div>
-
+                {/* Play/pause lives only in the bottom bar — a second centered
+                    button showed the same icon twice whenever controls were up. */}
                 <div
                     className={`${interactiveClass} absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent`}
                     onClick={(e) => e.stopPropagation()}

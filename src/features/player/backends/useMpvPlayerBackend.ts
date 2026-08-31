@@ -53,12 +53,18 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
         }
     }, [mediaId]);
 
-    const handleExit = useCallback(async () => {
+    /**
+     * Tears down the overlay and tells the main window playback is over.
+     *
+     * `finished` means mpv reached the end of the file rather than the user
+     * quitting, which is what lets the main window auto-play the next episode.
+     */
+    const handleExit = useCallback(async (finished = false) => {
         if (exitedRef.current) return;
         exitedRef.current = true;
         saveProgress();
         try { await invoke('mpv_stop'); } catch { /* already gone */ }
-        try { await emit('mpv-closed'); } catch { /* no listener */ }
+        try { await emit('mpv-closed', { finished }); } catch { /* no listener */ }
         try { await getCurrentWindow().close(); } catch { /* ignore */ }
     }, [saveProgress]);
 
@@ -77,8 +83,13 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
                 setActiveAudioIndex(typeof s.aid === 'number' ? s.aid : null);
                 if (s.time > 5 && s.duration > 0 && Math.floor(s.time) % 10 === 0) saveProgress();
             } catch {
+                // The socket only goes away once mpv has exited. mpv runs with
+                // `--keep-open=no`, so reaching the end of the file quits it —
+                // if the last state we saw was within a few seconds of the end,
+                // this was playback finishing, not the user quitting.
                 clearInterval(poll);
-                handleExit();
+                const total = lastDurationRef.current;
+                handleExit(total > 0 && lastTimeRef.current >= total - 5);
             }
         }, 500);
         return () => clearInterval(poll);
@@ -142,7 +153,9 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
         });
     }, []);
 
-    const onBack = handleExit;
+    // Wrapped, not passed straight through: as a click handler `handleExit`
+    // would take the MouseEvent as its `finished` argument.
+    const onBack = useCallback(() => { void handleExit(false); }, [handleExit]);
     const onInteraction = resetControlsTimeout;
     const onSeek = onSeekCommit;
 

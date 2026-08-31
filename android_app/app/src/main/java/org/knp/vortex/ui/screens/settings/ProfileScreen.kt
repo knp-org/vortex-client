@@ -1,5 +1,13 @@
 package org.knp.vortex.ui.screens.settings
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassDivider
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,17 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -34,9 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyTopBar
-import org.knp.vortex.ui.theme.GrayText
 
 @Composable
 fun ProfileScreen(
@@ -52,7 +46,7 @@ fun ProfileScreen(
     val displayName = if (!uiState.username.isNullOrEmpty()) uiState.username else "Alex Mercer"
     val displayRole = if (!uiState.username.isNullOrEmpty()) "User Account" else "Administrator Account"
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent
         ) { padding ->
@@ -96,7 +90,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Person,
+                            imageVector = GlassIcons.Person,
                             contentDescription = "Profile Picture",
                             tint = Color.White.copy(alpha = 0.8f),
                             modifier = Modifier.size(54.dp)
@@ -114,7 +108,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Edit,
+                            imageVector = GlassIcons.Edit,
                             contentDescription = "Edit Profile",
                             tint = Color.White.copy(alpha = 0.8f),
                             modifier = Modifier.size(14.dp)
@@ -134,49 +128,49 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = displayRole,
-                    color = GrayText.copy(alpha = 0.8f),
+                    color = LiquidGlassColors.TextSecondary.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.bodyMedium
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // Grouped Card List with small line separators
-                org.knp.vortex.ui.components.GlassyCard(
+                GlassSurface(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         SettingsListRow(
                             title = "Server Configuration",
                             subtitle = "Network settings, ports, and access control",
-                            icon = Icons.Default.Dns,
+                            icon = GlassIcons.Server,
                             onClick = onNavigateToServerConfig
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
+                        GlassDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
                         SettingsListRow(
                             title = "Player Settings",
                             subtitle = "Playback, subtitles, and hardware decoding",
-                            icon = Icons.Default.PlayCircle,
+                            icon = GlassIcons.PlayCircle,
                             onClick = onNavigateToPlayerSettings
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
+                        GlassDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
                         SettingsListRow(
                             title = "Library Management",
                             subtitle = "Folders, scanning, and media types",
-                            icon = Icons.Default.Folder,
+                            icon = GlassIcons.Folder,
                             onClick = onNavigateToLibrarySettings
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
+                        GlassDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
                         SettingsListRow(
                             title = "Metadata Providers",
                             subtitle = "Scrapers, language, and artwork",
-                            icon = Icons.Default.Storage,
+                            icon = GlassIcons.Storage,
                             onClick = onNavigateToMetadataProviders
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
+                        GlassDivider(color = Color.White.copy(alpha = 0.1f), thickness = 1.dp)
                         SettingsListRow(
                             title = "Security",
                             subtitle = "Passwords, 2FA, and sessions",
-                            icon = Icons.Default.Security,
+                            icon = GlassIcons.Shield,
                             onClick = onNavigateToSecurity
                         )
                     }
@@ -186,27 +180,18 @@ fun ProfileScreen(
 
                 // Premium Outlined Sign Out button using the 'error' color from DESIGN.md
                 val signOutTint = Color(0xFFFFB4AB)
-                OutlinedButton(
+                GlassButton(
                     onClick = { viewModel.logout() },
                     modifier = Modifier
                         .fillMaxWidth(),
-                    border = BorderStroke(
-                        1.dp,
-                        signOutTint.copy(alpha = 0.3f) // Pronounced rim lighting
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = signOutTint.copy(alpha = 0.05f), // 5% fill
-                        contentColor = signOutTint
-                    ),
                     shape = RoundedCornerShape(24.dp), // rounded-xl (1.5rem)
-                    contentPadding = PaddingValues(vertical = 14.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            imageVector = GlassIcons.Logout,
                             contentDescription = "Sign Out",
                             tint = signOutTint,
                             modifier = Modifier.size(18.dp)
@@ -286,12 +271,12 @@ fun SettingsListRow(
             )
             Text(
                 text = subtitle,
-                color = GrayText.copy(alpha = 0.7f),
+                color = LiquidGlassColors.TextSecondary.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.labelSmall // Smaller subtitle
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = GlassIcons.ChevronRight,
             contentDescription = "Navigate",
             tint = Color.White.copy(alpha = 0.4f),
             modifier = Modifier.size(16.dp) // Smaller arrow

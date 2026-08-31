@@ -1,12 +1,18 @@
 package org.knp.vortex.ui.screens.music
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCheckbox
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.theme.LiquidGlassColors
+import org.knp.vortex.ui.components.AppHeader
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,10 +41,8 @@ import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.AlbumDetailDto
 import org.knp.vortex.data.repository.MediaRepository
 import org.knp.vortex.ui.components.AddToPlaylistSheet
-import org.knp.vortex.ui.components.AppHeader
-import org.knp.vortex.ui.components.GlassyBackground
+
 import org.knp.vortex.ui.components.TrackSelectionBar
-import org.knp.vortex.ui.theme.DeepBackground
 import org.knp.vortex.utils.formatImageUrl
 import javax.inject.Inject
 
@@ -97,7 +101,7 @@ fun AlbumDetailScreen(
 
     LaunchedEffect(albumId) { viewModel.load(albumId) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = { AppHeader(title = state.album?.title ?: "Album", onBack = onBack) }
@@ -105,7 +109,7 @@ fun AlbumDetailScreen(
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 }
                 state.error != null -> {
@@ -179,17 +183,12 @@ fun AlbumDetailScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         if (selectionMode) {
-                                            Checkbox(
+                                            GlassCheckbox(
                                                 checked = selected,
                                                 onCheckedChange = {
                                                     selectedIds = if (selected) selectedIds - track.id else selectedIds + track.id
                                                 },
-                                                colors = CheckboxDefaults.colors(
-                                                    checkedColor = Color.White,
-                                                    uncheckedColor = Color.White.copy(alpha = 0.5f),
-                                                    checkmarkColor = DeepBackground
                                                 )
-                                            )
                                             Spacer(Modifier.width(4.dp))
                                         } else {
                                             Box(modifier = Modifier.width(28.dp), contentAlignment = Alignment.Center) {
@@ -197,7 +196,7 @@ fun AlbumDetailScreen(
                                                 if (number != null) {
                                                     Text(number, color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodyMedium)
                                                 } else {
-                                                    Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
+                                                    Icon(GlassIcons.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
                                                 }
                                             }
                                             Spacer(Modifier.width(12.dp))

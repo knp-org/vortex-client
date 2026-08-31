@@ -15,11 +15,26 @@ export const OVERLAY_WAKE_EVENT = 'mpv-overlay-wake';
  * offset the controls from the video by the decoration height. The overlay is
  * undecorated, so its outer geometry is its inner geometry: feed it main's
  * inner position and inner size.
+ *
+ * Only the overlay is placed here. mpv's window is an X child of main and
+ * tracks its parent's size itself, so pushing a size onto it from here only
+ * ever raced that: the size read back over IPC lags the real window state, and
+ * a stale write landing *after* mpv has already sized itself correctly pins the
+ * video to the pre-resize geometry, leaving dead black margins around it.
+ *
+ * Idempotent: it compares before it writes, so the reconcile tick can call it
+ * unconditionally without generating a configure request every tick.
  */
 const syncGeometry = async (main: Window, overlay: WebviewWindow) => {
     try {
-        await overlay.setPosition(await main.innerPosition());
-        await overlay.setSize(await main.innerSize());
+        const pos = await main.innerPosition();
+        const size = await main.innerSize();
+        const at = await overlay.outerPosition();
+        const is = await overlay.outerSize();
+        if (at.x === pos.x && at.y === pos.y &&
+            is.width === size.width && is.height === size.height) return;
+        await overlay.setPosition(pos);
+        await overlay.setSize(size);
     } catch { /* window went away mid-sync */ }
 };
 
@@ -38,8 +53,6 @@ const raiseOverlay = async (overlay: WebviewWindow) => {
     } catch { /* window went away */ }
 };
 
-type OverlayState = 'shown' | 'hidden';
-
 /**
  * Ties the overlay's presence on screen to Vortex being the active app.
  *
@@ -50,29 +63,49 @@ type OverlayState = 'shown' | 'hidden';
  * has to be hidden outright whenever neither Vortex window is focused, and
  * restored when the user comes back.
  *
- * Returns the state it applied, or `null` if nothing changed. Acting only on
- * transitions matters: `show()` maps to `gtk_window_present()`, which raises
- * *and focuses*. Calling it every tick stole focus back from whatever the user
- * was doing.
+ * The decision is made against the overlay's *actual* mapped state rather than
+ * a remembered one. A cached "last applied" value silently diverges from
+ * reality — GTK maps and unmaps the overlay itself when its transient parent is
+ * minimized or restored, and any tick that threw left the cache describing a
+ * state that was never reached. Once diverged, `want === applied` short-circuits
+ * forever and the overlay stays wherever it happens to be: mapped over
+ * whatever application the user switched to, swallowing its clicks.
+ *
+ * Reading the real state is also what keeps `show()` off the hot path: it maps
+ * to `gtk_window_present()`, which raises *and focuses*, so calling it on a
+ * tick where the overlay is already visible would steal focus back from
+ * whatever the user was doing.
+ *
+ * Geometry is reconciled here too, for the same reason: `onMoved` / `onResized`
+ * are not delivered for every WM-driven geometry change (tiling, maximize via
+ * keybind, a restore that lands at a new size), and a missed event leaves a
+ * full-screen-sized overlay floating over a small main window. `withGeometry`
+ * throttles that to a fraction of the ticks — every step here is an IPC
+ * round-trip served by the same webview that is rendering the app, so a check
+ * that only guards against a dropped event doesn't belong at the tick rate.
  */
 const syncOverlayToMain = async (
     main: Window,
     overlay: WebviewWindow,
-    applied: OverlayState | null,
-): Promise<OverlayState | null> => {
+    withGeometry: boolean,
+): Promise<void> => {
     try {
         // Clicking the overlay focuses *it* and unfocuses main, so both windows
         // count as "Vortex is in front".
         const active =
             !(await main.isMinimized()) &&
             ((await main.isFocused()) || (await overlay.isFocused()));
-        const want: OverlayState = active ? 'shown' : 'hidden';
-        if (want === applied) return null;
+        const visible = await overlay.isVisible();
 
-        if (want === 'hidden') {
-            await overlay.setAlwaysOnTop(false);
-            await overlay.hide();
-        } else {
+        if (!active) {
+            if (visible) {
+                await overlay.setAlwaysOnTop(false);
+                await overlay.hide();
+            }
+            return;
+        }
+
+        if (!visible) {
             await overlay.show();
             await raiseOverlay(overlay);
             // The controls auto-hide, so a re-shown overlay would come back
@@ -80,15 +113,20 @@ const syncOverlayToMain = async (
             // them so returning to the app visibly restores the player.
             await emit(OVERLAY_WAKE_EVENT);
         }
-        return want;
+        // Runs whether or not the overlay was just re-shown: restoring from
+        // minimized can change the window size without a usable `onResized`
+        // (it fires while the window is still 0-sized, or not at all). It
+        // no-ops when the two are already aligned.
+        if (withGeometry) await syncGeometry(main, overlay);
     } catch {
-        return null; /* window went away mid-sync */
+        /* window went away mid-sync */
     }
 };
 
 export const openMpvOverlayWindow = async (
     mediaId: string,
-    onClosed: () => void,
+    /** Called when playback ends; `finished` is true only if mpv played to the end. */
+    onClosed: (finished: boolean) => void,
 ): Promise<() => void> => {
     const main = getCurrentWindow();
     let pos: PhysicalPosition | null = null;
@@ -143,10 +181,15 @@ export const openMpvOverlayWindow = async (
     // "unfocused" before the overlay reports "focused", so reacting to the
     // first event alone would briefly lower an overlay the user just clicked.
     // Settle first, then decide.
-    let applied: OverlayState | null = 'shown';
-    const runSync = async () => {
-        const result = await syncOverlayToMain(main, overlay, applied);
-        if (result) applied = result;
+    //
+    // Serialised: a tick can outlast the 700ms interval (each step is an async
+    // IPC round-trip), and two overlapping runs both read "not visible" and
+    // both call `show()`, or fight over the geometry they are writing.
+    let running = false;
+    const runSync = async (withGeometry = true) => {
+        if (running) return;
+        running = true;
+        try { await syncOverlayToMain(main, overlay, withGeometry); } finally { running = false; }
     };
 
     let settle: number | undefined;
@@ -162,10 +205,17 @@ export const openMpvOverlayWindow = async (
     // taskbar reports "focused" while `isMinimized()` is briefly still true.
     // A one-shot decision there hides the overlay for good, since nothing
     // fires again. Reconciling on a timer makes every such race self-healing.
-    const reconcile = window.setInterval(() => { void runSync(); }, 700);
+    // Geometry only rides along on every fourth tick (~2.8s): it exists purely
+    // as a backstop for a dropped `onMoved`/`onResized`, and its four extra IPC
+    // round-trips are not worth paying 1.4 times a second.
+    let tick = 0;
+    const reconcile = window.setInterval(() => {
+        tick += 1;
+        void runSync(tick % 4 === 0);
+    }, 700);
 
-    const unClosed = await listen('mpv-closed', () => {
-        onClosed();
+    const unClosed = await listen<{ finished?: boolean } | null>('mpv-closed', (event) => {
+        onClosed(!!event.payload?.finished);
     });
 
     return () => {

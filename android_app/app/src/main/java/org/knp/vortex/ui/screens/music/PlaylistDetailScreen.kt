@@ -1,13 +1,18 @@
 package org.knp.vortex.ui.screens.music
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.vortex.ui.components.AppHeader
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,8 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.PlaylistDetailDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.AppHeader
-import org.knp.vortex.ui.components.GlassyBackground
+
 import javax.inject.Inject
 
 data class PlaylistDetailUiState(
@@ -89,7 +93,7 @@ fun PlaylistDetailScreen(
 
     LaunchedEffect(playlistId) { viewModel.load(playlistId) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = { AppHeader(title = state.playlist?.name ?: "Playlist", onBack = onBack) }
@@ -97,7 +101,7 @@ fun PlaylistDetailScreen(
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 }
                 state.error != null -> {
@@ -128,14 +132,10 @@ fun PlaylistDetailScreen(
                                     )
                                     if (playlist.tracks.isNotEmpty()) {
                                         Spacer(Modifier.height(12.dp))
-                                        Button(
+                                        GlassButton(
                                             onClick = { viewModel.playTrack(0); onPlayTrack() },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color.White,
-                                                contentColor = org.knp.vortex.ui.theme.DeepBackground
-                                            )
-                                        ) {
-                                            Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                            ) {
+                                            Icon(GlassIcons.Play, contentDescription = null)
                                             Spacer(Modifier.width(8.dp))
                                             Text("Play all", fontWeight = FontWeight.Bold)
                                         }
@@ -193,9 +193,9 @@ fun PlaylistDetailScreen(
                                         Spacer(Modifier.width(8.dp))
                                         Text(dur, color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall)
                                     }
-                                    IconButton(onClick = { viewModel.removeTrack(track.id) }) {
+                                    GlassPlainIconButton(onClick = { viewModel.removeTrack(track.id) }) {
                                         Icon(
-                                            Icons.Filled.RemoveCircleOutline,
+                                            GlassIcons.RemoveCircle,
                                             contentDescription = "Remove from playlist",
                                             tint = Color.White.copy(alpha = 0.6f)
                                         )

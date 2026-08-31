@@ -1,5 +1,20 @@
 package org.knp.vortex.ui.screens.book
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassDropdownMenu
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+import org.knp.liquidglass.components.GlassMediaRatios
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,9 +22,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,9 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import org.knp.vortex.ui.theme.DeepBackground
-import org.knp.vortex.ui.theme.SurfaceColor
-import org.knp.vortex.ui.theme.GrayText
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -49,11 +58,11 @@ fun BookDetailScreen(
         viewModel.loadMedia(mediaId)
     }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(containerColor = Color.Transparent) { _ ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (uiState.isLoading && uiState.media == null) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         modifier = Modifier.align(Alignment.Center),
                         color = Color.White
                     )
@@ -79,7 +88,7 @@ fun BookDetailScreen(
                                 contentDescription = "Background",
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(SurfaceColor),
+                                    .background(LiquidGlassColors.DarkGlass),
                                 contentScale = ContentScale.Crop
                             )
                             
@@ -88,7 +97,7 @@ fun BookDetailScreen(
                                     .fillMaxSize()
                                     .background(
                                         Brush.verticalGradient(
-                                            colors = listOf(Color.Transparent, DeepBackground),
+                                            colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                             startY = 0f, 
                                             endY = 1300f
                                         )
@@ -101,7 +110,7 @@ fun BookDetailScreen(
                                     .height(150.dp)
                                     .background(
                                         Brush.verticalGradient(
-                                            colors = listOf(Color.Transparent, DeepBackground),
+                                            colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                         )
                                     )
                             )
@@ -113,13 +122,11 @@ fun BookDetailScreen(
                                 verticalAlignment = Alignment.Bottom
                             ) {
                                 // Poster Card
-                                Card(
-                                    shape = RoundedCornerShape(16.dp),
-                                    elevation = CardDefaults.cardElevation(24.dp),
+                                GlassSurface(
+                                    shape = LiquidGlassShapes.Large,
                                     modifier = Modifier
                                         .width(140.dp)
-                                        .aspectRatio(0.67f)
-                                        .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                        .aspectRatio(GlassMediaRatios.Poster)
                                 ) {
                                     AsyncImage(
                                         model = media.poster_url?.let { url ->
@@ -145,13 +152,11 @@ fun BookDetailScreen(
                                     
                                     Spacer(modifier = Modifier.height(12.dp))
                                     
-                                    Button(
+                                    GlassButton(
                                         onClick = { onRead(mediaId) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                                         shape = RoundedCornerShape(24.dp),
-                                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                                    ) {
-                                        Icon(Icons.Filled.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        ) {
+                                        Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text("Read Now", fontWeight = FontWeight.Bold)
                                     }
@@ -176,14 +181,14 @@ fun BookDetailScreen(
                                 Text(
                                     text = media.plot,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = GrayText,
+                                    color = LiquidGlassColors.TextSecondary,
                                     lineHeight = 24.sp
                                 )
                                 Spacer(modifier = Modifier.height(24.dp))
                             }
                             
                             // File Info
-                            org.knp.vortex.ui.components.GlassyCard(
+                            GlassSurface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -200,7 +205,7 @@ fun BookDetailScreen(
                                     Text(
                                         text = media.file_path.substringAfterLast("/").substringAfterLast("\\"),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = GrayText,
+                                        color = LiquidGlassColors.TextSecondary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -212,22 +217,21 @@ fun BookDetailScreen(
                     }
                     
                     // Top Bar
-                    org.knp.vortex.ui.components.GlassyTopBar(
+                    GlassTopBar(
                         title = "",
                         onBack = onBack,
                         containerColor = Color.Transparent,
                         actions = {
                             Box {
-                                IconButton(onClick = { showMenu = true }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White)
+                                GlassPlainIconButton(onClick = { showMenu = true }) {
+                                    Icon(GlassIcons.MoreVertical, contentDescription = "More", tint = Color.White)
                                 }
-                                DropdownMenu(
+                                GlassDropdownMenu(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
-                                    modifier = Modifier.background(SurfaceColor)
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Refresh Metadata", color = Color.White) },
+                                    GlassDropdownMenuItem(
+                                        text = "Refresh Metadata",
                                         onClick = {
                                             viewModel.refreshMetadata(mediaId)
                                             showMenu = false

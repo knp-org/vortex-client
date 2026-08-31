@@ -1,5 +1,16 @@
 package org.knp.vortex.ui.screens.reader
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassDropdownMenu
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -9,10 +20,6 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,8 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import org.knp.vortex.ui.components.GlassyTopBar
-import org.knp.vortex.ui.theme.SurfaceColor
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -114,11 +119,10 @@ fun CbzReaderScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (nextChapterId != null) {
-                                    Button(
+                                    GlassButton(
                                         onClick = { onNextChapter(nextChapterId!!) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.2f), contentColor = Color.White)
-                                    ) {
-                                        Icon(Icons.Filled.ArrowForward, contentDescription = null)
+                                        ) {
+                                        Icon(GlassIcons.ArrowRight, contentDescription = null)
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text("Read Next Chapter")
                                     }
@@ -140,20 +144,19 @@ fun CbzReaderScreen(
                 val displayPageText = if (currentDisplayPage > pageCount) "End of Chapter" else "$currentDisplayPage / $pageCount"
                 
                 // Top Bar using Liquid Glass
-                GlassyTopBar(
+                GlassTopBar(
                     title = displayPageText,
                     onBack = onBack,
                     containerColor = Color.Black.copy(alpha = 0.6f),
                     actions = {
                         Box {
-                            IconButton(onClick = { showSettingsMenu = true }) {
-                                Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White)
+                            GlassPlainIconButton(onClick = { showSettingsMenu = true }) {
+                                Icon(GlassIcons.Settings, contentDescription = "Settings", tint = Color.White)
                             }
                             
-                            DropdownMenu(
+                            GlassDropdownMenu(
                                 expanded = showSettingsMenu,
                                 onDismissRequest = { showSettingsMenu = false },
-                                modifier = Modifier.background(SurfaceColor)
                             ) {
                                 val styles = listOf(
                                     ReadingStyle.HORIZONTAL_LTR to "Left to Right",
@@ -163,10 +166,10 @@ fun CbzReaderScreen(
                                 )
                                 
                                 styles.forEach { (style, label) ->
-                                    DropdownMenuItem(
-                                        text = { Text(label, color = Color.White) },
+                                    GlassDropdownMenuItem(
+                                        text = label,
                                         trailingIcon = if (readingStyle == style) {
-                                            { Icon(Icons.Default.Check, tint = Color.White, contentDescription = null) }
+                                            { Icon(GlassIcons.Check, tint = Color.White, contentDescription = null) }
                                         } else null,
                                         onClick = {
                                             viewModel.updateReadingStyle(mediaId, style)
@@ -187,7 +190,7 @@ fun CbzReaderScreen(
                 .background(Color.Black),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator(color = Color.White)
+            GlassCircularProgress(color = Color.White)
         }
     }
 }
@@ -213,11 +216,10 @@ fun NextChapterScreen(nextChapterId: Long?, onNextChapter: (Long) -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         if (nextChapterId != null) {
-            Button(
+            GlassButton(
                 onClick = { onNextChapter(nextChapterId) },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.2f), contentColor = Color.White)
-            ) {
-                Icon(Icons.Filled.ArrowForward, contentDescription = null)
+                ) {
+                Icon(GlassIcons.ArrowRight, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Read Next Chapter")
             }

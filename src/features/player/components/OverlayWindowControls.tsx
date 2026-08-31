@@ -60,8 +60,10 @@ export const OverlayWindowControls: React.FC<{ onClose: () => void }> = ({ onClo
             {/* Minimize */}
             <GlassButton
                 variant="ghost"
+                shape="square"
+                size="sm"
                 onClick={minimize}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
+                className="text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                 title="Minimize"
                 aria-label="Minimize window"
             >
@@ -71,8 +73,10 @@ export const OverlayWindowControls: React.FC<{ onClose: () => void }> = ({ onClo
             {/* Maximize / Restore */}
             <GlassButton
                 variant="ghost"
+                shape="square"
+                size="sm"
                 onClick={toggleMaximize}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
+                className="text-gray-300 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                 title={isMaximized ? 'Restore' : 'Maximize'}
                 aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
             >
@@ -84,8 +88,10 @@ export const OverlayWindowControls: React.FC<{ onClose: () => void }> = ({ onClo
             {/* Close */}
             <GlassButton
                 variant="ghost"
+                shape="square"
+                size="sm"
                 onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:bg-red-500 hover:text-white transition-all duration-150 cursor-pointer"
+                className="text-gray-300 hover:bg-red-500 hover:text-white transition-all duration-150 cursor-pointer"
                 title="Close"
                 aria-label="Close window"
             >

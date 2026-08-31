@@ -1,5 +1,16 @@
 package org.knp.vortex.ui.screens.home
 
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassDialog
+import org.knp.liquidglass.components.GlassSectionHeader
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.theme.LiquidGlassColors
+import org.knp.vortex.ui.components.AppHeader
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -9,13 +20,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,8 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import org.knp.vortex.data.remote.LibraryDto
 import org.knp.vortex.data.remote.MediaItemDto
 import org.knp.vortex.data.remote.SeriesDto
-import org.knp.vortex.ui.components.ModernMediaCard
-import org.knp.vortex.ui.components.SectionHeader
+
 import org.knp.vortex.ui.theme.*
 import kotlinx.coroutines.launch
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -71,7 +75,7 @@ fun HomeScreen(
     
     // PIN Dialog
     if (showPinDialog) {
-        org.knp.vortex.ui.components.GlassyDialog(
+        GlassDialog(
             onDismissRequest = { 
                 showPinDialog = false
                 pinInput = ""
@@ -85,9 +89,9 @@ fun HomeScreen(
             content = {
                 Column {
                     if (uiState.isUnlocked) {
-                        Text("Lock hidden content?", color = GrayText)
+                        Text("Lock hidden content?", color = LiquidGlassColors.TextSecondary)
                     } else {
-                        org.knp.vortex.ui.components.GlassyTextField(
+                        GlassTextField(
                             value = pinInput,
                             onValueChange = { 
                                 pinInput = it
@@ -96,10 +100,8 @@ fun HomeScreen(
                             label = if (!uiState.isPinSet && isSettingPin) "Confirm PIN" else "PIN",
                             modifier = Modifier.fillMaxWidth(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                            singleLine = true
-                            // VisualTransformation not supported by GlassyTextField yet, will add if needed or it defaults to clear text. 
-                            // Ideally GlassyTextField should support visualTransformation but simpler to leave as is for now or use OutlinedTextField if secrecy is critical. 
-                            // Actually, let's stick to GlassyTextField for consistency as requested.
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation()
                         )
                         if (pinError) {
                             Text(
@@ -113,7 +115,7 @@ fun HomeScreen(
                 }
             },
             confirmButton = {
-                Button(
+                GlassButton(
                     onClick = {
                         if (uiState.isUnlocked) {
                             viewModel.lock()
@@ -144,10 +146,6 @@ fun HomeScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Black
-                    ),
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Text(
@@ -159,7 +157,7 @@ fun HomeScreen(
                 }
             },
             dismissButton = {
-                OutlinedButton(
+                GlassButton(
                     onClick = { 
                         showPinDialog = false
                         pinInput = ""
@@ -167,10 +165,6 @@ fun HomeScreen(
                         pinError = false
                         isSettingPin = false
                     },
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color.White
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Text("Cancel")
@@ -179,11 +173,11 @@ fun HomeScreen(
         )
     }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                org.knp.vortex.ui.components.AppHeader(
+                AppHeader(
                     onLogoLongClick = { showPinDialog = true }
                 )
             }
@@ -195,7 +189,7 @@ fun HomeScreen(
                 state = pullToRefreshState
             ) {
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         color = Color.White,
                         modifier = Modifier.align(Alignment.Center)
                     )
@@ -269,13 +263,13 @@ fun HomeScreen(
 
                         if (uiState.continueWatching.isNotEmpty()) {
                             item {
-                                SectionHeader("Continue Watching")
+                                GlassSectionHeader("Continue Watching")
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 24.dp),
                                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     items(uiState.continueWatching) { item ->
-                                        ModernMediaCard(
+                                        MediaCard(
                                             title = item.title,
                                             posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl),
                                             year = item.year,
@@ -301,7 +295,7 @@ fun HomeScreen(
                                 val series = uiState.librarySeries[library.id] ?: emptyList()
                                 if (series.isNotEmpty()) {
                                     item {
-                                        SectionHeader(
+                                        GlassSectionHeader(
                                             title = sectionTitle,
                                             onClick = { onOpenLibrary(library.id, library.name, library.library_type) }
                                         )
@@ -310,7 +304,7 @@ fun HomeScreen(
                                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                                         ) {
                                             items(series) { item ->
-                                                ModernMediaCard(
+                                                MediaCard(
                                                     title = item.name,
                                                     posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl),
                                                     year = null,
@@ -325,7 +319,7 @@ fun HomeScreen(
                                 val content = uiState.libraryContent[library.id] ?: emptyList()
                                 if (content.isNotEmpty()) {
                                     item {
-                                        SectionHeader(
+                                        GlassSectionHeader(
                                             title = sectionTitle,
                                             onClick = { onOpenLibrary(library.id, library.name, library.library_type) }
                                         )
@@ -339,7 +333,7 @@ fun HomeScreen(
                                                 // gallery, artist, album) use their own table ids — deriving a
                                                 // thumbnail from those fetches an unrelated item's image.
                                                 val isFileBacked = item.media_type in listOf("movie", "music_video", "book", "episode", "track", "image")
-                                                ModernMediaCard(
+                                                MediaCard(
                                                     title = item.title,
                                                     posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl) ?: if (isFileBacked) "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${item.id}/thumbnail" else null,
                                                     year = item.year,
@@ -361,7 +355,7 @@ fun HomeScreen(
                             }
                         }
                         item {
-                            SectionHeader("Recently Added")
+                            GlassSectionHeader("Recently Added")
                             if (uiState.recentlyAdded.isNotEmpty()) {
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 24.dp),
@@ -371,7 +365,7 @@ fun HomeScreen(
                                         // Same rule as the library rows: only file-backed kinds may
                                         // derive a thumbnail from their id (it's a media_items id).
                                         val isFileBacked = item.media_type in listOf("movie", "music_video", "book", "episode", "track", "image")
-                                        ModernMediaCard(
+                                        MediaCard(
                                             title = item.title,
                                             posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl) ?: if (isFileBacked) "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${item.id}/thumbnail" else null,
                                             year = item.year,
@@ -392,7 +386,7 @@ fun HomeScreen(
                             } else {
                                 Text(
                                     "No recent media found.",
-                                    color = GrayText,
+                                    color = LiquidGlassColors.TextSecondary,
                                     modifier = Modifier.padding(horizontal = 24.dp)
                                 )
                             }
@@ -418,7 +412,6 @@ fun FeaturedCarousel(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp),
-            contentPadding = PaddingValues(horizontal = 24.dp),
             pageSpacing = 16.dp
         ) { page ->
             val item = items[page]
@@ -429,7 +422,7 @@ fun FeaturedCarousel(
             }
             val imageUrl = org.knp.vortex.utils.formatImageUrl(rawImageUrl, serverUrl)
             
-            org.knp.vortex.ui.components.GlassyCard(
+            GlassSurface(
                 modifier = Modifier
                     .fillMaxSize(),
                 onClick = { onItemClick(item) },
@@ -451,7 +444,7 @@ fun FeaturedCarousel(
                             .fillMaxSize()
                             .background(
                                 Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, DeepBackground.copy(alpha = 0.9f)),
+                                    colors = listOf(Color.Transparent, LiquidGlassColors.Background.copy(alpha = 0.9f)),
                                     startY = 100f
                                 )
                             )

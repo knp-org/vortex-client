@@ -6,6 +6,7 @@ import { HeroCarousel } from './HeroCarousel';
 import { ContentRow, MediaItem } from './ContentRow';
 import { Library } from '@/types';
 import { libraryService, mediaService } from '@/services';
+import { useContinueWatching } from '../hooks/useContinueWatching';
 
 /** Navigate to the right detail screen for a card's kind. */
 export const navigateForCard = (
@@ -57,30 +58,14 @@ const LibraryRow: React.FC<{ library: Library }> = React.memo(({ library }) => {
 
 export const Dashboard: React.FC = () => {
     const [libraries, setLibraries] = useState<Library[]>([]);
-    const [continueWatching, setContinueWatching] = useState<MediaItem[]>([]);
+    const continueWatching = useContinueWatching();
     const navigate = useNavigate();
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // Fetch libraries
                 const libData = await libraryService.getAll();
                 setLibraries(libData);
-
-                // Fetch continue watching (per-user)
-                const continueData = await mediaService.continueWatching();
-                if (continueData && continueData.length > 0) {
-                    const items: MediaItem[] = continueData.map(m => ({
-                        id: m.id.toString(),
-                        title: m.title || '',
-                        posterUrl: m.poster_url || '',
-                        progress: m.total_duration > 0
-                            ? Math.min(100, Math.floor((m.position / m.total_duration) * 100))
-                            : undefined,
-                        kind: m.kind,
-                    }));
-                    setContinueWatching(items);
-                }
             } catch (error) {
                 console.error("Failed to fetch dashboard data", error);
             }

@@ -1,13 +1,19 @@
 package org.knp.vortex.ui.screens.identify
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.components.GlassTopBar
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import org.knp.vortex.data.remote.MetadataSearchResultDto
-import org.knp.vortex.ui.theme.DeepBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,11 +52,11 @@ fun IdentifyScreen(
         }
     }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                org.knp.vortex.ui.components.GlassyTopBar(
+                GlassTopBar(
                     title = "Identify Media",
                     onBack = onBack
                 )
@@ -64,15 +69,15 @@ fun IdentifyScreen(
                     .padding(16.dp)
             ) {
                 // Search Bar
-                org.knp.vortex.ui.components.GlassyTextField(
+                GlassTextField(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.updateQuery(it) },
                     label = "Search Metadata...",
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     trailingIcon = {
-                        IconButton(onClick = { viewModel.search(mediaType) }) {
-                            Icon(Icons.Default.Search, contentDescription = "Search", tint = Color.White)
+                        GlassPlainIconButton(onClick = { viewModel.search(mediaType) }) {
+                            Icon(GlassIcons.Search, contentDescription = "Search", tint = Color.White)
                         }
                     }
                 )
@@ -81,7 +86,7 @@ fun IdentifyScreen(
 
                 if (uiState.isLoading || uiState.isIdentifying) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 } else if (uiState.searchResults.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -123,7 +128,7 @@ fun IdentifyScreen(
 
 @Composable
 fun SearchResultCard(result: MetadataSearchResultDto, serverUrl: String, onClick: () -> Unit) {
-    org.knp.vortex.ui.components.GlassyCard(
+    GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         shape = RoundedCornerShape(12.dp)

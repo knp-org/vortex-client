@@ -1,5 +1,10 @@
 package org.knp.vortex.ui.screens.music
 
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.vortex.ui.components.AppHeader
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -30,9 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.ArtistDetailDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.AppHeader
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.ModernMediaCard
+
 import org.knp.vortex.utils.formatImageUrl
 import javax.inject.Inject
 
@@ -77,7 +80,7 @@ fun ArtistDetailScreen(
 
     LaunchedEffect(artistId) { viewModel.load(artistId) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = { AppHeader(title = state.artist?.name ?: "Artist", onBack = onBack) }
@@ -85,7 +88,7 @@ fun ArtistDetailScreen(
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 }
                 state.error != null -> {
@@ -130,7 +133,7 @@ fun ArtistDetailScreen(
                                 }
                             }
                             items(artist.albums) { album ->
-                                ModernMediaCard(
+                                MediaCard(
                                     title = album.title,
                                     posterUrl = formatImageUrl(album.poster_url, state.serverUrl),
                                     year = album.year,

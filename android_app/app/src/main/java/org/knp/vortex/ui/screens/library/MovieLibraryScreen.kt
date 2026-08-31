@@ -1,5 +1,7 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.ui.Modifier
@@ -15,7 +17,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.MediaItemDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.ModernMediaCard
 import javax.inject.Inject
 
 data class MovieLibraryUiState(
@@ -63,7 +64,7 @@ fun MovieLibraryScreen(
             else -> {
                 PosterGrid {
                     items(uiState.items) { item ->
-                        ModernMediaCard(
+                        MediaCard(
                             title = item.title,
                             posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl)
                                 ?: "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${item.id}/thumbnail",

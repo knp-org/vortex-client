@@ -7,6 +7,7 @@ import {
     type GlassPhotoItem, type GlassLightboxSlide,
 } from '@knp-org/liquid-glass-ui';
 import { MainLayout } from '@/app/layout/MainLayout';
+import { useAuth } from '@/features/auth';
 import { resolveImageUrl, mediaService } from '@/services';
 import type { GalleryDetail as GalleryDetailT } from '@/types';
 import { EditGalleryModal } from './EditGalleryModal';
@@ -17,6 +18,8 @@ import { MoveToAlbumModal } from './MoveToAlbumModal';
 export const GalleryDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    // Album edits mutate shared catalog content — admin-only on the API side.
+    const isAdmin = useAuth().user?.role === 'admin';
 
     const [gallery, setGallery] = useState<GalleryDetailT | null>(null);
     const [loading, setLoading] = useState(true);
@@ -131,7 +134,7 @@ export const GalleryDetail: React.FC = () => {
                         <p className="text-muted mt-2">{gallery.image_count} photos</p>
 
                         <div className="mt-5 flex items-center gap-3 flex-wrap">
-                            {!selectMode ? (
+                            {!isAdmin ? null : !selectMode ? (
                                 <>
                                     <GlassButton onClick={() => setAdding(true)}>
                                         <span className="inline-flex items-center gap-2"><IconPlus size={16} glow={false} /> Add Photos</span>

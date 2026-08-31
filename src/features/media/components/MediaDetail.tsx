@@ -10,6 +10,8 @@ import {
     IconArrowLeft,
     IconBookOpen,
     IconFavorites,
+    IconEdit,
+    IconLock,
     IconMoreVertical,
     IconPlay,
     IconPlaySolid,
@@ -17,6 +19,7 @@ import {
     IconSync
 } from '@knp-org/liquid-glass-ui';
 import { IdentifyModal } from './IdentifyModal';
+import { EditMetadataModal } from './EditMetadataModal';
 import { CastRow } from './CastRow';
 import { EpisodesSection } from './EpisodesSection';
 import { resolveImageUrl } from '@/services';
@@ -29,6 +32,7 @@ export const MediaDetail: React.FC = () => {
         selectedSeason, setSelectedSeason, episodes, isEpisodesLoading,
         isSeasonOpen, setIsSeasonOpen,
         isIdentifyOpen, setIsIdentifyOpen, isMenuOpen, setIsMenuOpen,
+        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata,
         parsedCast, handleIdentify, handleRefresh, handlePlay,
         trailerUrl, openTrailer,
         isFavorite, toggleFavorite,
@@ -86,6 +90,7 @@ export const MediaDetail: React.FC = () => {
         .filter(c => (c.role || '').toLowerCase() === 'director')
         .map(c => c.name);
 
+    const metadataLocked = isSeries ? series?.metadata_locked : media?.metadata_locked;
     const ageRating = isSeries ? series?.age_rating : media?.age_rating;
     const studio = isSeries ? series?.studio : media?.studio;
     const originCountry = isSeries ? series?.origin_country : media?.origin_country;
@@ -127,6 +132,15 @@ export const MediaDetail: React.FC = () => {
                                         <IconSync size={16} glow={false} />
                                         <span>Refresh Metadata</span>
                                     </button>
+                                    {canEditMetadata && (
+                                        <button
+                                            className="glass-menu-item flex items-center gap-2 font-label"
+                                            onClick={openEditor}
+                                        >
+                                            <IconEdit size={16} glow={false} />
+                                            <span>Edit Metadata</span>
+                                        </button>
+                                    )}
                                     {!isBook && (
                                         <button
                                             className="glass-menu-item flex items-center gap-2 font-label"
@@ -199,6 +213,13 @@ export const MediaDetail: React.FC = () => {
                                 )}
                                 {originCountry && (
                                     <span>{originCountry}</span>
+                                )}
+                                {metadataLocked && (
+                                    <GlassBadge className="!text-xs">
+                                        <span className="inline-flex items-center gap-1">
+                                            <IconLock size={12} glow={false} /> Edited
+                                        </span>
+                                    </GlassBadge>
                                 )}
                             </div>
 
@@ -339,6 +360,15 @@ export const MediaDetail: React.FC = () => {
                         />
                     )}
                 </div>
+
+                <EditMetadataModal
+                    isOpen={isEditOpen}
+                    onClose={() => setIsEditOpen(false)}
+                    id={(isSeries ? series?.id : media?.id) ?? ''}
+                    kind={editKind}
+                    source={isSeries ? series : media}
+                    onSaved={refreshData}
+                />
 
                 <IdentifyModal
                     isOpen={isIdentifyOpen}

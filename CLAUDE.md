@@ -60,6 +60,36 @@ render UI:
     refresh the extracted copy directly (`cp -r package/dist/* node_modules/@knp-org/liquid-glass-ui/dist/`),
     then reconcile the lockfile with a real install when convenient.
 
+## Android UI: build everything from `liquid-glass-ui-android`
+The same rule applies to the Compose client. All Android UI is composed from the
+**`org.knp.liquidglass`** library at `../liquid-glass-ui-android`, included as the
+`:liquid-glass-ui` Gradle module (`settings.gradle.kts`) and consumed via
+`implementation(project(":liquid-glass-ui"))`.
+
+- **Wrap the app in `LiquidGlassTheme`** (`ui/theme/Theme.kt` delegates to it) and
+  put screens inside `GlassBackground`. There is no local color palette — use
+  `LiquidGlassColors` / `LiquidGlassShapes` / `LiquidGlassSpacing` tokens.
+- **Use a `Glass*` composable for everything it covers:** `GlassSurface`,
+  `GlassCard`, `GlassMediaTile`, `GlassButton`/`GlassPrimaryButton`/
+  `GlassDangerButton`/`GlassTextButton`, `GlassIconButton`/`GlassPlainIconButton`,
+  `GlassTextField`/`GlassSearchField`/`GlassSelectField`, `GlassDialog`,
+  `GlassBottomSheet`, `GlassDropdownMenu`, `GlassTopBar`/`GlassAppHeader`,
+  `GlassDock`, `GlassSegmentedControl`, `GlassChip`/`GlassBadge`, `GlassSwitch`/
+  `GlassCheckbox`/`GlassRadioButton`/`GlassSlider`, the `Glass*Progress` set,
+  `GlassSectionHeader`, `GlassDivider`, `GlassEmptyState`, `GlassAlert`, plus the
+  `GlassIcons` set and the `bounceClick` / `shimmer` modifiers.
+- **Never hand-roll a glass surface.** No local `Modifier.clip(…).background(
+  Color.White.copy(alpha = …)).border(…)` panels — that is `Modifier.glassSurface()`.
+  Raw Material 3 is only for structural layout with no glass styling (`Scaffold`,
+  `Row`/`Column`/`Box`, `Lazy*`, `Text`, `Icon`, `ExposedDropdownMenuBox` as a
+  menu anchor).
+- **Any new component goes in the library.** Add it to
+  `../liquid-glass-ui-android/src/main/java/org/knp/liquidglass/` and use it here.
+  The only things that live in `ui/components/` are thin product adapters that
+  cannot go in a generic library — `AppHeader` (supplies the Vortex logo to
+  `GlassAppHeader`) and `MediaCard` (adapts Coil image loading onto
+  `GlassMediaTile`). Don't add more.
+
 ## Build
 Web builds need Node 22. Run `export PATH=/usr/local/bin:$PATH` first if the system
 `node` is older, then `npm run build` (runs `eslint` + `tsc` + `vite build`) before

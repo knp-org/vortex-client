@@ -1,5 +1,12 @@
 package org.knp.vortex.ui.screens.settings
 
+import org.knp.liquidglass.components.GlassDialog
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.components.GlassTopBar
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,8 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyTopBar
 
 @Composable
 fun ServerConfigScreen(
@@ -26,11 +31,11 @@ fun ServerConfigScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showResetDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GlassyTopBar(title = "Server Configuration", onBack = onBack)
+                GlassTopBar(title = "Server Configuration", onBack = onBack)
             }
         ) { padding ->
             Column(
@@ -41,7 +46,7 @@ fun ServerConfigScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                org.knp.vortex.ui.components.GlassyTextField(
+                GlassTextField(
                     value = uiState.serverUrl,
                     onValueChange = { viewModel.updateServerUrl(it) },
                     label = "Server URL",
@@ -62,26 +67,17 @@ fun ServerConfigScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedButton(
+                    GlassButton(
                         onClick = { viewModel.resetToDefault() },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.White.copy(alpha = 0.05f),
-                            contentColor = Color.White
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
-                    ) {
+                        ) {
                         Text("Reset to Default")
                     }
 
-                    Button(
+                    GlassButton(
                         onClick = { viewModel.saveSettings() },
                         modifier = Modifier.weight(1f).height(48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color.Black
-                        ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
                         Text("Save")
@@ -107,52 +103,27 @@ fun ServerConfigScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 val errorColor = Color(0xFFFFB4AB) // From DESIGN.md
-                OutlinedButton(
+                GlassButton(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = errorColor.copy(alpha = 0.05f),
-                        contentColor = errorColor
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, errorColor.copy(alpha = 0.3f))
-                ) {
+                    ) {
                     Text("Reset Server Database")
                 }
             }
 
             if (showResetDialog) {
-                AlertDialog(
+                GlassDialog(
                     onDismissRequest = { showResetDialog = false },
-                    title = { Text("Reset Database") },
-                    text = { Text("Are you sure you want to clear the server database? This will delete all media and library data. This action cannot be undone.") },
-                    confirmButton = {
-                        Button(
-                            onClick = {
-                                viewModel.resetDatabase()
-                                showResetDialog = false
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFFB4AB),
-                                contentColor = Color.Black
-                            ),
-                            shape = RoundedCornerShape(24.dp)
-                        ) {
-                            Text("Reset", fontWeight = FontWeight.Bold)
-                        }
+                    title = "Reset Database",
+                    text = "Are you sure you want to clear the server database? This will delete all media and library data. This action cannot be undone.",
+                    dismissText = "Cancel",
+                    confirmText = "Reset",
+                    onConfirm = {
+                        viewModel.resetDatabase()
+                        showResetDialog = false
                     },
-                    dismissButton = {
-                        OutlinedButton(
-                            onClick = { showResetDialog = false },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = Color.White
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-                            shape = RoundedCornerShape(24.dp)
-                        ) {
-                            Text("Cancel")
-                        }
-                    }
+                    destructive = true
                 )
             }
         }

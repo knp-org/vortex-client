@@ -1,5 +1,14 @@
 package org.knp.vortex.ui.screens.login
 
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+import org.knp.liquidglass.components.GlassExposedDropdownMenu
+import org.knp.liquidglass.components.GlassTextButton
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTextField
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,10 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.knp.vortex.R
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassySurface
-import org.knp.vortex.ui.components.GlassyTextField
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,9 +41,9 @@ fun LoginScreen(
     var isRegistering by remember { mutableStateOf(false) }
     var showPassword by remember { mutableStateOf(false) }
 
-    GlassyBackground {
+    GlassBackground {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            org.knp.vortex.ui.components.GlassyCard(
+            GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(32.dp),
@@ -88,7 +93,7 @@ fun LoginScreen(
                         onExpandedChange = { expanded = !expanded },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        GlassyTextField(
+                        GlassTextField(
                             value = serverUrl,
                             onValueChange = { viewModel.setServerUrl(it) },
                             label = "Server URL",
@@ -99,14 +104,13 @@ fun LoginScreen(
                             )
                         )
 
-                        ExposedDropdownMenu(
+                        GlassExposedDropdownMenu(
                             expanded = expanded,
-                            onDismissRequest = { expanded = false },
-                            modifier = Modifier.background(Color.Black.copy(alpha = 0.8f))
+                            onDismissRequest = { expanded = false }
                         ) {
                             savedUrls.forEach { url ->
-                                DropdownMenuItem(
-                                    text = { Text(url, color = Color.White) },
+                                GlassDropdownMenuItem(
+                                    text = url,
                                     onClick = {
                                         viewModel.setServerUrl(url)
                                         expanded = false
@@ -118,7 +122,7 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    GlassyTextField(
+                    GlassTextField(
                         value = username,
                         onValueChange = { username = it },
                         label = "Username",
@@ -127,33 +131,17 @@ fun LoginScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    OutlinedTextField(
+                    GlassTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = "Password",
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = Color.White.copy(alpha = 0.05f),
-                            unfocusedContainerColor = Color.White.copy(alpha = 0.05f),
-                            focusedBorderColor = Color.White.copy(alpha = 0.5f),
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.1f),
-                            focusedLabelColor = Color.White,
-                            unfocusedLabelColor = Color.Gray,
-                            cursorColor = Color.White
-                        ),
                         trailingIcon = {
-                            Text(
-                                text = if (showPassword) "Hide" else "Show",
-                                color = Color.Gray,
-                                modifier = Modifier
-                                    .padding(end = 16.dp)
-                                    .clickable { showPassword = !showPassword }
-                            )
+                            GlassTextButton(onClick = { showPassword = !showPassword }) {
+                                Text(if (showPassword) "Hide" else "Show")
+                            }
                         }
                     )
 
@@ -168,7 +156,7 @@ fun LoginScreen(
                         )
                     }
 
-                    Button(
+                    GlassButton(
                         onClick = {
                             viewModel.loginOrRegister(
                                 username = username,
@@ -181,11 +169,6 @@ fun LoginScreen(
                             .fillMaxWidth()
                             .height(50.dp),
                         enabled = !uiState.isLoading,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color.Black,
-                            disabledContainerColor = Color.White.copy(alpha = 0.5f)
-                        ),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
                     ) {
                         Text(

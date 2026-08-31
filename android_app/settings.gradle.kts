@@ -15,3 +15,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Vortex"
 include(":app")
+include(":liquid-glass-ui")
+project(":liquid-glass-ui").projectDir = file("../../liquid-glass-ui-android")

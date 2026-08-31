@@ -1,5 +1,9 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.components.glassSurface
+
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,8 +119,7 @@ private fun GalleryCard(gallery: CardDto, serverUrl: String, onClick: () -> Unit
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.06f))
+                .glassSurface(LiquidGlassShapes.Large)
                 .clickable(onClick = onClick)
         ) {
             when {

@@ -1,9 +1,11 @@
 package org.knp.vortex.ui.screens.library
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SortByAlpha
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassPlainIconButton
+
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -92,8 +94,8 @@ fun SeriesLibraryContent(
         title = libraryDisplayTitle(libraryName, libraryType),
         onBack = onBack,
         actions = {
-            IconButton(onClick = { viewModel.toggleSortOrder() }) {
-                Icon(Icons.Filled.SortByAlpha, contentDescription = "Sort", tint = Color.White)
+            GlassPlainIconButton(onClick = { viewModel.toggleSortOrder() }) {
+                Icon(GlassIcons.SortAlpha, contentDescription = "Sort", tint = Color.White)
             }
         }
     ) {

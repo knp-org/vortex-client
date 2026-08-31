@@ -1,10 +1,21 @@
 package org.knp.vortex
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import org.knp.liquidglass.theme.LiquidGlassColors
+
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassDock
+import org.knp.liquidglass.components.GlassDockItem
+
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -54,12 +65,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Person
 import androidx.navigation.compose.currentBackStackEntryAsState
-
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
@@ -106,9 +112,10 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             MediaServerTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(LiquidGlassColors.Background)
                 ) {
                     val isBiometricUnlocked by viewModel.isBiometricUnlocked.collectAsState()
                     val authToken by viewModel.authToken.collectAsState()
@@ -117,7 +124,7 @@ class MainActivity : FragmentActivity() {
                          // Show Auth Screen or Placeholder while prompt is active
                          Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                               Text("Unlock with Biometrics to continue", color = androidx.compose.ui.graphics.Color.White)
-                              Button(onClick = { authenticate() }, modifier = Modifier.padding(top = 16.dp)) {
+                              GlassButton(onClick = { authenticate() }, modifier = Modifier.padding(top = 16.dp)) {
                                   Text("Touch to Unlock")
                               }
                          }
@@ -177,39 +184,47 @@ fun AppNavigation() {
     val currentDestination = navBackStackEntry?.destination
 
     androidx.compose.material3.Scaffold(
-        containerColor = org.knp.vortex.ui.theme.DeepBackground,
+        containerColor = LiquidGlassColors.Background,
         bottomBar = {
              // Only show bottom nav on main screens
              if (currentDestination?.route in listOf("home", "search", "settings")) {
-                 org.knp.vortex.ui.components.GlassyBottomNavigation {
-                     org.knp.vortex.ui.components.GlassyBottomNavItem(
+                 GlassDock(
+                     modifier = Modifier
+                         .fillMaxWidth()
+                         .navigationBarsPadding()
+                         .padding(16.dp)
+                 ) {
+                     GlassDockItem(
+                         modifier = Modifier.weight(1f),
                          selected = currentDestination?.route == "home",
                          onClick = { navController.navigate("home") { 
                             popUpTo(navController.graph.startDestinationId) { saveState = true }
                             launchSingleTop = true 
                             restoreState = true
                          } },
-                         icon = androidx.compose.material.icons.Icons.Default.Home,
+                         icon = GlassIcons.Home,
                          label = "Home"
                      )
-                     org.knp.vortex.ui.components.GlassyBottomNavItem(
+                     GlassDockItem(
+                         modifier = Modifier.weight(1f),
                          selected = currentDestination?.route == "search",
                          onClick = { navController.navigate("search") { 
                             popUpTo(navController.graph.startDestinationId) { saveState = true }
                             launchSingleTop = true 
                             restoreState = true
                          } },
-                         icon = androidx.compose.material.icons.Icons.Default.Search,
+                         icon = GlassIcons.Search,
                          label = "Search"
                      )
-                     org.knp.vortex.ui.components.GlassyBottomNavItem(
+                     GlassDockItem(
+                         modifier = Modifier.weight(1f),
                          selected = currentDestination?.route == "settings",
                          onClick = { navController.navigate("settings") { 
                             popUpTo(navController.graph.startDestinationId) { saveState = true }
                             launchSingleTop = true 
                             restoreState = true
                          } },
-                         icon = androidx.compose.material.icons.Icons.Default.Person,
+                         icon = GlassIcons.Person,
                          label = "Profile"
                      )
                  }
@@ -387,7 +402,6 @@ fun AppNavigation() {
                 }
             )
         }
-
 
         composable(
             route = "library/{libId}/{libName}/{libType}",

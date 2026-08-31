@@ -1,10 +1,13 @@
 package org.knp.vortex.ui.screens.player
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,11 +33,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BrightnessMedium
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -172,7 +170,6 @@ enum class ScalingMode(val displayName: String) {
 
 // Need to pass VM via Hilt
 
-
 @Composable
 fun PlayerScreen(
     mediaId: Long,
@@ -247,6 +244,12 @@ fun PlayerScreen(
 
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    // The player (and its listener) is built once, but the next episode resolves
+    // asynchronously afterwards and the navigation callback can be re-created on
+    // recomposition — read both through state so end-of-playback uses the
+    // current values rather than the ones that existed at construction.
+    val currentOnNextEpisode by rememberUpdatedState(onNextEpisode)
+
     val exoPlayer = remember {
         val dataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(
             context,
@@ -298,6 +301,17 @@ fun PlayerScreen(
                 addListener(object : androidx.media3.common.Player.Listener {
                     override fun onVideoSizeChanged(newVideoSize: androidx.media3.common.VideoSize) {
                         videoSize = newVideoSize
+                    }
+
+                    // End of file: roll straight into the next episode, the same
+                    // jump the "Next Episode" button makes. Dismissing the prompt
+                    // with "Watch Credits" only hides it — it isn't an opt-out.
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState != androidx.media3.common.Player.STATE_ENDED) return
+                        nextEpisode?.let {
+                            pause()
+                            currentOnNextEpisode(it.id)
+                        }
                     }
 
                     override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
@@ -591,17 +605,13 @@ fun PlayerScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .clickable {
-                            creditsDismissed = true
-                            showNextEpisode = false
-                        }
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                GlassButton(
+                    onClick = {
+                        creditsDismissed = true
+                        showNextEpisode = false
+                    }
                 ) {
-                    Text("Watch Credits", color = Color.White)
+                    Text("Watch Credits")
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -615,7 +625,7 @@ fun PlayerScreen(
                         .padding(horizontal = 24.dp, vertical = 12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.SkipNext,
+                        imageVector = GlassIcons.NextTrack,
                         contentDescription = null,
                         tint = Color.Black,
                         modifier = Modifier.size(20.dp)
@@ -637,7 +647,7 @@ fun PlayerScreen(
             }
         ) {
              androidx.compose.material3.Icon(
-                 imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                 imageVector = GlassIcons.ArrowBack,
                  contentDescription = "Back",
                  tint = Color.White
              )
@@ -674,7 +684,7 @@ fun PlayerScreen(
                     modifier = Modifier.background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(16.dp)).padding(vertical = 16.dp, horizontal = 12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.BrightnessMedium,
+                        imageVector = GlassIcons.SettingsBrightness,
                         contentDescription = "Brightness",
                         tint = Color.White,
                         modifier = Modifier.size(24.dp)
@@ -709,7 +719,7 @@ fun PlayerScreen(
                     modifier = Modifier.background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(16.dp)).padding(vertical = 16.dp, horizontal = 12.dp)
                 ) {
                     Icon(
-                        imageVector = if (safeVolume > 0) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
+                        imageVector = if (safeVolume > 0) GlassIcons.VolumeHigh else GlassIcons.VolumeMute,
                         contentDescription = "Volume",
                         tint = Color.White,
                         modifier = Modifier.size(24.dp)

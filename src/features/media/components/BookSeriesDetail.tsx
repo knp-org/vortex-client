@@ -9,38 +9,42 @@ import {
     GlassSpinner,
     GlassText,
     IconArrowLeft,
-    IconBookOpen
+    IconBookOpen,
+    IconEdit
 } from '@knp-org/liquid-glass-ui';
+import { EditMetadataModal } from './EditMetadataModal';
 import { resolveImageUrl, mediaService } from '@/services';
+import { useAuth } from '@/features/auth';
 import type { BookSeriesDetail as BookSeriesDetailType, BookDetail } from '@/types';
 
 export const BookSeriesDetail: React.FC = () => {
     const { seriesId } = useParams<{ seriesId: string }>();
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [series, setSeries] = useState<BookSeriesDetailType | null>(null);
     const [chapters, setChapters] = useState<BookDetail[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
+
+    const loadSeries = React.useCallback(async () => {
+        if (!seriesId) return;
+        try {
+            const detail = await mediaService.bookSeries(seriesId);
+            setSeries(detail);
+            const books = await mediaService.bookSeriesChapters(seriesId);
+            setChapters(books);
+        } catch (err: any) {
+            console.error(err);
+            setError(err.message || 'Failed to load book series');
+        }
+    }, [seriesId]);
 
     useEffect(() => {
-        const fetchSeries = async () => {
-            if (!seriesId) return;
-            setIsLoading(true);
-            try {
-                const detail = await mediaService.bookSeries(seriesId);
-                setSeries(detail);
-                const books = await mediaService.bookSeriesChapters(seriesId);
-                setChapters(books);
-            } catch (err: any) {
-                console.error(err);
-                setError(err.message || 'Failed to load book series');
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchSeries();
-    }, [seriesId]);
+        setIsLoading(true);
+        loadSeries().finally(() => setIsLoading(false));
+    }, [loadSeries]);
 
     if (isLoading) {
         return (
@@ -72,6 +76,14 @@ export const BookSeriesDetail: React.FC = () => {
                             <IconArrowLeft size={20} glow={false} />
                         </GlassButton>
                     </div>
+
+                    {user?.role === 'admin' && (
+                        <div className="absolute top-0 right-0 p-6 z-30">
+                            <GlassButton shape="circle" onClick={() => setIsEditOpen(true)} aria-label="Edit metadata">
+                                <IconEdit size={20} glow={false} />
+                            </GlassButton>
+                        </div>
+                    )}
 
                     <div className="absolute inset-0 rounded-t-[3rem] overflow-hidden">
                         {series.backdrop_url ? (
@@ -179,6 +191,15 @@ export const BookSeriesDetail: React.FC = () => {
                         ))}
                     </div>
                 </div>
+
+                <EditMetadataModal
+                    isOpen={isEditOpen}
+                    onClose={() => setIsEditOpen(false)}
+                    id={series.id}
+                    kind="book_series"
+                    source={series}
+                    onSaved={loadSeries}
+                />
             </GlassCard>
         </MainLayout>
     );

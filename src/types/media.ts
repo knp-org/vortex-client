@@ -46,6 +46,8 @@ export interface MovieDetail {
     cast: CreditDto[];
     stream_url: string;
     file_name?: string;
+    /** A manual edit pins this item: automatic refreshes leave it alone. */
+    metadata_locked?: boolean;
 }
 
 export interface Season {
@@ -74,6 +76,8 @@ export interface SeriesDetail {
     tags: string[];
     cast: CreditDto[];
     seasons: Season[];
+    /** A manual edit pins this series: automatic refreshes leave it alone. */
+    metadata_locked?: boolean;
 }
 
 export interface Episode {
@@ -88,6 +92,7 @@ export interface Episode {
     runtime?: number;
     air_date?: string;
     stream_url?: string;
+    metadata_locked?: boolean;
 }
 
 export interface BookDetail {
@@ -101,6 +106,7 @@ export interface BookDetail {
     published_date?: string;
     isbn?: string;
     chapter_number?: number;
+    metadata_locked?: boolean;
 }
 
 export interface BookSeriesDetail {
@@ -277,4 +283,45 @@ export interface MediaItem {
     subtitle?: string;
     /** kind from the server card, so click handlers know where to navigate. */
     kind?: string;
+}
+
+/**
+ * A sparse, hand-authored metadata edit (`PUT /media/:id`, `PUT /series/:id`).
+ *
+ * Send only the fields being changed: an omitted key leaves the stored value
+ * alone, `null` clears it. One shape covers every entity type — the server applies
+ * the subset the target owns. Saving locks the entity against automatic refreshes
+ * unless `metadata_locked: false` is sent explicitly.
+ */
+export interface MetadataPatch {
+    title?: string | null;
+    original_title?: string | null;
+    year?: number | null;
+    plot?: string | null;
+    tagline?: string | null;
+    runtime?: number | null;
+    rating?: number | null;
+    age_rating?: string | null;
+    /** Studio name; the server resolves it to a studio record. */
+    studio?: string | null;
+    collection_name?: string | null;
+    origin_country?: string | null;
+    /** Comma-separated creators/directors, as stored. */
+    creator?: string | null;
+    poster_url?: string | null;
+    backdrop_url?: string | null;
+    trailer_url?: string | null;
+    /** Full replacement lists. */
+    genres?: string[];
+    tags?: string[];
+    // Books
+    publisher?: string | null;
+    published_date?: string | null;
+    isbn?: string | null;
+    page_count?: number | null;
+    // Episodes
+    episode_number?: number | null;
+    air_date?: string | null;
+    still_url?: string | null;
+    metadata_locked?: boolean;
 }

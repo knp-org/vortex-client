@@ -1,5 +1,5 @@
 import { api } from '@/shared/api';
-import type { Card, MovieDetail, BookDetail, SeriesDetail, BookSeriesDetail, Season, Episode, ContinueItem, MediaInfo, AlbumDetail, ArtistDetail, Lyrics, Track, GalleryDetail, ImageDetail, Photo } from '@/types';
+import type { MetadataPatch, Card, MovieDetail, BookDetail, SeriesDetail, BookSeriesDetail, Season, Episode, ContinueItem, MediaInfo, AlbumDetail, ArtistDetail, Lyrics, Track, GalleryDetail, ImageDetail, Photo } from '@/types';
 
 export interface IdentifyBody {
     provider_id: string;
@@ -41,6 +41,16 @@ export const mediaService = {
     bookSeriesChapters: (id: number | string) => api.get<BookDetail[]>(`/book-series/${id}/books`),
 
     // Metadata actions
+    /**
+     * Save a manual metadata edit. `body` is a sparse patch (see [MetadataPatch]);
+     * the response is the refreshed detail for the item. Admin only.
+     */
+    updateMedia: (id: number | string, body: MetadataPatch) =>
+        api.put<MovieDetail & BookDetail & Episode, MetadataPatch>(`/media/${id}`, body),
+    updateSeries: (id: number | string, body: MetadataPatch) =>
+        api.put<SeriesDetail, MetadataPatch>(`/series/${id}`, body),
+    updateBookSeries: (id: number | string, body: MetadataPatch) =>
+        api.put<BookSeriesDetail, MetadataPatch>(`/book-series/${id}`, body),
     refreshMedia: (id: number | string) => api.post(`/media/${id}/refresh`),
     identifyMedia: (id: number | string, body: IdentifyBody) => api.post(`/media/${id}/identify`, body),
     refreshSeries: (id: number | string) => api.post(`/series/${id}/refresh`),

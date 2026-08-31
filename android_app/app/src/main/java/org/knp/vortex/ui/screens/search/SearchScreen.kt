@@ -1,5 +1,15 @@
 package org.knp.vortex.ui.screens.search
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassSectionHeader
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.theme.LiquidGlassColors
+import org.knp.vortex.ui.components.AppHeader
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,9 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import org.knp.vortex.ui.components.*
 import org.knp.vortex.ui.theme.*
 
 @Composable
@@ -24,14 +31,14 @@ fun SearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
-                    org.knp.vortex.ui.components.AppHeader(subtitle = "Search")
+                    AppHeader(subtitle = "Search")
                     Spacer(modifier = Modifier.height(8.dp))
-                    org.knp.vortex.ui.components.GlassyTextField(
+                    GlassTextField(
                         value = uiState.query,
                         onValueChange = { query -> viewModel.onQueryChange(query) },
                         label = "Search movies and series...",
@@ -47,7 +54,7 @@ fun SearchScreen(
         ) { padding ->
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                CircularProgressIndicator(color = Color.White)
+                GlassCircularProgress(color = Color.White)
             }
         } else {
             LazyColumn(
@@ -61,22 +68,22 @@ fun SearchScreen(
                     item {
                          Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                               Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                                  Icon(Icons.Default.Search, contentDescription = null, tint = GrayText, modifier = Modifier.size(64.dp))
-                                  Text("Search your library", color = GrayText, style = MaterialTheme.typography.titleMedium)
+                                  Icon(GlassIcons.Search, contentDescription = null, tint = LiquidGlassColors.TextSecondary, modifier = Modifier.size(64.dp))
+                                  Text("Search your library", color = LiquidGlassColors.TextSecondary, style = MaterialTheme.typography.titleMedium)
                               }
                          }
                     }
                 } else {
                      if (uiState.series.isNotEmpty()) {
                         item {
-                            SectionHeader("Series")
+                            GlassSectionHeader("Series")
                         }
                         item {
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 items(uiState.series) { series ->
-                                    ModernMediaCard(
+                                    MediaCard(
                                         title = series.name,
                                         posterUrl = org.knp.vortex.utils.formatImageUrl(series.poster_url, uiState.serverUrl),
                                         onClick = { onOpenSeries(series.id) },
@@ -89,14 +96,14 @@ fun SearchScreen(
 
                     if (uiState.movies.isNotEmpty()) {
                         item {
-                            SectionHeader("Movies")
+                            GlassSectionHeader("Movies")
                         }
                         item {
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 items(uiState.movies) { movie ->
-                                    ModernMediaCard(
+                                    MediaCard(
                                         title = movie.title,
                                         posterUrl = org.knp.vortex.utils.formatImageUrl(movie.poster_url, uiState.serverUrl),
                                         year = movie.year,
@@ -110,7 +117,7 @@ fun SearchScreen(
                     
                     if (uiState.movies.isEmpty() && uiState.series.isEmpty()) {
                          item {
-                              Text("No results found for \"${uiState.query}\"", color = GrayText)
+                              Text("No results found for \"${uiState.query}\"", color = LiquidGlassColors.TextSecondary)
                          }
                     }
                 }

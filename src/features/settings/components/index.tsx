@@ -16,14 +16,25 @@ export const Settings: React.FC = () => {
     const location = useLocation();
     const { user } = useAuth();
     const isAdmin = user?.role === 'admin';
-    const initialTab = (location.state as any)?.tab as SettingsTab || 'libraries';
+    // Libraries, metadata providers, transcoding and system are server-wide config;
+    // the API rejects them for non-admins, so they aren't offered here either. What
+    // is left for an ordinary user is their own account and player preferences.
+    const isAdminTab = (tab: SettingsTab) =>
+        tab === 'libraries' || tab === 'users' || tab === 'metadata' ||
+        tab === 'transcoding' || tab === 'system';
+    const allows = (tab: SettingsTab) => isAdmin || !isAdminTab(tab);
+
+    const defaultTab: SettingsTab = isAdmin ? 'libraries' : 'account';
+    const requestedTab = (location.state as any)?.tab as SettingsTab | undefined;
+    const initialTab = requestedTab && allows(requestedTab) ? requestedTab : defaultTab;
     const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
 
     useEffect(() => {
-        if ((location.state as any)?.tab) {
-            setActiveTab((location.state as any).tab as SettingsTab);
+        const tab = (location.state as any)?.tab as SettingsTab | undefined;
+        if (tab && allows(tab)) {
+            setActiveTab(tab);
         }
-    }, [location.state]);
+    }, [location.state, isAdmin]);
 
     const renderTabButton = (tab: SettingsTab, label: string) => (
         <GlassButton
@@ -45,26 +56,26 @@ export const Settings: React.FC = () => {
                 <div className="w-full md:w-64 flex-shrink-0">
                     <GlassCard className="h-full p-4 flex flex-col space-y-2">
                         <GlassHeading size="small" className="mb-4 px-2 font-heading">Settings</GlassHeading>
-                        {renderTabButton('libraries', 'Library Management')}
+                        {isAdmin && renderTabButton('libraries', 'Library Management')}
                         {renderTabButton('account', 'Account Settings')}
                         {isAdmin && renderTabButton('users', 'User Management')}
-                        {renderTabButton('metadata', 'Metadata')}
-                        {renderTabButton('transcoding', 'Transcoding')}
+                        {isAdmin && renderTabButton('metadata', 'Metadata')}
+                        {isAdmin && renderTabButton('transcoding', 'Transcoding')}
                         {renderTabButton('player', 'Player')}
-                        {renderTabButton('system', 'System')}
+                        {isAdmin && renderTabButton('system', 'System')}
                     </GlassCard>
                 </div>
 
                 {/* Tab Content */}
                 <div className="flex-1 min-w-0">
                     <GlassCard className="min-h-full py-6 px-8">
-                        {activeTab === 'libraries' && <LibrariesTab />}
+                        {activeTab === 'libraries' && isAdmin && <LibrariesTab />}
                         {activeTab === 'account' && <AccountTab />}
                         {activeTab === 'users' && isAdmin && <UsersTab />}
-                        {activeTab === 'metadata' && <MetadataTab />}
-                        {activeTab === 'transcoding' && <TranscodingTab />}
+                        {activeTab === 'metadata' && isAdmin && <MetadataTab />}
+                        {activeTab === 'transcoding' && isAdmin && <TranscodingTab />}
                         {activeTab === 'player' && <PlayerTab />}
-                        {activeTab === 'system' && <SystemTab />}
+                        {activeTab === 'system' && isAdmin && <SystemTab />}
                     </GlassCard>
                 </div>
             </div>

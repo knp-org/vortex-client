@@ -1,32 +1,17 @@
 package org.knp.vortex.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import org.knp.liquidglass.theme.LiquidGlassTheme
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Color.White,
-    secondary = Color.White,
-    tertiary = GrayText,
-    background = DeepBackground,
-    surface = SurfaceColor,
-    onPrimary = Color.White,
-    onSecondary = DeepBackground,
-    onTertiary = Color.White,
-    onBackground = WhiteText,
-    onSurface = WhiteText,
-    error = ErrorRed
-)
-
+/**
+ * App theme. Liquid Glass is the design system for every Vortex client, so
+ * this delegates wholesale to [LiquidGlassTheme] — colors, typography and
+ * shapes all come from `@knp-org/liquid-glass-ui` (Android). Do not define
+ * a local color scheme here.
+ */
 @Composable
 fun MediaServerTheme(
     content: @Composable () -> Unit
 ) {
-    // Always use dark theme for Netflix-like look
-    MaterialTheme(
-        colorScheme = DarkColorScheme,
-        content = content
-    )
+    LiquidGlassTheme(content = content)
 }

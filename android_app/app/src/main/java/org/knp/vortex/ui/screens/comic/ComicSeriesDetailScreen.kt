@@ -1,5 +1,18 @@
 package org.knp.vortex.ui.screens.comic
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassMediaRatios
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,9 +20,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,11 +45,11 @@ fun ComicSeriesDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(containerColor = Color.Transparent) { _ ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (uiState.isLoading && uiState.seriesDetail == null) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         color = Color.White,
                         modifier = Modifier.align(Alignment.Center)
                     )
@@ -48,7 +58,7 @@ fun ComicSeriesDetailScreen(
                     
                     LazyColumn(
                         contentPadding = PaddingValues(bottom = 32.dp)
-                    ) {
+                        ) {
                         item {
                             // Header with poster
                             Box(modifier = Modifier.fillMaxWidth().height(450.dp)) {
@@ -60,7 +70,7 @@ fun ComicSeriesDetailScreen(
                                     contentDescription = "Background",
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(SurfaceColor),
+                                        .background(LiquidGlassColors.DarkGlass),
                                     contentScale = ContentScale.Crop,
                                     alpha = 0.3f
                                 )
@@ -70,7 +80,7 @@ fun ComicSeriesDetailScreen(
                                         .fillMaxSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, DeepBackground),
+                                                colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                                 startY = 0f, 
                                                 endY = 1300f
                                             )
@@ -83,7 +93,7 @@ fun ComicSeriesDetailScreen(
                                         .height(150.dp)
                                         .background(
                                             Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, DeepBackground),
+                                                colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                             )
                                         )
                                 )
@@ -95,13 +105,11 @@ fun ComicSeriesDetailScreen(
                                     verticalAlignment = Alignment.Bottom
                                 ) {
                                     // Cover
-                                    Card(
-                                        shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(24.dp),
+                                    GlassSurface(
+                                        shape = LiquidGlassShapes.Large,
                                         modifier = Modifier
                                             .width(140.dp)
-                                            .aspectRatio(0.67f)
-                                            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                            .aspectRatio(GlassMediaRatios.Poster)
                                     ) {
                                         val firstChapter = uiState.chapters.firstOrNull()
                                         AsyncImage(
@@ -129,23 +137,21 @@ fun ComicSeriesDetailScreen(
                                             Text(
                                                 text = "${uiState.chapters.size} Chapters",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = GrayText
+                                                color = LiquidGlassColors.TextSecondary
                                             )
                                             
                                             Spacer(modifier = Modifier.height(12.dp))
                                             
                                             // Continue Reading button
-                                            Button(
+                                            GlassButton(
                                                 onClick = { 
                                                     uiState.chapters.firstOrNull()?.let { 
                                                         onReadChapter(it.id) 
                                                     }
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                                                 shape = RoundedCornerShape(24.dp),
-                                                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                                            ) {
-                                                Icon(Icons.Filled.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                                ) {
+                                                Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text("Start Reading", fontWeight = FontWeight.Bold)
                                             }
@@ -178,14 +184,14 @@ fun ComicSeriesDetailScreen(
                 }
                 
                 // Top Bar
-                org.knp.vortex.ui.components.GlassyTopBar(
+                GlassTopBar(
                     title = "",
                     onBack = onBack,
                     containerColor = Color.Transparent,
                     actions = {
-                        IconButton(onClick = { viewModel.toggleSortOrder() }) {
+                        GlassPlainIconButton(onClick = { viewModel.toggleSortOrder() }) {
                             Icon(
-                                imageVector = Icons.Filled.Sort,
+                                imageVector = GlassIcons.Sort,
                                 contentDescription = "Sort Chapters",
                                 tint = Color.White
                             )
@@ -199,7 +205,7 @@ fun ComicSeriesDetailScreen(
 
 @Composable
 fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
-    org.knp.vortex.ui.components.GlassyCard(
+    GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
@@ -217,7 +223,7 @@ fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(60.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(SurfaceColor)
+                    .background(LiquidGlassColors.DarkGlass)
             ) {
                 AsyncImage(
                     model = "${serverUrl.trimEnd('/')}/api/v1/media/${chapter.id}/thumbnail",
@@ -247,7 +253,7 @@ fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
             }
             
             Icon(
-                imageVector = Icons.Filled.Book,
+                imageVector = GlassIcons.Book,
                 contentDescription = "Read",
                 tint = Color.White.copy(alpha = 0.5f),
                 modifier = Modifier.size(24.dp)

@@ -1,5 +1,23 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.glassSurface
+
+import org.knp.liquidglass.components.GlassSegmentedControl
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.vortex.ui.components.AddToPlaylistSheet
+import org.knp.vortex.ui.components.TrackSelectionBar
+
+import org.knp.liquidglass.components.GlassCheckbox
+import org.knp.liquidglass.components.GlassDialog
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassTextButton
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.theme.LiquidGlassColors
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,11 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +50,6 @@ import org.knp.vortex.data.remote.CardDto
 import org.knp.vortex.data.remote.PlaylistDto
 import org.knp.vortex.data.remote.TrackDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.ModernMediaCard
-import org.knp.vortex.ui.theme.DeepBackground
 import javax.inject.Inject
 
 // Music libraries can be browsed as Artists (grid), a flat Songs list, or the user's Playlists.
@@ -178,7 +189,7 @@ fun MusicLibraryScreen(
                     uiState.tracks.isEmpty() -> LibraryEmpty("No songs in this library.")
                     else -> {
                         Column(modifier = Modifier.fillMaxSize()) {
-                            org.knp.vortex.ui.components.TrackSelectionBar(
+                            TrackSelectionBar(
                                 selectionMode = selectionMode,
                                 selectedCount = selectedIds.size,
                                 allSelected = selectedIds.size == uiState.tracks.size && uiState.tracks.isNotEmpty(),
@@ -228,7 +239,7 @@ fun MusicLibraryScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
+                        Icon(GlassIcons.Plus, contentDescription = null, tint = Color.White)
                         Spacer(Modifier.width(12.dp))
                         Text("New Playlist", color = Color.White, style = MaterialTheme.typography.bodyLarge)
                     }
@@ -257,7 +268,7 @@ fun MusicLibraryScreen(
                     else -> {
                         PosterGrid {
                             items(uiState.artists) { card ->
-                                ModernMediaCard(
+                                MediaCard(
                                     title = card.title,
                                     posterUrl = org.knp.vortex.utils.formatImageUrl(card.poster_url, uiState.serverUrl)
                                         ?: if (card.kind == "artist" || card.kind == "album") null else "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${card.id}/thumbnail",
@@ -280,35 +291,13 @@ private fun MusicViewToggle(
     onSelect: (MusicView) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    val views = listOf(MusicView.ARTISTS, MusicView.SONGS, MusicView.PLAYLISTS)
+    GlassSegmentedControl(
+        options = listOf("Artists", "Songs", "Playlists"),
+        selectedIndex = views.indexOf(selected),
+        onSelected = { onSelect(views[it]) },
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        MusicViewTab("Artists", selected == MusicView.ARTISTS) { onSelect(MusicView.ARTISTS) }
-        MusicViewTab("Songs", selected == MusicView.SONGS) { onSelect(MusicView.SONGS) }
-        MusicViewTab("Playlists", selected == MusicView.PLAYLISTS) { onSelect(MusicView.PLAYLISTS) }
-    }
-}
-
-@Composable
-private fun MusicViewTab(label: String, active: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (active) Color.White.copy(alpha = 0.12f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 8.dp)
-    ) {
-        Text(
-            text = label,
-            color = if (active) Color.White else Color.White.copy(alpha = 0.7f),
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
+    )
 }
 
 @Composable
@@ -329,23 +318,17 @@ private fun SongRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (selectionMode) {
-            Checkbox(
+            GlassCheckbox(
                 checked = selected,
                 onCheckedChange = { onClick() },
-                colors = CheckboxDefaults.colors(
-                    checkedColor = Color.White,
-                    uncheckedColor = Color.White.copy(alpha = 0.5f),
-                    checkmarkColor = DeepBackground
                 )
-            )
             Spacer(Modifier.width(4.dp))
         }
         val cover = org.knp.vortex.utils.formatImageUrl(track.cover_url, serverUrl)
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.06f)),
+                .glassSurface(LiquidGlassShapes.Small),
             contentAlignment = Alignment.Center
         ) {
             if (cover != null) {
@@ -357,7 +340,7 @@ private fun SongRow(
                 )
             } else {
                 Icon(
-                    Icons.Filled.MusicNote,
+                    GlassIcons.MusicNote,
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.4f),
                     modifier = Modifier.size(22.dp)
@@ -390,9 +373,9 @@ private fun SongRow(
             Text(dur, color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.labelSmall)
         }
         if (!selectionMode) {
-            IconButton(onClick = onAddToPlaylist) {
+            GlassPlainIconButton(onClick = onAddToPlaylist) {
                 Icon(
-                    Icons.AutoMirrored.Filled.PlaylistAdd,
+                    GlassIcons.PlaylistAdd,
                     contentDescription = "Add to playlist",
                     tint = Color.White.copy(alpha = 0.7f)
                 )
@@ -417,12 +400,11 @@ private fun PlaylistRow(
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(Color.White.copy(alpha = 0.06f)),
+                .glassSurface(LiquidGlassShapes.Small),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.AutoMirrored.Filled.QueueMusic,
+                GlassIcons.Queue,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.5f),
                 modifier = Modifier.size(24.dp)
@@ -458,17 +440,17 @@ private fun AddToPlaylistAndCreateDialogs(
     onConfirmCreate: () -> Unit
 ) {
     if (!addToPlaylistTrackIds.isNullOrEmpty()) {
-        org.knp.vortex.ui.components.AddToPlaylistSheet(
+        AddToPlaylistSheet(
             trackIds = addToPlaylistTrackIds,
             onDismiss = onDismissSheet
         )
     }
     if (showCreatePlaylist) {
-        org.knp.vortex.ui.components.GlassyDialog(
+        GlassDialog(
             onDismissRequest = onCancelCreate,
             title = "New Playlist",
             content = {
-                org.knp.vortex.ui.components.GlassyTextField(
+                GlassTextField(
                     value = newPlaylistName,
                     onValueChange = onNameChange,
                     label = "Playlist name",
@@ -476,12 +458,12 @@ private fun AddToPlaylistAndCreateDialogs(
                 )
             },
             confirmButton = {
-                TextButton(enabled = newPlaylistName.isNotBlank(), onClick = onConfirmCreate) {
+                GlassTextButton(enabled = newPlaylistName.isNotBlank(), onClick = onConfirmCreate) {
                     Text("Create", color = if (newPlaylistName.isNotBlank()) Color.White else Color.White.copy(alpha = 0.4f))
                 }
             },
             dismissButton = {
-                TextButton(onClick = onCancelCreate) {
+                GlassTextButton(onClick = onCancelCreate) {
                     Text("Cancel", color = Color.White.copy(alpha = 0.7f))
                 }
             }

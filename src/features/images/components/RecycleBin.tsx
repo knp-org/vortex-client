@@ -6,6 +6,7 @@ import {
     type GlassPhotoItem,
 } from '@knp-org/liquid-glass-ui';
 import { MainLayout } from '@/app/layout/MainLayout';
+import { useAuth } from '@/features/auth';
 import { resolveImageUrl, mediaService, libraryService } from '@/services';
 import type { Photo } from '@/types';
 
@@ -24,6 +25,10 @@ interface Pending {
 export const RecycleBin: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    // Restore and permanent-delete are admin-only on the API side, so the whole
+    // screen is. Reached only by typing the URL — the entry point is already hidden.
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
 
     const [photos, setPhotos] = useState<Photo[]>([]);
     const [libraryName, setLibraryName] = useState<string>('');
@@ -43,6 +48,10 @@ export const RecycleBin: React.FC = () => {
     }, [id]);
 
     useEffect(() => { load(); }, [load]);
+
+    useEffect(() => {
+        if (user && !isAdmin) navigate('/', { replace: true });
+    }, [user, isAdmin, navigate]);
 
     useEffect(() => {
         if (!id) return;

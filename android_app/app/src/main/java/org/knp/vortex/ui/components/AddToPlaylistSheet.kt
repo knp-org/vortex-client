@@ -1,14 +1,19 @@
 package org.knp.vortex.ui.components
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassDivider
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassTextButton
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.components.GlassBottomSheet
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,7 +31,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.PlaylistDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.theme.DeepBackground
 import javax.inject.Inject
 
 data class AddToPlaylistUiState(
@@ -103,10 +107,9 @@ fun AddToPlaylistSheet(
 
     LaunchedEffect(Unit) { viewModel.load() }
 
-    ModalBottomSheet(
+    GlassBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = DeepBackground
+        sheetState = sheetState
     ) {
         Column(
             modifier = Modifier
@@ -124,7 +127,7 @@ fun AddToPlaylistSheet(
 
             // Create-new-playlist affordance / inline form.
             if (creating) {
-                GlassyTextField(
+                GlassTextField(
                     value = newName,
                     onValueChange = { newName = it },
                     label = "Playlist name",
@@ -132,11 +135,11 @@ fun AddToPlaylistSheet(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = { creating = false; newName = "" }) {
+                    GlassTextButton(onClick = { creating = false; newName = "" }) {
                         Text("Cancel", color = Color.White.copy(alpha = 0.7f))
                     }
                     Spacer(Modifier.width(8.dp))
-                    TextButton(
+                    GlassTextButton(
                         enabled = newName.isNotBlank(),
                         onClick = { viewModel.createAndAdd(newName.trim(), trackIds, onDismiss) }
                     ) {
@@ -151,18 +154,18 @@ fun AddToPlaylistSheet(
                         .padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
+                    Icon(GlassIcons.Plus, contentDescription = null, tint = Color.White)
                     Spacer(Modifier.width(16.dp))
                     Text("Create new playlist", color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+            GlassDivider(color = Color.White.copy(alpha = 0.1f))
 
             when {
                 state.isLoading -> {
                     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 }
                 state.error != null -> {
@@ -190,7 +193,7 @@ fun AddToPlaylistSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.PlaylistAdd,
+                                    GlassIcons.PlaylistAdd,
                                     contentDescription = null,
                                     tint = Color.White.copy(alpha = 0.7f)
                                 )
@@ -240,13 +243,13 @@ fun TrackSelectionBar(
     ) {
         if (!selectionMode) {
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onEnterSelection) {
-                Icon(Icons.Filled.Checklist, contentDescription = null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
+            GlassTextButton(onClick = onEnterSelection) {
+                Icon(GlassIcons.Checklist, contentDescription = null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Select", color = Color.White.copy(alpha = 0.8f))
             }
         } else {
-            TextButton(onClick = onToggleAll) {
+            GlassTextButton(onClick = onToggleAll) {
                 Text(if (allSelected) "Clear" else "All", color = Color.White.copy(alpha = 0.8f))
             }
             Text(
@@ -255,9 +258,9 @@ fun TrackSelectionBar(
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.weight(1f))
-            TextButton(enabled = selectedCount > 0, onClick = onAdd) {
+            GlassTextButton(enabled = selectedCount > 0, onClick = onAdd) {
                 Icon(
-                    Icons.AutoMirrored.Filled.PlaylistAdd,
+                    GlassIcons.PlaylistAdd,
                     contentDescription = null,
                     tint = if (selectedCount > 0) Color.White else Color.White.copy(alpha = 0.4f),
                     modifier = Modifier.size(18.dp)
@@ -265,8 +268,8 @@ fun TrackSelectionBar(
                 Spacer(Modifier.width(6.dp))
                 Text("Add", color = if (selectedCount > 0) Color.White else Color.White.copy(alpha = 0.4f))
             }
-            IconButton(onClick = onCancel) {
-                Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = Color.White.copy(alpha = 0.8f))
+            GlassPlainIconButton(onClick = onCancel) {
+                Icon(GlassIcons.Close, contentDescription = "Cancel", tint = Color.White.copy(alpha = 0.8f))
             }
         }
     }

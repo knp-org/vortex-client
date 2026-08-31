@@ -18,6 +18,9 @@ import org.knp.vortex.data.remote.SrvEpisodeDto
 import org.knp.vortex.data.remote.SrvMediaDetailDto
 import org.knp.vortex.data.remote.SrvSeasonDto
 import org.knp.vortex.data.remote.SrvSeriesDetailDto
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -195,7 +198,33 @@ class MediaRepository @Inject constructor(
 
     suspend fun getGalleryDetail(id: Long) = runCatching { api.getGalleryDetail(id) }
 
-    suspend fun getContinueWatching() = runCatching { api.getContinueWatching().map { it.toMediaItem() } }
+    suspend fun getContinueWatching() = runCatching {
+        withShowPosters(api.getContinueWatching().map { it.toMediaItem() })
+    }
+
+    /**
+     * Episode entries carry the episode's own artwork (a 16/9 still); swap in the
+     * show poster so resume cards match the poster cards on the rest of the home
+     * screen. Lookups run in parallel and each series is fetched only once; an
+     * entry keeps its original artwork if the show can't be resolved.
+     */
+    private suspend fun withShowPosters(items: List<MediaItemDto>): List<MediaItemDto> = coroutineScope {
+        val episodes = items.filter { it.media_type == "episode" }
+        if (episodes.isEmpty()) return@coroutineScope items
+
+        val seriesIdByEpisode = episodes
+            .map { e -> async { e.id to runCatching { api.getMediaDetails(e.id).series_id }.getOrNull() } }
+            .awaitAll().toMap()
+
+        val posterBySeries = seriesIdByEpisode.values.filterNotNull().distinct()
+            .map { sid -> async { sid to runCatching { api.getSeriesDetail(sid).poster_url }.getOrNull() } }
+            .awaitAll().toMap()
+
+        items.map { item ->
+            val poster = seriesIdByEpisode[item.id]?.let { posterBySeries[it] }
+            if (poster != null) item.copy(poster_url = poster) else item
+        }
+    }
 
     suspend fun getProgress(id: Long) = runCatching { api.getProgress(id) }
 

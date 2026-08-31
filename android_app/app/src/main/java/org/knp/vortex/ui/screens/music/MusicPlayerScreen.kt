@@ -1,5 +1,19 @@
 package org.knp.vortex.ui.screens.music
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.glassSurface
+
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.theme.LiquidGlassShapes
+import org.knp.vortex.ui.components.AddToPlaylistSheet
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSlider
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -12,25 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Lyrics
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,7 +36,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.knp.vortex.ui.theme.DeepBackground
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -75,7 +69,7 @@ import org.knp.vortex.data.remote.LyricsDto
 import org.knp.vortex.data.remote.TrackDto
 import org.knp.vortex.data.repository.MediaRepository
 import org.knp.vortex.data.repository.SettingsRepository
-import org.knp.vortex.ui.components.GlassyBackground
+
 import org.knp.vortex.utils.formatImageUrl
 import javax.inject.Inject
 
@@ -231,7 +225,7 @@ fun MusicPlayerScreen(
     val track = tracks.getOrNull(currentIndex)
     val cover = formatImageUrl(track?.cover_url, viewModel.getServerUrl())
 
-    GlassyBackground {
+    GlassBackground {
         PlayerBackdrop(cover = cover, modifier = Modifier.fillMaxSize()) {
             Scaffold(containerColor = Color.Transparent) { padding ->
                 Column(
@@ -243,8 +237,8 @@ fun MusicPlayerScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Collapse", tint = Color.White, modifier = Modifier.size(28.dp))
+                        GlassPlainIconButton(onClick = onBack) {
+                            Icon(GlassIcons.ChevronDown, contentDescription = "Collapse", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
                         Spacer(Modifier.weight(1f))
                         Text(
@@ -267,8 +261,7 @@ fun MusicPlayerScreen(
                                 .fillMaxWidth(0.82f)
                                 .aspectRatio(1f)
                                 .shadow(28.dp, RoundedCornerShape(20.dp))
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color.White.copy(alpha = 0.06f)),
+                                .glassSurface(RoundedCornerShape(20.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             if (cover != null) {
@@ -279,7 +272,7 @@ fun MusicPlayerScreen(
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
-                                Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(72.dp))
+                                Icon(GlassIcons.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(72.dp))
                             }
                         }
                     }
@@ -320,7 +313,7 @@ fun MusicPlayerScreen(
                     var seeking by remember { mutableStateOf(false) }
                     var seekValue by remember { mutableStateOf(0f) }
                     val seekDisplay = if (seeking) seekValue else position.coerceIn(0, safeDuration).toFloat()
-                    LiquidSlider(
+                    GlassSlider(
                         value = seekDisplay.coerceIn(0f, maxF),
                         valueRange = 0f..maxF,
                         onValueChange = { seeking = true; seekValue = it },
@@ -343,17 +336,17 @@ fun MusicPlayerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
-                        IconButton(onClick = {
+                        GlassPlainIconButton(onClick = {
                             shuffle = !shuffle
                             controller?.shuffleModeEnabled = shuffle
                         }) {
-                            Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle", tint = if (shuffle) Color.White else Color.White.copy(alpha = 0.8f))
+                            Icon(GlassIcons.Shuffle, contentDescription = "Shuffle", tint = if (shuffle) Color.White else Color.White.copy(alpha = 0.8f))
                         }
-                        IconButton(onClick = { controller?.let { it.seekTo((it.currentPosition - 10_000).coerceAtLeast(0)) } }) {
-                            Icon(Icons.Filled.Replay10, contentDescription = "Back 10s", tint = Color.White.copy(alpha = 0.8f))
+                        GlassPlainIconButton(onClick = { controller?.let { it.seekTo((it.currentPosition - 10_000).coerceAtLeast(0)) } }) {
+                            Icon(GlassIcons.SeekBackward, contentDescription = "Back 10s", tint = Color.White.copy(alpha = 0.8f))
                         }
-                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }) {
-                            Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(36.dp))
+                        GlassPlainIconButton(onClick = { controller?.seekToPreviousMediaItem() }) {
+                            Icon(GlassIcons.PrevTrack, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(36.dp))
                         }
                         Box(
                             modifier = Modifier
@@ -364,22 +357,22 @@ fun MusicPlayerScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                if (isPlaying) GlassIcons.Pause else GlassIcons.Play,
                                 contentDescription = "Play/Pause",
-                                tint = DeepBackground,
+                                tint = LiquidGlassColors.Background,
                                 modifier = Modifier.size(34.dp)
                             )
                         }
-                        IconButton(onClick = { controller?.seekToNextMediaItem() }) {
-                            Icon(Icons.Filled.SkipNext, contentDescription = "Next", tint = Color.White, modifier = Modifier.size(36.dp))
+                        GlassPlainIconButton(onClick = { controller?.seekToNextMediaItem() }) {
+                            Icon(GlassIcons.NextTrack, contentDescription = "Next", tint = Color.White, modifier = Modifier.size(36.dp))
                         }
-                        IconButton(onClick = {
+                        GlassPlainIconButton(onClick = {
                             val d = if (duration > 0) duration else Long.MAX_VALUE
                             controller?.let { it.seekTo((it.currentPosition + 10_000).coerceAtMost(d)) }
                         }) {
-                            Icon(Icons.Filled.Forward10, contentDescription = "Forward 10s", tint = Color.White.copy(alpha = 0.8f))
+                            Icon(GlassIcons.SeekForward, contentDescription = "Forward 10s", tint = Color.White.copy(alpha = 0.8f))
                         }
-                        IconButton(onClick = {
+                        GlassPlainIconButton(onClick = {
                             repeatMode = when (repeatMode) {
                                 Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
                                 Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
@@ -388,7 +381,7 @@ fun MusicPlayerScreen(
                             controller?.repeatMode = repeatMode
                         }) {
                             Icon(
-                                if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                                if (repeatMode == Player.REPEAT_MODE_ONE) GlassIcons.LoopOne else GlassIcons.Loop,
                                 contentDescription = "Repeat",
                                 tint = if (repeatMode != Player.REPEAT_MODE_OFF) Color.White else Color.White.copy(alpha = 0.8f)
                             )
@@ -403,17 +396,17 @@ fun MusicPlayerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        IconButton(onClick = {
+                        GlassPlainIconButton(onClick = {
                             muted = !muted
                             controller?.volume = if (muted) 0f else volume
                         }) {
                             Icon(
-                                if (muted || volume == 0f) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                                if (muted || volume == 0f) GlassIcons.VolumeMute else GlassIcons.VolumeHigh,
                                 contentDescription = "Mute",
                                 tint = Color.White.copy(alpha = 0.8f)
                             )
                         }
-                        LiquidSlider(
+                        GlassSlider(
                             value = if (muted) 0f else volume,
                             valueRange = 0f..1f,
                             onValueChange = {
@@ -432,9 +425,9 @@ fun MusicPlayerScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
                     ) {
-                        PlayerActionButton(Icons.Filled.Lyrics, "Lyrics", Modifier.weight(1f)) { showLyrics = true }
-                        PlayerActionButton(Icons.AutoMirrored.Filled.QueueMusic, "Up Next", Modifier.weight(1f)) { showQueue = true }
-                        PlayerActionButton(Icons.AutoMirrored.Filled.PlaylistAdd, "Add to Playlist", Modifier.weight(1f)) { showAddToPlaylist = true }
+                        PlayerActionButton(GlassIcons.Lyrics, "Lyrics", Modifier.weight(1f)) { showLyrics = true }
+                        PlayerActionButton(GlassIcons.Queue, "Up Next", Modifier.weight(1f)) { showQueue = true }
+                        PlayerActionButton(GlassIcons.PlaylistAdd, "Add to Playlist", Modifier.weight(1f)) { showAddToPlaylist = true }
                     }
 
                     Spacer(Modifier.height(20.dp))
@@ -480,7 +473,7 @@ fun MusicPlayerScreen(
             if (showAddToPlaylist) {
                 val trackId = track?.id
                 if (trackId != null) {
-                    org.knp.vortex.ui.components.AddToPlaylistSheet(
+                    AddToPlaylistSheet(
                         trackIds = listOf(trackId),
                         onDismiss = { showAddToPlaylist = false }
                     )
@@ -495,7 +488,7 @@ fun MusicPlayerScreen(
 /** Blurred album-art backdrop with darkening gradient over a solid base. */
 @Composable
 private fun PlayerBackdrop(cover: String?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    Box(modifier = modifier.background(DeepBackground)) {
+    Box(modifier = modifier.background(LiquidGlassColors.Background)) {
         if (cover != null) {
             AsyncImage(
                 model = cover,
@@ -516,68 +509,17 @@ private fun PlayerBackdrop(cover: String?, modifier: Modifier = Modifier, conten
     }
 }
 
-/** Thin, monochromatic slider: 4dp track + small white thumb (Liquid Glass). */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LiquidSlider(
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    onValueChangeFinished: (() -> Unit)? = null,
-) {
-    val span = valueRange.endInclusive - valueRange.start
-    val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
-        valueRange = valueRange,
-        modifier = modifier,
-        thumb = {
-            Box(
-                Modifier
-                    .size(13.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-            )
-        },
-        track = {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.22f))
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fraction)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(Color.White)
-                )
-            }
-        }
-    )
-}
-
-/** Glassy pill action button (icon + label). */
+/** Pill action button (icon + label) for the player's secondary actions. */
 @Composable
 private fun PlayerActionButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+    GlassButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = LiquidGlassShapes.ExtraLarge
     ) {
-        Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = label, modifier = Modifier.size(18.dp))
         Text(
             label,
-            color = Color.White,
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -592,8 +534,8 @@ private fun OverlayHeader(title: String, subtitle: String?, onClose: () -> Unit,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onClose) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(26.dp))
+        GlassPlainIconButton(onClick = onClose) {
+            Icon(GlassIcons.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.width(4.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -603,7 +545,7 @@ private fun OverlayHeader(title: String, subtitle: String?, onClose: () -> Unit,
             }
         }
         if (actionIcon != null && onAction != null) {
-            IconButton(onClick = onAction) {
+            GlassPlainIconButton(onClick = onAction) {
                 Icon(actionIcon, contentDescription = "Action", tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
@@ -627,7 +569,7 @@ private fun LyricsScreen(
                     title = "Lyrics",
                     subtitle = listOfNotNull(title, artist).joinToString(" · ").ifBlank { null },
                     onClose = onClose,
-                    actionIcon = Icons.Filled.Refresh,
+                    actionIcon = GlassIcons.Refresh,
                     onAction = onReDownload
                 )
                 LyricsPane(
@@ -679,7 +621,7 @@ private fun QueuePane(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-    ) {
+        ) {
         itemsIndexed(tracks) { index, track ->
             val current = index == currentIndex
             Row(
@@ -693,7 +635,7 @@ private fun QueuePane(
             ) {
                 Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.Center) {
                     if (current) {
-                        Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(GlassIcons.MusicNote, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                     } else {
                         Text("${index + 1}", color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.labelMedium)
                     }
@@ -727,7 +669,7 @@ private fun LyricsPane(lyrics: LyricsDto?, positionMs: Long, modifier: Modifier 
     val lines = lyrics?.lines.orEmpty()
     if (lyrics == null) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(28.dp))
+            GlassCircularProgress(color = Color.White.copy(alpha = 0.4f), modifier = Modifier.size(28.dp))
         }
         return
     }

@@ -1,12 +1,14 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassSectionHeader
+import org.knp.liquidglass.components.GlassSurface
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,8 +34,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.FileSystemEntryDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.GlassyCard
-import org.knp.vortex.ui.components.SectionHeader
+
 import javax.inject.Inject
 
 data class FilesLibraryUiState(
@@ -100,7 +101,7 @@ fun FilesLibraryScreen(
     LibraryScaffold(title = libraryDisplayTitle(libraryName, libraryType), onBack = effectiveOnBack) {
         if (uiState.currentPath.isNotEmpty()) {
             Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SectionHeader(title = "... / ${uiState.currentPath.substringAfterLast('/')}")
+                GlassSectionHeader(title = "... / ${uiState.currentPath.substringAfterLast('/')}")
             }
         }
 
@@ -131,7 +132,7 @@ private fun FileEntryCard(
     onPlayMedia: (Long) -> Unit
 ) {
     val context = LocalContext.current
-    GlassyCard(
+    GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f),
@@ -194,7 +195,7 @@ private fun FileEntryCard(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = if (entry.is_directory) Icons.Filled.Folder else Icons.Filled.PlayArrow,
+                        imageVector = if (entry.is_directory) GlassIcons.Folder else GlassIcons.Play,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(48.dp)

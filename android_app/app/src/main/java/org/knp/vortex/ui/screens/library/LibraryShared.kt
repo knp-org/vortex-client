@@ -1,11 +1,16 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.vortex.ui.components.AppHeader
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
+
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,9 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.knp.vortex.data.remote.SeriesDto
-import org.knp.vortex.ui.components.AppHeader
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.ModernMediaCard
 
 /** Series/Books grids can be sorted alphabetically. */
 enum class SortOrder {
@@ -45,7 +47,7 @@ fun LibraryScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = { AppHeader(title = title, onBack = onBack, actions = actions) }
@@ -58,7 +60,7 @@ fun LibraryScaffold(
 @Composable
 fun LibraryLoading() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = Color.White)
+        GlassCircularProgress(color = Color.White)
     }
 }
 
@@ -107,7 +109,7 @@ fun SeriesGrid(
 ) {
     PosterGrid(modifier = modifier) {
         items(series) { item ->
-            ModernMediaCard(
+            MediaCard(
                 title = item.name,
                 posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, serverUrl),
                 year = null,

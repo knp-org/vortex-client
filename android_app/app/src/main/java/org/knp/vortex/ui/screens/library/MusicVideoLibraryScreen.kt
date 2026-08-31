@@ -1,5 +1,7 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.vortex.ui.components.MediaCard
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -15,7 +17,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.CardDto
 import org.knp.vortex.data.repository.MediaRepository
-import org.knp.vortex.ui.components.ModernMediaCard
 import javax.inject.Inject
 
 data class MusicVideoLibraryUiState(
@@ -64,7 +65,7 @@ fun MusicVideoLibraryScreen(
                 // Music videos are landscape, so use a fixed 2-column grid with 16:9 cards.
                 PosterGrid(fixedColumns = 2) {
                     items(uiState.cards) { card ->
-                        ModernMediaCard(
+                        MediaCard(
                             title = card.title,
                             posterUrl = org.knp.vortex.utils.formatImageUrl(card.poster_url, uiState.serverUrl)
                                 ?: "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${card.id}/thumbnail",

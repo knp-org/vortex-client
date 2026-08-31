@@ -1,5 +1,10 @@
 package org.knp.vortex.ui.screens.settings
 
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassSwitch
+import org.knp.liquidglass.components.GlassTopBar
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyTopBar
 
 @Composable
 fun SecuritySettingsScreen(
@@ -22,11 +25,11 @@ fun SecuritySettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GlassyTopBar(title = "Security", onBack = onBack)
+                GlassTopBar(title = "Security", onBack = onBack)
             }
         ) { padding ->
             Column(
@@ -37,7 +40,7 @@ fun SecuritySettingsScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                org.knp.vortex.ui.components.GlassyCard(
+                GlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                 ) {
@@ -59,18 +62,10 @@ fun SecuritySettingsScreen(
                                 color = Color.Gray
                             )
                         }
-                        Switch(
+                        GlassSwitch(
                             checked = uiState.isBiometricEnabled,
                             onCheckedChange = { viewModel.toggleBiometric(it) },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.Black,
-                                checkedTrackColor = Color.White,
-                                checkedBorderColor = Color.Transparent,
-                                uncheckedThumbColor = Color.Gray,
-                                uncheckedTrackColor = Color.White.copy(alpha = 0.1f),
-                                uncheckedBorderColor = Color.White.copy(alpha = 0.3f)
                             )
-                        )
                     }
                 }
             }

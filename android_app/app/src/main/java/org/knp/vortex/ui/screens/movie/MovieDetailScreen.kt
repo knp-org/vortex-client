@@ -1,5 +1,21 @@
 package org.knp.vortex.ui.screens.movie
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBadge
+import org.knp.liquidglass.components.GlassDropdownMenu
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+import org.knp.liquidglass.components.GlassMediaRatios
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -7,12 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -35,10 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import org.knp.vortex.ui.components.GlassyTopBar
-import org.knp.vortex.ui.theme.DeepBackground
-import org.knp.vortex.ui.theme.SurfaceColor
-import org.knp.vortex.ui.theme.GrayText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,11 +63,11 @@ fun MovieDetailScreen(
         viewModel.loadMedia(mediaId)
     }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(containerColor = Color.Transparent) { _ ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         modifier = Modifier.align(Alignment.Center),
                         color = Color.White
                     )
@@ -85,7 +91,7 @@ fun MovieDetailScreen(
                                 contentDescription = "Background",
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(SurfaceColor),
+                                    .background(LiquidGlassColors.DarkGlass),
                                 contentScale = ContentScale.Crop
                             )
                             
@@ -95,7 +101,7 @@ fun MovieDetailScreen(
                                     .fillMaxSize()
                                     .background(
                                         Brush.verticalGradient(
-                                            colors = listOf(Color.Transparent, DeepBackground),
+                                            colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                             startY = 0f, 
                                             endY = 1300f
                                         )
@@ -110,7 +116,7 @@ fun MovieDetailScreen(
                                     .height(150.dp)
                                     .background(
                                         Brush.verticalGradient(
-                                            colors = listOf(Color.Transparent, DeepBackground),
+                                            colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                         )
                                     )
                             )
@@ -123,13 +129,11 @@ fun MovieDetailScreen(
                                 verticalAlignment = Alignment.Bottom
                             ) {
                                 // Poster Card
-                                Card(
-                                    shape = RoundedCornerShape(16.dp),
-                                    elevation = CardDefaults.cardElevation(24.dp),
+                                GlassSurface(
+                                    shape = LiquidGlassShapes.Large,
                                     modifier = Modifier
                                         .width(140.dp)
-                                        .aspectRatio(0.67f)
-                                        .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                        .aspectRatio(GlassMediaRatios.Poster)
                                 ) {
                                     AsyncImage(
                                         model = org.knp.vortex.utils.formatImageUrl(media.poster_url, uiState.serverUrl),
@@ -166,32 +170,20 @@ fun MovieDetailScreen(
                                             Text(
                                                 text = "${media.year}",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = GrayText
+                                                color = LiquidGlassColors.TextSecondary
                                             )
                                         }
                                         if (media.runtime != null && media.runtime > 0) {
                                             Text(
                                                 text = "${media.runtime / 60}h ${media.runtime % 60}m",
                                                 style = MaterialTheme.typography.titleMedium,
-                                                color = GrayText
+                                                color = LiquidGlassColors.TextSecondary
                                             )
                                         }
                                         if (!media.age_rating.isNullOrBlank()) {
-                                            Surface(
-                                                color = Color.Transparent,
-                                                shape = RoundedCornerShape(4.dp),
-                                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                                            ) {
-                                                Text(media.age_rating, color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
-                                            }
+                                            GlassBadge(text = media.age_rating)
                                         }
-                                        Surface(
-                                            color = Color.Transparent,
-                                            shape = RoundedCornerShape(4.dp),
-                                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                                        ) {
-                                            Text("HD", color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
-                                        }
+                                        GlassBadge(text = "HD")
                                     }
 
                                     if (!media.genres.isNullOrEmpty()) {
@@ -204,7 +196,7 @@ fun MovieDetailScreen(
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             media.genres.split(", ").take(3).forEach { genre ->
-                                                MetadataChip(text = genre, backgroundColor = Color.White.copy(alpha = 0.15f))
+                                                MetadataChip(text = genre)
                                             }
                                         }
                                     }
@@ -212,13 +204,11 @@ fun MovieDetailScreen(
                                     Spacer(modifier = Modifier.height(12.dp))
                                     
                                     // Play Button
-                                    Button(
+                                    GlassButton(
                                         onClick = { onPlay(mediaId) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                                         shape = RoundedCornerShape(24.dp),
-                                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                                    ) {
-                                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        ) {
+                                        Icon(GlassIcons.Play, contentDescription = null, modifier = Modifier.size(20.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text("Play", fontWeight = FontWeight.Bold)
                                     }
@@ -236,46 +226,46 @@ fun MovieDetailScreen(
                             // Details Grid
                             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                                 Row {
-                                    Text("Genres", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                    Text("Genres", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                     Text(media.genres ?: "N/A", color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row {
-                                    Text("Director", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                    Text("Director", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                     Text(media.director ?: "Unknown", color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                 }
                                 if (!media.studio.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Studio", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Studio", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(media.studio, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
                                 if (!media.origin_country.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Country", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Country", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(media.origin_country, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
                                 if (!media.collection_name.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Collection", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Collection", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(media.collection_name, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
                                 if (!media.creator.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Creator", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Creator", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(media.creator, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
                                 if (!media.tags.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Tags", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Tags", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(media.tags, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
@@ -286,7 +276,7 @@ fun MovieDetailScreen(
                                 Text(
                                     text = media.plot,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = GrayText,
+                                    color = LiquidGlassColors.TextSecondary,
                                     lineHeight = 24.sp,
                                     modifier = Modifier.padding(horizontal = 24.dp)
                                 )
@@ -295,7 +285,7 @@ fun MovieDetailScreen(
                             CastList(media.cast, uiState.serverUrl)
                             
                             // File Info Card (Glassy)
-                            org.knp.vortex.ui.components.GlassyCard(
+                            GlassSurface(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                                 shape = RoundedCornerShape(16.dp)
                             ) {
@@ -312,7 +302,7 @@ fun MovieDetailScreen(
                                     Text(
                                         text = media.file_path.substringAfterLast("/").substringAfterLast("\\"),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = GrayText,
+                                        color = LiquidGlassColors.TextSecondary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -325,33 +315,32 @@ fun MovieDetailScreen(
                     }
                     
                     // Top Bar Overlay
-                    org.knp.vortex.ui.components.GlassyTopBar(
+                    GlassTopBar(
                         title = "",
                         onBack = onBack,
                         containerColor = Color.Transparent,
                         actions = {
                             Box {
-                                IconButton(onClick = { showMenu = true }) {
+                                GlassPlainIconButton(onClick = { showMenu = true }) {
                                     Icon(
-                                        imageVector = Icons.Default.MoreVert,
+                                        imageVector = GlassIcons.MoreVertical,
                                         contentDescription = "More",
                                         tint = Color.White
                                     )
                                 }
-                                DropdownMenu(
+                                GlassDropdownMenu(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
-                                    modifier = Modifier.background(SurfaceColor)
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Refresh Metadata", color = Color.White) }, // Fixed Text Color
+                                    GlassDropdownMenuItem(
+                                        text = "Refresh Metadata", // Fixed Text Color
                                         onClick = {
                                             viewModel.refreshMetadata(mediaId)
                                             showMenu = false
                                         }
                                     )
-                                    DropdownMenuItem(
-                                        text = { Text("Identify", color = Color.White) }, // Fixed Text Color
+                                    GlassDropdownMenuItem(
+                                        text = "Identify", // Fixed Text Color
                                         onClick = {
                                             showMenu = false
                                             onIdentify(mediaId, uiState.media?.title, uiState.media?.media_type)
@@ -374,7 +363,7 @@ fun MovieDetailScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = uiState.error ?: "Unknown error",
-                            color = GrayText
+                            color = LiquidGlassColors.TextSecondary
                         )
                     }
                 }
@@ -384,18 +373,8 @@ fun MovieDetailScreen(
 }
 
 @Composable
-private fun MetadataChip(text: String, backgroundColor: Color = SurfaceColor.copy(alpha = 0.8f)) {
-    Surface(
-        color = backgroundColor,
-        shape = RoundedCornerShape(6.dp)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium
-        )
-    }
+private fun MetadataChip(text: String) {
+    GlassBadge(text = text)
 }
 
 data class CastMember(
@@ -443,23 +422,13 @@ fun CastList(castJson: String?, serverUrl: String) {
                     color = Color.White
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                Surface(
-                    color = Color.White.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(50)
-                ) {
-                    Text(
-                        text = "${castMembers.size}",
-                        color = GrayText,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
-                }
+                GlassBadge(text = "${castMembers.size}")
             }
             
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp)
-            ) {
+                ) {
                 items(castMembers) { actor ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -469,7 +438,7 @@ fun CastList(castJson: String?, serverUrl: String) {
                             modifier = Modifier
                                 .size(90.dp)
                                 .clip(CircleShape)
-                                .background(SurfaceColor)
+                                .background(LiquidGlassColors.DarkGlass)
                                 .border(2.dp, Color.White.copy(alpha = 0.05f), CircleShape)
                         ) {
                             if (actor.profile_url != null) {
@@ -481,9 +450,9 @@ fun CastList(castJson: String?, serverUrl: String) {
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Default.Person,
+                                    imageVector = GlassIcons.Person,
                                     contentDescription = null,
-                                    tint = GrayText,
+                                    tint = LiquidGlassColors.TextSecondary,
                                     modifier = Modifier.align(Alignment.Center).size(32.dp)
                                 )
                             }
@@ -500,7 +469,7 @@ fun CastList(castJson: String?, serverUrl: String) {
                         Text(
                             text = actor.character,
                             style = MaterialTheme.typography.labelSmall,
-                            color = GrayText,
+                            color = LiquidGlassColors.TextSecondary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center

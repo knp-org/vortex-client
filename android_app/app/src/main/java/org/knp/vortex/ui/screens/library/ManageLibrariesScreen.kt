@@ -1,15 +1,22 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassDialog
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassPrimaryButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,12 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyTopBar
+
 import org.knp.vortex.ui.theme.*
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyCard
-import org.knp.vortex.ui.components.GlassySurface
-import org.knp.vortex.ui.components.GlassyDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,21 +42,17 @@ fun ManageLibrariesScreen(
     var libraryToDeleteId by remember { mutableStateOf<Long?>(null) }
     var libraryToDeleteName by remember { mutableStateOf<String?>(null) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
-            containerColor = Color.Transparent, // Transparent for GlassyBackground
+            containerColor = Color.Transparent, // Transparent for GlassBackground
             topBar = {
-                GlassyTopBar(title = "Manage Libraries", onBack = onBack)
+                GlassTopBar(title = "Manage Libraries", onBack = onBack)
             },
             floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = onAddLibrary,
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                    text = { Text("ADD LIBRARY", fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp, style = MaterialTheme.typography.labelSmall) },
-                    shape = RoundedCornerShape(24.dp)
-                )
+                GlassPrimaryButton(onClick = onAddLibrary) {
+                    Icon(GlassIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("ADD LIBRARY", fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                }
             }
         ) { padding ->
             Column(
@@ -65,7 +64,7 @@ fun ManageLibrariesScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 // Scan Section
-                GlassySurface(
+                GlassSurface(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -86,27 +85,21 @@ fun ManageLibrariesScreen(
                             Text(
                                 text = "Check folders for new media",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = GrayText
+                                color = LiquidGlassColors.TextSecondary
                             )
                         }
                         
-                        OutlinedButton(
+                        GlassButton(
                             onClick = { viewModel.scanLibraries() },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = Color.White.copy(alpha = 0.05f),
-                                contentColor = Color.White
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                             enabled = !uiState.isScanning,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             shape = RoundedCornerShape(24.dp)
                         ) {
                             if (uiState.isScanning) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                                GlassCircularProgress(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Scanning")
                             } else {
-                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(GlassIcons.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text("Fast Scan")
                             }
@@ -125,11 +118,11 @@ fun ManageLibrariesScreen(
 
                 if (uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        GlassCircularProgress(color = Color.White)
                     }
                 } else if (uiState.libraries.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                        Text("No libraries found", color = GrayText)
+                        Text("No libraries found", color = LiquidGlassColors.TextSecondary)
                     }
                 } else {
                     uiState.libraries.forEach { lib ->
@@ -160,7 +153,7 @@ fun ManageLibrariesScreen(
         }
 
         libraryToDeleteId?.let { id ->
-            GlassyDialog(
+            GlassDialog(
                 onDismissRequest = { 
                     libraryToDeleteId = null
                     libraryToDeleteName = null 
@@ -170,35 +163,27 @@ fun ManageLibrariesScreen(
                     Text(
                         text = "Are you sure you want to delete '${libraryToDeleteName}'? This action cannot be undone.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = GrayText
+                        color = LiquidGlassColors.TextSecondary
                     )
                 },
                 confirmButton = {
-                    Button(
+                    GlassButton(
                         onClick = {
                             viewModel.deleteLibrary(id)
                             libraryToDeleteId = null
                             libraryToDeleteName = null
                         },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFB4AB),
-                            contentColor = Color.Black
-                        ),
                         shape = RoundedCornerShape(24.dp)
                     ) {
                         Text("Delete", fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
-                    OutlinedButton(
+                    GlassButton(
                         onClick = {
                             libraryToDeleteId = null
                             libraryToDeleteName = null
                         },
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                         shape = RoundedCornerShape(24.dp)
                     ) {
                         Text("Cancel")
@@ -218,7 +203,7 @@ fun LibraryItem(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    GlassyCard(
+    GlassSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp)
@@ -240,26 +225,24 @@ fun LibraryItem(
                 Text(
                     text = path,
                     style = MaterialTheme.typography.bodySmall,
-                    color = GrayText,
+                    color = LiquidGlassColors.TextSecondary,
                     maxLines = 1
                 )
             }
             
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val errorColor = Color(0xFFFFB4AB)
-                IconButton(
+                GlassPlainIconButton(
                     onClick = onEdit,
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White.copy(alpha = 0.7f)),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(20.dp))
+                    Icon(GlassIcons.Edit, contentDescription = "Edit", modifier = Modifier.size(20.dp))
                 }
-                IconButton(
+                GlassPlainIconButton(
                     onClick = onDelete,
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = errorColor),
                     modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete", modifier = Modifier.size(20.dp))
+                    Icon(GlassIcons.Trash, contentDescription = "Delete", modifier = Modifier.size(20.dp))
                 }
             }
         }

@@ -1,5 +1,7 @@
 package org.knp.vortex.ui.screens.reader
 
+import org.knp.liquidglass.components.GlassCircularProgress
+
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.util.Log
@@ -13,7 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -191,7 +193,7 @@ fun ReaderScreen(
                 .fillMaxSize()
                 .background(androidx.compose.ui.graphics.Color.Black),
         ) {
-            CircularProgressIndicator(
+            GlassCircularProgress(
                 color = androidx.compose.ui.graphics.Color.White,
                 modifier = Modifier.align(Alignment.Center),
             )

@@ -56,6 +56,23 @@ export const Player: React.FC = () => {
         !mpvActive && !!nextEpisode && !creditsDismissed &&
         duration > 0 && currentTime > 0 && remaining > 0 && remaining <= 45;
 
+    // Read from callbacks that outlive a render (video `ended`, mpv exit), which
+    // would otherwise close over the `null` this resolves from asynchronously.
+    const nextEpisodeRef = useRef(nextEpisode);
+    useEffect(() => { nextEpisodeRef.current = nextEpisode; }, [nextEpisode]);
+
+    /**
+     * Starts the following episode, if there is one. Replaces (not pushes) so a
+     * binge keeps a single player entry in history — Back returns to the series
+     * page rather than walking every episode watched.
+     */
+    const playNextEpisode = useCallback(() => {
+        const next = nextEpisodeRef.current;
+        if (!next) return false;
+        navigate(`/player/${next.id}`, { replace: true });
+        return true;
+    }, [navigate]);
+
     // Fetch stream info and setup video source
     useEffect(() => {
         // Tear down the embedded mpv + its overlay window and stop geometry sync.
@@ -70,8 +87,12 @@ export const Player: React.FC = () => {
         };
 
         const openMpvOverlay = async (mediaId: string) => {
-            mpvCleanupRef.current = await openMpvOverlayWindow(mediaId, () => {
+            // `finished` distinguishes mpv reaching the end of the file from the
+            // user quitting it: play on through the series in the first case,
+            // leave the player in the second.
+            mpvCleanupRef.current = await openMpvOverlayWindow(mediaId, (finished) => {
                 teardownMpv();
+                if (finished && playNextEpisode()) return;
                 navigate(-1);
             });
         };
@@ -385,6 +406,13 @@ export const Player: React.FC = () => {
         }
     }, []);
 
+    // End of file: roll straight into the next episode (the "Watch Credits"
+    // choice only dismisses the prompt, it doesn't opt out of the series).
+    const handleEnded = useCallback(() => {
+        setIsPlaying(false);
+        playNextEpisode();
+    }, [playNextEpisode]);
+
     const handleLoadedMetadata = () => {
         if (videoRef.current) {
             // Only use video element duration if we don't have API duration
@@ -505,6 +533,7 @@ export const Player: React.FC = () => {
                 className="w-full h-full object-contain"
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
+                onEnded={handleEnded}
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
                 onWaiting={() => setIsLoading(true)}

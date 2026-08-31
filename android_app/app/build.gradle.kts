@@ -49,6 +49,9 @@ android {
 
 dependencies {
 
+    // Liquid Glass design system (canonical implementation of DESIGN.md)
+    implementation(project(":liquid-glass-ui"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

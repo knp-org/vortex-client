@@ -29,7 +29,8 @@ export type {
     BookSeriesDetail,
     Season,
     Episode,
-    MediaItem
+    MediaItem,
+    MetadataPatch
 } from './media';
 
 // Settings Types

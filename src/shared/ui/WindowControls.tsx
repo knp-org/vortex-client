@@ -59,8 +59,10 @@ export const WindowControls: React.FC = () => {
                 {/* Minimize */}
                 <GlassButton
                     variant="ghost"
+                    shape="square"
+                    size="sm"
                     onClick={() => appWindow.minimize()}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
+                    className="text-gray-400 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                     title="Minimize"
                     aria-label="Minimize window"
                 >
@@ -70,8 +72,10 @@ export const WindowControls: React.FC = () => {
                 {/* Maximize / Restore */}
                 <GlassButton
                     variant="ghost"
+                    shape="square"
+                    size="sm"
                     onClick={() => appWindow.toggleMaximize()}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
+                    className="text-gray-400 hover:bg-white/10 hover:text-white transition-all duration-150 cursor-pointer"
                     title={isMaximized ? "Restore" : "Maximize"}
                     aria-label={isMaximized ? "Restore window" : "Maximize window"}
                 >
@@ -83,8 +87,10 @@ export const WindowControls: React.FC = () => {
                 {/* Close */}
                 <GlassButton
                     variant="ghost"
+                    shape="square"
+                    size="sm"
                     onClick={() => appWindow.close()}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-red-500 hover:text-white transition-all duration-150 cursor-pointer"
+                    className="text-gray-400 hover:bg-red-500 hover:text-white transition-all duration-150 cursor-pointer"
                     title="Close"
                     aria-label="Close window"
                 >
@@ -99,20 +105,26 @@ export const WindowControls: React.FC = () => {
         <div className="flex items-center space-x-2 p-2 z-50">
             <GlassButton
                 variant="ghost"
+                shape="circle"
+                size="xs"
                 onClick={() => appWindow.minimize()}
-                className="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-300 transition-colors cursor-pointer"
+                className="w-3 h-3 min-h-0 min-w-0 bg-yellow-400 hover:bg-yellow-300 transition-colors cursor-pointer"
                 aria-label="Minimize"
             />
             <GlassButton
                 variant="ghost"
+                shape="circle"
+                size="xs"
                 onClick={() => appWindow.toggleMaximize()}
-                className="w-3 h-3 rounded-full bg-green-400 hover:bg-green-300 transition-colors cursor-pointer"
+                className="w-3 h-3 min-h-0 min-w-0 bg-green-400 hover:bg-green-300 transition-colors cursor-pointer"
                 aria-label="Maximize"
             />
             <GlassButton
                 variant="ghost"
+                shape="circle"
+                size="xs"
                 onClick={() => appWindow.close()}
-                className="w-3 h-3 rounded-full bg-red-400 hover:bg-red-300 transition-colors cursor-pointer"
+                className="w-3 h-3 min-h-0 min-w-0 bg-red-400 hover:bg-red-300 transition-colors cursor-pointer"
                 aria-label="Close"
             />
         </div>

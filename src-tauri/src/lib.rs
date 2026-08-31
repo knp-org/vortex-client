@@ -185,6 +185,21 @@ fn window_xid(window: &tauri::WebviewWindow) -> Option<u64> {
     }
 }
 
+/// Reads the native window id. Must be done on the GTK main thread.
+#[cfg(target_os = "linux")]
+fn xid_on_main_thread(window: &tauri::WebviewWindow) -> Result<u64, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let win = window.clone();
+    window
+        .run_on_main_thread(move || {
+            let _ = tx.send(window_xid(&win));
+        })
+        .map_err(|e| e.to_string())?;
+    rx.recv()
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "Could not read X11 window id (embedded mpv requires an X11 session)".into())
+}
+
 /// Embed mpv inside the app window (X11) to direct-play `url`, resuming at
 /// `start_seconds`. mpv's OSC provides in-video controls.
 #[cfg(target_os = "linux")]
@@ -197,18 +212,7 @@ fn mpv_play(
 ) -> Result<(), String> {
     kill_mpv(state.inner());
 
-    // The native window id must be read on the GTK main thread.
-    let (tx, rx) = std::sync::mpsc::channel();
-    let win = window.clone();
-    window
-        .run_on_main_thread(move || {
-            let _ = tx.send(window_xid(&win));
-        })
-        .map_err(|e| e.to_string())?;
-    let xid = rx
-        .recv()
-        .map_err(|e| e.to_string())?
-        .ok_or("Could not read X11 window id (embedded mpv requires an X11 session)")?;
+    let xid = xid_on_main_thread(&window)?;
 
     let socket = std::env::temp_dir()
         .join(format!("vortex-mpv-{}.sock", std::process::id()))

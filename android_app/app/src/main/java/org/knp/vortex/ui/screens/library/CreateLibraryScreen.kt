@@ -1,15 +1,25 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassIconButton
+
+import org.knp.liquidglass.components.GlassChip
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material3.*
@@ -22,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyTopBar
+
 import org.knp.vortex.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,12 +62,12 @@ fun CreateLibraryScreen(
         )
     }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 val title = if (viewModel.libraryId != -1L) "Edit Library" else "Create Library"
-                GlassyTopBar(title = title, onBack = onBack)
+                GlassTopBar(title = title, onBack = onBack)
             }
         ) { padding ->
             Column(
@@ -73,7 +83,7 @@ fun CreateLibraryScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Name Input
-                    org.knp.vortex.ui.components.GlassyTextField(
+                    GlassTextField(
                         value = uiState.name,
                         onValueChange = { viewModel.updateName(it) },
                         label = "Library Name",
@@ -85,7 +95,7 @@ fun CreateLibraryScreen(
                     
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         uiState.paths.forEach { path ->
-                            org.knp.vortex.ui.components.GlassyCard(
+                            GlassSurface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
@@ -95,8 +105,8 @@ fun CreateLibraryScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(text = path, color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                                    IconButton(onClick = { viewModel.removePath(path) }, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Default.Close, contentDescription = "Remove Path", tint = Color(0xFFFFB4AB), modifier = Modifier.size(20.dp))
+                                    GlassPlainIconButton(onClick = { viewModel.removePath(path) }, modifier = Modifier.size(32.dp)) {
+                                        Icon(GlassIcons.Close, contentDescription = "Remove Path", tint = Color(0xFFFFB4AB), modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }
@@ -107,30 +117,27 @@ fun CreateLibraryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            org.knp.vortex.ui.components.GlassyTextField(
+                            GlassTextField(
                                 value = uiState.currentPathInput,
                                 onValueChange = { viewModel.updateCurrentPathInput(it) },
                                 label = "Server Path",
                                 modifier = Modifier.weight(1f),
                                 singleLine = true,
                                 trailingIcon = {
-                                    IconButton(onClick = { viewModel.openDirectoryPicker() }) {
-                                        Icon(Icons.Default.Folder, contentDescription = "Browse", tint = Color.White)
+                                    GlassPlainIconButton(onClick = { viewModel.openDirectoryPicker() }) {
+                                        Icon(GlassIcons.Folder, contentDescription = "Browse", tint = Color.White)
                                     }
                                 }
                             )
-                            IconButton(
+                            GlassIconButton(
                                 onClick = { viewModel.addPath(uiState.currentPathInput) },
-                                modifier = Modifier
-                                    .size(56.dp) // Match height of GlassyTextField roughly
-                                    .background(Color.White.copy(alpha = 0.15f), shape = RoundedCornerShape(12.dp))
-                                    .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                                modifier = Modifier.size(56.dp)
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Add Path", tint = Color.White)
+                                Icon(GlassIcons.Plus, contentDescription = "Add Path", tint = Color.White)
                             }
                         }
                     }
-                    Text("Click folder icon to browse server paths, or + to add manual path", color = GrayText, style = MaterialTheme.typography.bodySmall)
+                    Text("Click folder icon to browse server paths, or + to add manual path", color = LiquidGlassColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
 
                     // Type Dropdown
                     Text("Library Type", color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -143,18 +150,10 @@ fun CreateLibraryScreen(
                     ) {
                         listOf("movies", "tv_shows", "music", "music_videos", "books", "images", "other").forEach { type ->
                             val isSelected = uiState.type == type
-                            FilterChip(
+                            GlassChip(
+                                label = type.replace("_", " ").capitalize(),
                                 selected = isSelected,
-                                onClick = { viewModel.updateType(type) },
-                                label = { Text(type.replace("_", " ").capitalize(), style = MaterialTheme.typography.labelSmall) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color.White,
-                                    containerColor = Color.White.copy(alpha = 0.05f),
-                                    labelColor = Color.White.copy(alpha = 0.7f),
-                                    selectedLabelColor = Color.Black
-                                ),
-                                border = null,
-                                shape = RoundedCornerShape(24.dp)
+                                onClick = { viewModel.updateType(type) }
                             )
                         }
                     }
@@ -169,20 +168,16 @@ fun CreateLibraryScreen(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    Button(
+                    GlassButton(
                         onClick = { viewModel.createLibrary() },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.White,
-                            contentColor = Color.Black
-                        ),
                         shape = RoundedCornerShape(24.dp),
                         enabled = !uiState.isLoading
                     ) {
                         if (uiState.isLoading) {
-                            CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(24.dp))
+                            GlassCircularProgress(color = Color.Black, modifier = Modifier.size(24.dp))
                         } else {
                             val btnText = if (viewModel.libraryId != -1L) "Save Changes" else "Done"
                             Text(btnText, fontWeight = FontWeight.Bold, fontSize = 16.sp)

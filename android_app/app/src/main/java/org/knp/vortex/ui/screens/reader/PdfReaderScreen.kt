@@ -1,5 +1,10 @@
 package org.knp.vortex.ui.screens.reader
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,12 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.CircularProgressIndicator
+
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +57,7 @@ fun PdfReaderScreen(
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         when {
             state.isLoading -> {
-                CircularProgressIndicator(
+                GlassCircularProgress(
                     color = Color.White,
                     modifier = Modifier.align(Alignment.Center),
                 )
@@ -84,8 +86,8 @@ fun PdfReaderScreen(
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+            GlassPlainIconButton(onClick = onBack) {
+                Icon(GlassIcons.ArrowBack, contentDescription = "Back", tint = Color.White)
             }
             Text(
                 text = title ?: "Reading",
@@ -101,7 +103,7 @@ fun PdfReaderScreen(
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
-            IconButton(onClick = {
+            GlassPlainIconButton(onClick = {
                 val next = if (state.readingMode == PdfReadingMode.Vertical) {
                     PdfReadingMode.Horizontal
                 } else {
@@ -110,7 +112,7 @@ fun PdfReaderScreen(
                 viewModel.setReadingMode(next)
             }) {
                 Icon(
-                    Icons.AutoMirrored.Filled.List,
+                    GlassIcons.List,
                     contentDescription = "Reading mode",
                     tint = Color.White,
                 )
@@ -190,7 +192,7 @@ private fun PdfPage(index: Int, viewModel: PdfReaderViewModel, fillHeight: Boole
             },
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator(color = Color.White)
+            GlassCircularProgress(color = Color.White)
         }
     }
 }

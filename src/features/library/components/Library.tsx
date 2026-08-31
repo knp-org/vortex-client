@@ -20,6 +20,7 @@ import { MediaCard } from '@/features/media';
 import { TrackList, useMusicPlayer } from '@/features/music';
 import { AddToPlaylistModal } from '@/features/music';
 import { CreateGalleryModal, GalleryCard } from '@/features/images';
+import { useAuth } from '@/features/auth';
 import { Library as ILibrary, Card, Track } from '@/types';
 import { libraryService, mediaService } from '@/services';
 
@@ -43,6 +44,9 @@ export const Library: React.FC = () => {
     const isMusic = library?.library_type === 'music';
     const isMusicVideos = library?.library_type === 'music_videos';
     const isImages = library?.library_type === 'images';
+    // Albums and the recycle bin mutate shared catalog content, so the API allows
+    // them to admins only — don't offer the affordance to anyone else.
+    const isAdmin = useAuth().user?.role === 'admin';
     const [creatingAlbum, setCreatingAlbum] = useState(false);
 
     useEffect(() => {
@@ -184,7 +188,7 @@ export const Library: React.FC = () => {
                         <GlassHeading as="h1" size="medium">{library?.name || 'Library'}</GlassHeading>
                         <GlassText variant="muted" className="text-sm">{headerCount}</GlassText>
                     </div>
-                    {isImages && (
+                    {isImages && isAdmin && (
                         <div className="ml-auto flex items-center gap-2">
                             <GlassButton shape="pill" onClick={() => navigate(`/libraries/${id}/trash`)}>
                                 <span className="inline-flex items-center gap-2"><IconTrash size={16} glow={false} /> Recycle Bin</span>

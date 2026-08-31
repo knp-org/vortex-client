@@ -1,5 +1,13 @@
 package org.knp.vortex.ui.screens.gallery
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.glassSurface
+
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.liquidglass.components.GlassPlainIconButton
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -28,12 +36,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -107,8 +111,7 @@ fun GalleryDetailScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
+                                .glassSurface(LiquidGlassShapes.Small)
                                 .clickable { lightboxIndex = index }
                         )
                     }
@@ -275,32 +278,32 @@ private fun PhotoLightbox(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(start = 12.dp).weight(1f)
                     )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                    GlassPlainIconButton(onClick = onDismiss) {
+                        Icon(GlassIcons.Close, contentDescription = "Close", tint = Color.White)
                     }
                 }
 
                 // Prev/next chevrons for one-tap navigation.
                 if (pagerState.currentPage > 0) {
-                    IconButton(
+                    GlassPlainIconButton(
                         onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .padding(8.dp)
                             .background(Color.Black.copy(alpha = 0.35f), CircleShape)
                     ) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Previous photo", tint = Color.White)
+                        Icon(GlassIcons.ChevronLeft, contentDescription = "Previous photo", tint = Color.White)
                     }
                 }
                 if (pagerState.currentPage < images.lastIndex) {
-                    IconButton(
+                    GlassPlainIconButton(
                         onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .padding(8.dp)
                             .background(Color.Black.copy(alpha = 0.35f), CircleShape)
                     ) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Next photo", tint = Color.White)
+                        Icon(GlassIcons.ChevronRight, contentDescription = "Next photo", tint = Color.White)
                     }
                 }
 

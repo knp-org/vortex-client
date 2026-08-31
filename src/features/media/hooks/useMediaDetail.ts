@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { SeriesDetail, CreditDto, Episode } from '@/types';
 import { mediaService, bookService } from '@/services';
+import { useAuth } from '@/features/auth';
 import type { BookInfo } from '@/services';
 import { openExternal } from '@/shared/utils';
 
@@ -18,7 +19,10 @@ const seasonStorageKey = (seriesId: string) => `vortex:series:${seriesId}:season
 export function useMediaDetail() {
     const { id, seriesId } = useParams<{ id?: string; seriesId?: string }>();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const isSeries = !!seriesId;
+    /** Metadata edits are server-side admin-only; hide the entry point for others. */
+    const canEditMetadata = user?.role === 'admin';
 
     // For a single item this is a MovieDetail | BookDetail | Episode (+ `kind`).
     const [media, setMedia] = useState<any>(null);
@@ -40,6 +44,7 @@ export function useMediaDetail() {
     const [error, setError] = useState<string | null>(null);
 
     const [isIdentifyOpen, setIsIdentifyOpen] = useState(false);
+    const [isEditOpen, setIsEditOpen] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Cast is already structured on the movie/series detail.
@@ -158,6 +163,15 @@ export function useMediaDetail() {
         }
     };
 
+    /** Which entity the metadata editor should edit on this screen. */
+    const editKind: 'movie' | 'series' | 'book' | 'episode' =
+        isSeries ? 'series' : isBook ? 'book' : media?.kind === 'episode' ? 'episode' : 'movie';
+
+    const openEditor = () => {
+        setIsMenuOpen(false);
+        setIsEditOpen(true);
+    };
+
     const handleRefresh = async () => {
         setIsMenuOpen(false);
         setIsLoading(true);
@@ -208,6 +222,7 @@ export function useMediaDetail() {
         selectedSeason, setSelectedSeason, episodes, isEpisodesLoading,
         isSeasonOpen, setIsSeasonOpen,
         isIdentifyOpen, setIsIdentifyOpen, isMenuOpen, setIsMenuOpen,
+        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata,
         parsedCast, handleIdentify, handleRefresh, handlePlay,
         isFavorite, toggleFavorite,
     };

@@ -1,5 +1,13 @@
 package org.knp.vortex.ui.screens.library
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -7,9 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FindInPage
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,10 +26,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyCard
-import org.knp.vortex.ui.components.GlassyTopBar
-import org.knp.vortex.ui.theme.GrayText
 
 @Composable
 fun ManageLibraryScreen(
@@ -35,11 +36,11 @@ fun ManageLibraryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GlassyTopBar(title = libraryName, onBack = onBack)
+                GlassTopBar(title = libraryName, onBack = onBack)
             }
         ) { padding ->
             Column(
@@ -51,7 +52,7 @@ fun ManageLibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 LibraryActionCard(
-                    icon = Icons.Default.FindInPage,
+                    icon = GlassIcons.FindInPage,
                     title = "Scan Files",
                     subtitle = "Find new media in this library and fetch metadata that hasn't been fetched before",
                     busy = uiState.isScanning,
@@ -61,7 +62,7 @@ fun ManageLibraryScreen(
                 )
 
                 LibraryActionCard(
-                    icon = Icons.Default.Sync,
+                    icon = GlassIcons.Sync,
                     title = "Refresh Metadata",
                     subtitle = "Re-fetch metadata for every item in this library",
                     busy = uiState.isRefreshing,
@@ -102,7 +103,7 @@ private fun LibraryActionCard(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    GlassyCard(
+    GlassSurface(
         onClick = if (enabled) onClick else null,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp)
@@ -136,7 +137,7 @@ private fun LibraryActionCard(
                 contentAlignment = Alignment.Center
             ) {
                 if (busy) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         modifier = Modifier.size(24.dp),
                         color = Color.White,
                         strokeWidth = 2.dp
@@ -160,7 +161,7 @@ private fun LibraryActionCard(
                 )
                 Text(
                     text = subtitle,
-                    color = GrayText,
+                    color = LiquidGlassColors.TextSecondary,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

@@ -1,5 +1,19 @@
 package org.knp.vortex.ui.screens.settings
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassDialog
+import org.knp.liquidglass.components.GlassSelectField
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassSwitch
+import org.knp.liquidglass.components.GlassTextField
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,11 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,10 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import org.knp.vortex.ui.components.GlassyBackground
-import org.knp.vortex.ui.components.GlassyTopBar
-import org.knp.vortex.ui.theme.ErrorRed
-import org.knp.vortex.ui.theme.GrayText
 
 @Composable
 fun MetadataProvidersScreen(
@@ -34,11 +39,11 @@ fun MetadataProvidersScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var selectedProvider by remember { mutableStateOf<org.knp.vortex.data.remote.ProviderInfoDto?>(null) }
 
-    GlassyBackground {
+    GlassBackground {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GlassyTopBar(title = "Metadata Providers", onBack = onBack)
+                GlassTopBar(title = "Metadata Providers", onBack = onBack)
             }
         ) { padding ->
             Column(
@@ -65,55 +70,28 @@ fun MetadataProvidersScreen(
                     }
 
                     if (!isLoading) {
-                        org.knp.vortex.ui.components.GlassyDialog(
+                        GlassDialog(
                             onDismissRequest = { selectedProvider = null },
                             title = "${provider.name} Settings",
                             content = {
                                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                     provider.config_schema.forEach { field ->
                                         if (field.field_type == "select" && field.options != null) {
-                                            var expanded by remember { mutableStateOf(false) }
-                                            val selectedValue = editedConfig[field.key] ?: ""
-                                            val selectedLabel = field.options.find { it.getOrNull(0) == selectedValue }?.getOrNull(1) ?: selectedValue
-                                            
-                                            @OptIn(ExperimentalMaterial3Api::class)
-                                            ExposedDropdownMenuBox(
-                                                expanded = expanded,
-                                                onExpandedChange = { expanded = it }
-                                            ) {
-                                                org.knp.vortex.ui.components.GlassyTextField(
-                                                    value = selectedLabel,
-                                                    onValueChange = {},
-                                                    readOnly = true,
-                                                    label = field.label,
-                                                    trailingIcon = { 
-                                                        Icon(
-                                                            imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                                            contentDescription = "Dropdown",
-                                                            tint = Color.White
-                                                        )
-                                                    },
-                                                    modifier = Modifier.menuAnchor().fillMaxWidth()
-                                                )
-                                                ExposedDropdownMenu(
-                                                    expanded = expanded,
-                                                    onDismissRequest = { expanded = false }
-                                                ) {
-                                                    field.options.forEach { option ->
-                                                        val optValue = option.getOrNull(0) ?: ""
-                                                        val optLabel = option.getOrNull(1) ?: optValue
-                                                        DropdownMenuItem(
-                                                            text = { Text(optLabel) },
-                                                            onClick = {
-                                                                editedConfig = editedConfig.toMutableMap().apply { put(field.key, optValue) }
-                                                                expanded = false
-                                                            }
-                                                        )
-                                                    }
-                                                }
+                                            val labelForValue = { value: String ->
+                                                field.options.find { it.getOrNull(0) == value }?.getOrNull(1) ?: value
                                             }
+                                            GlassSelectField(
+                                                value = editedConfig[field.key] ?: "",
+                                                options = field.options.map { it.getOrNull(0) ?: "" },
+                                                onOptionSelected = { optValue ->
+                                                    editedConfig = editedConfig.toMutableMap().apply { put(field.key, optValue) }
+                                                },
+                                                label = field.label,
+                                                optionLabel = labelForValue,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
                                         } else {
-                                            org.knp.vortex.ui.components.GlassyTextField(
+                                            GlassTextField(
                                                 value = editedConfig[field.key] ?: "",
                                                 onValueChange = { newValue -> 
                                                     editedConfig = editedConfig.toMutableMap().apply { put(field.key, newValue) }
@@ -126,27 +104,19 @@ fun MetadataProvidersScreen(
                                 }
                             },
                             confirmButton = {
-                                Button(
+                                GlassButton(
                                     onClick = { 
                                         viewModel.updateProviderConfig(provider.id, editedConfig)
                                         selectedProvider = null
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color.White,
-                                        contentColor = Color.Black
-                                    ),
                                     shape = RoundedCornerShape(24.dp)
                                 ) {
                                     Text("Save", fontWeight = FontWeight.Bold)
                                 }
                             },
                             dismissButton = {
-                                OutlinedButton(
+                                GlassButton(
                                     onClick = { selectedProvider = null },
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = Color.White
-                                    ),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                                     shape = RoundedCornerShape(24.dp)
                                 ) {
                                     Text("Cancel")
@@ -157,7 +127,7 @@ fun MetadataProvidersScreen(
                 }
                 
                 if (showResetDialog) {
-                    org.knp.vortex.ui.components.GlassyDialog(
+                    GlassDialog(
                         onDismissRequest = { showResetDialog = false },
                         title = "Reset Database?",
                         content = {
@@ -168,27 +138,19 @@ fun MetadataProvidersScreen(
                             )
                         },
                         confirmButton = {
-                            Button(
+                            GlassButton(
                                 onClick = { 
                                     viewModel.resetDatabase() 
                                     showResetDialog = false
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFFFFB4AB),
-                                    contentColor = Color.Black
-                                ),
                                 shape = RoundedCornerShape(24.dp)
                             ) {
                                 Text("Reset", fontWeight = FontWeight.Bold)
                             }
                         },
                         dismissButton = {
-                            OutlinedButton(
+                            GlassButton(
                                 onClick = { showResetDialog = false },
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = Color.White
-                                ),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
                                 shape = RoundedCornerShape(24.dp)
                             ) {
                                 Text("Cancel")
@@ -198,7 +160,7 @@ fun MetadataProvidersScreen(
                 }
 
                 val errorColor = Color(0xFFFFB4AB)
-                org.knp.vortex.ui.components.GlassyCard(
+                GlassSurface(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -234,7 +196,7 @@ fun MetadataProvidersScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Warning,
+                                imageVector = GlassIcons.Warning,
                                 contentDescription = null,
                                 tint = errorColor,
                                 modifier = Modifier.size(24.dp)
@@ -243,7 +205,7 @@ fun MetadataProvidersScreen(
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
                             Text("Reset Database", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-                            Text("Clear all metadata and libraries completely", color = GrayText, style = MaterialTheme.typography.bodySmall)
+                            Text("Clear all metadata and libraries completely", color = LiquidGlassColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -259,7 +221,7 @@ fun MetadataProvidersScreen(
                 )
 
                 uiState.providers.forEachIndexed { index, provider ->
-                    org.knp.vortex.ui.components.GlassyCard(
+                    GlassSurface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp)
                     ) {
@@ -278,7 +240,7 @@ fun MetadataProvidersScreen(
                                 )
                                 Text(
                                     text = provider.description,
-                                    color = GrayText,
+                                    color = LiquidGlassColors.TextSecondary,
                                     style = MaterialTheme.typography.bodySmall,
                                     maxLines = 2
                                 )
@@ -287,24 +249,24 @@ fun MetadataProvidersScreen(
                             Spacer(modifier = Modifier.width(16.dp))
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                IconButton(
+                                GlassPlainIconButton(
                                     onClick = { viewModel.moveProviderUp(provider.id) },
                                     enabled = index > 0,
                                     modifier = Modifier.size(24.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.KeyboardArrowUp,
+                                        imageVector = GlassIcons.ChevronUp,
                                         contentDescription = "Move Up",
                                         tint = if (index > 0) Color.White else Color.Gray
                                     )
                                 }
-                                IconButton(
+                                GlassPlainIconButton(
                                     onClick = { viewModel.moveProviderDown(provider.id) },
                                     enabled = index < uiState.providers.size - 1,
                                     modifier = Modifier.size(24.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.KeyboardArrowDown,
+                                        imageVector = GlassIcons.ChevronDown,
                                         contentDescription = "Move Down",
                                         tint = if (index < uiState.providers.size - 1) Color.White else Color.Gray
                                     )
@@ -314,30 +276,22 @@ fun MetadataProvidersScreen(
                             Spacer(modifier = Modifier.width(16.dp))
 
                             if (provider.config_schema.isNotEmpty()) {
-                                IconButton(
+                                GlassPlainIconButton(
                                     onClick = { selectedProvider = provider },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Settings,
+                                        imageVector = GlassIcons.Settings,
                                         contentDescription = "Settings",
-                                        tint = if (provider.configured) Color.White else ErrorRed
+                                        tint = if (provider.configured) Color.White else LiquidGlassColors.Error
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                             }
 
-                            Switch(
+                            GlassSwitch(
                                 checked = provider.enabled,
                                 onCheckedChange = { viewModel.toggleProvider(provider.id, it) },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.Black,
-                                    checkedTrackColor = Color.White,
-                                    checkedBorderColor = Color.Transparent,
-                                    uncheckedThumbColor = Color.Gray,
-                                    uncheckedTrackColor = Color.White.copy(alpha = 0.1f),
-                                    uncheckedBorderColor = Color.White.copy(alpha = 0.3f)
-                                )
                             )
                         }
                     }

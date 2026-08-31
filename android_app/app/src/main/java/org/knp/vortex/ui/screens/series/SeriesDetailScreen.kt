@@ -1,5 +1,24 @@
 package org.knp.vortex.ui.screens.series
 
+import org.knp.liquidglass.icons.GlassIcons
+
+import org.knp.liquidglass.components.GlassBadge
+import org.knp.liquidglass.components.GlassChip
+import org.knp.liquidglass.components.GlassDropdownMenu
+import org.knp.liquidglass.components.GlassDropdownMenuItem
+import org.knp.liquidglass.components.GlassMediaRatios
+import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.theme.LiquidGlassShapes
+
+import org.knp.liquidglass.components.GlassPrimaryButton
+
+import org.knp.liquidglass.components.GlassBackground
+import org.knp.liquidglass.components.GlassButton
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassTopBar
+import org.knp.liquidglass.theme.LiquidGlassColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,12 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -30,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import org.knp.vortex.data.remote.EpisodeDto
-import org.knp.vortex.ui.components.GlassyTopBar
+
 import org.knp.vortex.ui.screens.movie.CastList
 import org.knp.vortex.ui.theme.*
 import androidx.compose.ui.graphics.asImageBitmap
@@ -46,11 +59,11 @@ fun SeriesDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showMenu by remember { mutableStateOf(false) }
 
-    org.knp.vortex.ui.components.GlassyBackground {
+    GlassBackground {
         Scaffold(containerColor = Color.Transparent) { _ ->
             Box(modifier = Modifier.fillMaxSize()) {
                 if (uiState.isLoading && uiState.seriesDetail == null) {
-                    CircularProgressIndicator(
+                    GlassCircularProgress(
                         color = Color.White,
                         modifier = Modifier.align(Alignment.Center)
                     )
@@ -59,7 +72,7 @@ fun SeriesDetailScreen(
                     
                     LazyColumn(
                         contentPadding = PaddingValues(bottom = 32.dp)
-                    ) {
+                        ) {
                         item {
                             Box(modifier = Modifier.fillMaxWidth().height(450.dp)) {
                                 AsyncImage(
@@ -67,7 +80,7 @@ fun SeriesDetailScreen(
                                     contentDescription = "Background",
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(SurfaceColor),
+                                        .background(LiquidGlassColors.DarkGlass),
                                     contentScale = ContentScale.Crop
                                 )
                                 
@@ -76,7 +89,7 @@ fun SeriesDetailScreen(
                                         .fillMaxSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, DeepBackground),
+                                                colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                                 startY = 0f, 
                                                 endY = 1300f
                                             )
@@ -89,7 +102,7 @@ fun SeriesDetailScreen(
                                         .height(150.dp)
                                         .background(
                                             Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, DeepBackground),
+                                                colors = listOf(Color.Transparent, LiquidGlassColors.Background),
                                             )
                                         )
                                 )
@@ -100,13 +113,11 @@ fun SeriesDetailScreen(
                                         .padding(horizontal = 24.dp, vertical = 24.dp),
                                     verticalAlignment = Alignment.Bottom
                                 ) {
-                                    Card(
-                                        shape = RoundedCornerShape(16.dp),
-                                        elevation = CardDefaults.cardElevation(24.dp),
+                                    GlassSurface(
+                                        shape = LiquidGlassShapes.Large,
                                         modifier = Modifier
                                             .width(140.dp)
-                                            .aspectRatio(0.67f)
-                                            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                            .aspectRatio(GlassMediaRatios.Poster)
                                     ) {
                                         AsyncImage(
                                             model = org.knp.vortex.utils.formatImageUrl(detail.poster_url, uiState.serverUrl),
@@ -133,29 +144,21 @@ fun SeriesDetailScreen(
                                                 Text(
                                                     text = "${detail.year}",
                                                     style = MaterialTheme.typography.titleMedium,
-                                                    color = GrayText
+                                                    color = LiquidGlassColors.TextSecondary
                                                 )
                                             }
                                             if (!detail.age_rating.isNullOrBlank()) {
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Surface(
-                                                    color = Color.Transparent,
-                                                    shape = RoundedCornerShape(4.dp),
-                                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                                                ) {
-                                                    Text(detail.age_rating, color = Color.White, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
-                                                }
+                                                GlassBadge(text = detail.age_rating)
                                             }
                                         }
                                         
                                         Spacer(modifier = Modifier.height(12.dp))
-                                        Button(
+                                        GlassPrimaryButton(
                                             onClick = { /* TODO */ },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                                             shape = RoundedCornerShape(24.dp),
-                                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                                        ) {
-                                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                                            ) {
+                                            Icon(GlassIcons.Play, contentDescription = null, modifier = Modifier.size(20.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text("Play", fontWeight = FontWeight.Bold)
                                         }
@@ -172,46 +175,46 @@ fun SeriesDetailScreen(
                                 // Details Grid
                                 Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                                     Row {
-                                        Text("Genres", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Genres", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(detail.genres ?: "N/A", color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row {
-                                        Text("Director", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                        Text("Director", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                         Text(detail.director ?: "Unknown", color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                     }
                                     if (!detail.studio.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row {
-                                            Text("Studio", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                            Text("Studio", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                             Text(detail.studio, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                     if (!detail.origin_country.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row {
-                                            Text("Country", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                            Text("Country", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                             Text(detail.origin_country, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                     if (!detail.collection_name.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row {
-                                            Text("Collection", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                            Text("Collection", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                             Text(detail.collection_name, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                     if (!detail.creator.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row {
-                                            Text("Creator", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                            Text("Creator", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                             Text(detail.creator, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
                                     if (!detail.tags.isNullOrBlank()) {
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Row {
-                                            Text("Tags", color = GrayText, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
+                                            Text("Tags", color = LiquidGlassColors.TextSecondary, modifier = Modifier.width(80.dp), style = MaterialTheme.typography.bodyMedium)
                                             Text(detail.tags, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                                         }
                                     }
@@ -221,7 +224,7 @@ fun SeriesDetailScreen(
                                     Text(
                                         text = detail.plot,
                                         style = MaterialTheme.typography.bodyLarge,
-                                        color = GrayText,
+                                        color = LiquidGlassColors.TextSecondary,
                                         lineHeight = 24.sp,
                                         modifier = Modifier.padding(horizontal = 24.dp)
                                     )
@@ -245,17 +248,10 @@ fun SeriesDetailScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 items(detail.seasons) { season ->
-                                    FilterChip(
+                                    GlassChip(
+                                        label = "Season ${season.season_number}",
                                         selected = season.season_number == uiState.selectedSeason,
-                                        onClick = { viewModel.selectSeason(season.season_number) },
-                                        label = { Text("Season ${season.season_number}") },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color.White,
-                                            selectedLabelColor = Color.Black,
-                                            containerColor = Color.White.copy(alpha = 0.05f),
-                                            labelColor = GrayText
-                                        ),
-                                        border = null
+                                        onClick = { viewModel.selectSeason(season.season_number) }
                                     )
                                 }
                             }
@@ -267,7 +263,7 @@ fun SeriesDetailScreen(
                                 LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     contentPadding = PaddingValues(horizontal = 24.dp)
-                                ) {
+                                    ) {
                                     items(uiState.episodes, key = { it.id }) { episode ->
                                         SleekEpisodeItem(episode, uiState.serverUrl, onClick = { onPlayEpisode(episode.id, episode.file_path) })
                                     }
@@ -275,9 +271,9 @@ fun SeriesDetailScreen(
                             } else {
                                 Box(modifier = Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
                                     if (uiState.isLoading) {
-                                        CircularProgressIndicator(color = Color.White)
+                                        GlassCircularProgress(color = Color.White)
                                     } else {
-                                        Text("No episodes found", color = GrayText)
+                                        Text("No episodes found", color = LiquidGlassColors.TextSecondary)
                                     }
                                 }
                             }
@@ -285,33 +281,32 @@ fun SeriesDetailScreen(
                     }
                 }
                 
-                org.knp.vortex.ui.components.GlassyTopBar(
+                GlassTopBar(
                     title = "",
                     onBack = onBack,
                     containerColor = Color.Transparent,
                     actions = {
                         Box {
-                            IconButton(onClick = { showMenu = true }) {
+                            GlassPlainIconButton(onClick = { showMenu = true }) {
                                 Icon(
-                                    imageVector = Icons.Default.MoreVert,
+                                    imageVector = GlassIcons.MoreVertical,
                                     contentDescription = "More",
                                     tint = Color.White
                                 )
                             }
-                            DropdownMenu(
+                            GlassDropdownMenu(
                                 expanded = showMenu,
                                 onDismissRequest = { showMenu = false },
-                                modifier = Modifier.background(SurfaceColor)
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text("Refresh Metadata", color = Color.White) },
+                                GlassDropdownMenuItem(
+                                    text = "Refresh Metadata",
                                     onClick = {
                                         viewModel.refreshMetadata()
                                         showMenu = false
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { Text("Identify", color = Color.White) },
+                                GlassDropdownMenuItem(
+                                    text = "Identify",
                                     onClick = {
                                         uiState.seriesDetail?.let { onIdentify(it.id, it.name) }
                                         showMenu = false
@@ -338,7 +333,7 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
                 .fillMaxWidth()
                 .aspectRatio(16f/9f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(SurfaceColor)
+                .background(LiquidGlassColors.DarkGlass)
         ) {
             val context = androidx.compose.ui.platform.LocalContext.current
             val request = androidx.compose.runtime.remember(episode.poster_url, serverUrl) {
@@ -361,7 +356,7 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
                 )
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White.copy(alpha = 0.5f))
+                    Icon(GlassIcons.Play, contentDescription = null, tint = Color.White.copy(alpha = 0.5f))
                 }
             }
             Box(
@@ -370,12 +365,17 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
                     .background(Color.Black.copy(alpha = 0.3f)),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    color = Color.White.copy(alpha = 0.2f),
-                    shape = CircleShape,
+                GlassSurface(
+                    color = LiquidGlassColors.GlassHighlight,
+                    shape = LiquidGlassShapes.Pill,
                     modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.padding(8.dp).align(Alignment.Center))
+                    Icon(
+                        GlassIcons.Play,
+                        contentDescription = null,
+                        tint = LiquidGlassColors.TextPrimary,
+                        modifier = Modifier.padding(8.dp).align(Alignment.Center)
+                    )
                 }
             }
         }
@@ -394,7 +394,7 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
         Text(
             text = episode.plot ?: "No description available.",
             style = MaterialTheme.typography.bodySmall,
-            color = GrayText,
+            color = LiquidGlassColors.TextSecondary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             lineHeight = 16.sp
@@ -403,16 +403,6 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
 }
 
 @Composable
-fun MetadataChip(text: String, backgroundColor: Color = SurfaceColor.copy(alpha = 0.8f)) {
-    Surface(
-        color = backgroundColor,
-        shape = RoundedCornerShape(6.dp)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = Color.White,
-            style = MaterialTheme.typography.labelMedium
-        )
-    }
+fun MetadataChip(text: String) {
+    GlassBadge(text = text)
 }
