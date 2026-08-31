@@ -129,6 +129,12 @@ export const openMpvOverlayWindow = async (
     onClosed: (finished: boolean) => void,
 ): Promise<() => void> => {
     const main = getCurrentWindow();
+    // Subscribe before creating the overlay. A broken/very short file can exit
+    // as soon as its webview mounts, and Tauri events are not replayed to a
+    // listener registered afterward.
+    const unClosed = await listen<{ finished?: boolean } | null>('mpv-closed', (event) => {
+        onClosed(!!event.payload?.finished);
+    });
     let pos: PhysicalPosition | null = null;
     let size: PhysicalSize | null = null;
     try { pos = await main.innerPosition(); } catch { /* ignore */ }
@@ -213,10 +219,6 @@ export const openMpvOverlayWindow = async (
         tick += 1;
         void runSync(tick % 4 === 0);
     }, 700);
-
-    const unClosed = await listen<{ finished?: boolean } | null>('mpv-closed', (event) => {
-        onClosed(!!event.payload?.finished);
-    });
 
     return () => {
         window.clearTimeout(settle);

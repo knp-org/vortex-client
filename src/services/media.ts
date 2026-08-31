@@ -24,6 +24,7 @@ export const mediaService = {
     movie: (id: number | string) => api.get<MovieDetail>(`/media/${id}`),
     book: (id: number | string) => api.get<BookDetail>(`/media/${id}`),
     episode: (id: number | string) => api.get<Episode>(`/media/${id}`),
+    nextEpisode: (id: number | string) => api.get<Episode | null>(`/media/${id}/next-episode`),
 
     // Full ffprobe media info (for the Media Info dialog).
     mediaInfo: (id: number | string) => api.get<MediaInfo>(`/stream/${id}/mediainfo`),

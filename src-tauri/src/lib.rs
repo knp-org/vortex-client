@@ -69,6 +69,7 @@ fn get_prop(socket: &str, prop: &str) -> Option<serde_json::Value> {
 struct MpvSnapshot {
     time: f64,
     duration: f64,
+    eof_reached: bool,
     paused: bool,
     volume: f64,
     aid: serde_json::Value,
@@ -168,6 +169,7 @@ fn mpv_state(state: tauri::State<Mutex<MpvState>>) -> Result<MpvSnapshot, String
     Ok(MpvSnapshot {
         time,
         duration: get_prop(&socket, "duration").and_then(|v| v.as_f64()).unwrap_or(0.0),
+        eof_reached: get_prop(&socket, "eof-reached").and_then(|v| v.as_bool()).unwrap_or(false),
         paused: get_prop(&socket, "pause").and_then(|v| v.as_bool()).unwrap_or(false),
         volume: get_prop(&socket, "volume").and_then(|v| v.as_f64()).unwrap_or(100.0),
         aid: get_prop(&socket, "aid").unwrap_or(serde_json::Value::Null),
@@ -228,7 +230,10 @@ fn mpv_play(
         // Keep default key bindings so q/Esc can always quit the video as a
         // fallback if the overlay window doesn't receive input on some WMs.
         .arg("--force-window=yes")
-        .arg("--keep-open=no")
+        // Keep the process/socket alive at EOF long enough for the controller
+        // to read mpv's explicit `eof-reached` property. It then stops mpv and
+        // advances to the next episode; manual q/Escape still exits directly.
+        .arg("--keep-open=yes")
         .arg("--hwdec=no") // hardware acceleration disabled by default
         .arg("--really-quiet")
         .arg(&url);

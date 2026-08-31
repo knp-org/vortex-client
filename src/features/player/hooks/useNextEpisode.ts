@@ -1,10 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Episode } from '@/types';
 import { mediaService } from '@/services';
 
 export interface NextEpisode {
     id: number;
     title: string;
+}
+
+const toNext = (episode: Episode): NextEpisode => ({
+    id: episode.id,
+    title: episode.title || `Episode ${episode.episode_number}`,
+});
+
+/**
+ * Prefer the server's atomic lookup. The fallback keeps the client compatible
+ * with an older Vortex server during a rolling client/server upgrade.
+ */
+async function findNextEpisode(currentId: string): Promise<NextEpisode | null> {
+    try {
+        const next = await mediaService.nextEpisode(currentId);
+        return next ? toNext(next) : null;
+    } catch {
+        const ep = await mediaService.episode(currentId);
+        if (ep.series_id == null || ep.season_number == null || ep.episode_number == null) {
+            return null;
+        }
+
+        const byNumber = (a: Episode, b: Episode) =>
+            (a.episode_number ?? 0) - (b.episode_number ?? 0) || a.id - b.id;
+        const eps = await mediaService.seasonEpisodes(ep.series_id, ep.season_number);
+        const nextInSeason = [...eps].sort(byNumber).find(e =>
+            (e.episode_number ?? 0) > ep.episode_number! ||
+            (e.episode_number === ep.episode_number && e.id > ep.id)
+        );
+        if (nextInSeason) return toNext(nextInSeason);
+
+        const detail = await mediaService.series(ep.series_id);
+        const nextSeason = detail.seasons
+            .filter(s => s.season_number > ep.season_number! && s.episode_count > 0)
+            .sort((a, b) => a.season_number - b.season_number)[0];
+        if (!nextSeason) return null;
+
+        const nextEps = await mediaService.seasonEpisodes(ep.series_id, nextSeason.season_number);
+        const first = [...nextEps]
+            .filter(e => e.episode_number != null)
+            .sort(byNumber)[0];
+        return first ? toNext(first) : null;
+    }
 }
 
 /**
@@ -17,6 +59,22 @@ export interface NextEpisode {
  */
 export function useNextEpisode(currentId: string | undefined) {
     const [nextEpisode, setNextEpisode] = useState<NextEpisode | null>(null);
+    const requestRef = useRef<{
+        id: string;
+        promise: Promise<NextEpisode | null>;
+    } | null>(null);
+
+    const startLookup = useCallback((id: string) => {
+        if (requestRef.current?.id === id) return requestRef.current.promise;
+
+        const promise = findNextEpisode(id);
+        requestRef.current = { id, promise };
+        void promise.catch(() => {
+            // Permit an end-of-file retry after a transient API failure.
+            if (requestRef.current?.promise === promise) requestRef.current = null;
+        });
+        return promise;
+    }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -25,40 +83,8 @@ export function useNextEpisode(currentId: string | undefined) {
 
         const resolve = async () => {
             try {
-                const ep = await mediaService.episode(currentId);
-
-                // Only TV-show episodes have series context to follow.
-                if (ep.series_id == null || ep.season_number == null || ep.episode_number == null) {
-                    return;
-                }
-                const seriesId = ep.series_id;
-                const curSeason = ep.season_number;
-                const curEp = ep.episode_number;
-
-                const byNumber = (a: Episode, b: Episode) => (a.episode_number ?? 0) - (b.episode_number ?? 0);
-                const toNext = (e: Episode): NextEpisode => ({
-                    id: e.id,
-                    title: e.title || `Episode ${e.episode_number}`,
-                });
-
-                // 1. Next episode in the current season.
-                const eps = await mediaService.seasonEpisodes(seriesId, curSeason);
-                const nextInSeason = [...eps].sort(byNumber).find(e => (e.episode_number ?? 0) > curEp);
-                if (nextInSeason) {
-                    if (!cancelled) setNextEpisode(toNext(nextInSeason));
-                    return;
-                }
-
-                // 2. First episode of the next non-empty season.
-                const detail = await mediaService.series(seriesId);
-                const nextSeason = detail.seasons
-                    .filter(s => s.season_number > curSeason && s.episode_count > 0)
-                    .sort((a, b) => a.season_number - b.season_number)[0];
-                if (!nextSeason) return;
-
-                const nextEps = await mediaService.seasonEpisodes(seriesId, nextSeason.season_number);
-                const first = [...nextEps].sort(byNumber)[0];
-                if (first && !cancelled) setNextEpisode(toNext(first));
+                const next = await startLookup(currentId);
+                if (!cancelled) setNextEpisode(next);
             } catch (e) {
                 console.error('Failed to resolve next episode', e);
             }
@@ -66,7 +92,26 @@ export function useNextEpisode(currentId: string | undefined) {
 
         resolve();
         return () => { cancelled = true; };
-    }, [currentId]);
+    }, [currentId, startLookup]);
 
-    return { nextEpisode };
+    // End-of-file can arrive before the eager request finishes (notably when
+    // resuming close to the end). Re-resolve there instead of treating the
+    // temporary null state as "last episode".
+    const resolveNextEpisode = useCallback(async () => {
+        if (nextEpisode) return nextEpisode;
+        if (!currentId) return null;
+        try {
+            return await startLookup(currentId);
+        } catch {
+            // The eager lookup failed. Retry once at the moment it is needed.
+            try {
+                return await startLookup(currentId);
+            } catch (error) {
+                console.error('Failed to resolve next episode at end of playback', error);
+                return null;
+            }
+        }
+    }, [currentId, nextEpisode, startLookup]);
+
+    return { nextEpisode, resolveNextEpisode };
 }

@@ -12,6 +12,7 @@ import { useMpvTracks } from '../hooks/useMpvTracks';
 interface MpvSnapshot {
     time: number;
     duration: number;
+    eof_reached: boolean;
     paused: boolean;
     volume: number;
     aid: number | boolean | null;
@@ -69,9 +70,19 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
     }, [saveProgress]);
 
     useEffect(() => {
-        const poll = window.setInterval(async () => {
+        let running = false;
+        let failures = 0;
+
+        const stopPolling = () => {
+            window.clearInterval(poll);
+        };
+
+        const tick = async () => {
+            if (running || exitedRef.current) return;
+            running = true;
             try {
                 const s = await invoke<MpvSnapshot>('mpv_state');
+                failures = 0;
                 lastTimeRef.current = s.time;
                 lastDurationRef.current = s.duration;
                 if (!seekingRef.current) setTime(s.time);
@@ -82,17 +93,27 @@ export const useMpvPlayerBackend = (mediaId?: string) => {
                 setActiveSubtitleId(typeof s.sid === 'number' ? String(s.sid) : null);
                 setActiveAudioIndex(typeof s.aid === 'number' ? s.aid : null);
                 if (s.time > 5 && s.duration > 0 && Math.floor(s.time) % 10 === 0) saveProgress();
+                if (s.eof_reached) {
+                    stopPolling();
+                    await handleExit(true);
+                }
             } catch {
-                // The socket only goes away once mpv has exited. mpv runs with
-                // `--keep-open=no`, so reaching the end of the file quits it —
-                // if the last state we saw was within a few seconds of the end,
-                // this was playback finishing, not the user quitting.
-                clearInterval(poll);
-                const total = lastDurationRef.current;
-                handleExit(total > 0 && lastTimeRef.current >= total - 5);
+                // A single IPC timeout does not mean mpv exited. Requiring
+                // consecutive failures prevents a busy poll from terminating
+                // healthy playback; EOF itself is reported explicitly above.
+                failures += 1;
+                if (failures >= 3) {
+                    stopPolling();
+                    await handleExit(false);
+                }
+            } finally {
+                running = false;
             }
-        }, 500);
-        return () => clearInterval(poll);
+        };
+
+        const poll = window.setInterval(() => { void tick(); }, 500);
+        void tick();
+        return stopPolling;
     }, [handleExit, saveProgress]);
 
     const cmd = (...args: (string | number | boolean)[]) =>

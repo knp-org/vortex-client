@@ -11,6 +11,7 @@ import { usePlayerKeyboard } from '../hooks/usePlayerKeyboard';
 import { openMpvOverlayWindow, closeMpvOverlayWindow } from '../backends/mpvOverlayWindow';
 import { EpisodeEndOverlay } from './EpisodeEndOverlay';
 import { useNextEpisode } from '../hooks/useNextEpisode';
+import type { Setting } from '@/types/settings';
 
 export const Player: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -48,9 +49,21 @@ export const Player: React.FC = () => {
 
     // Next-episode prompt (TV shows only). Resolves the following episode and
     // shows "Next Episode" / "Watch Credits" in the last stretch of playback.
-    const { nextEpisode } = useNextEpisode(id);
+    const { nextEpisode, resolveNextEpisode } = useNextEpisode(id);
+    const autoPlayNextRef = useRef(true);
     const [creditsDismissed, setCreditsDismissed] = useState(false);
     useEffect(() => { setCreditsDismissed(false); }, [id]);
+    useEffect(() => {
+        api.get<Setting[]>('/settings').then((settings) => {
+            const raw = settings.find(setting => setting.key === 'player_settings')?.value;
+            if (!raw) return;
+            const parsed = JSON.parse(raw) as { autoPlayNext?: boolean };
+            autoPlayNextRef.current = parsed.autoPlayNext ?? true;
+        }).catch(() => {
+            // Keep the documented default when settings are unavailable.
+            autoPlayNextRef.current = true;
+        });
+    }, []);
     const remaining = duration - currentTime;
     const showEpisodeEnd =
         !mpvActive && !!nextEpisode && !creditsDismissed &&
@@ -66,12 +79,12 @@ export const Player: React.FC = () => {
      * binge keeps a single player entry in history — Back returns to the series
      * page rather than walking every episode watched.
      */
-    const playNextEpisode = useCallback(() => {
-        const next = nextEpisodeRef.current;
+    const playNextEpisode = useCallback(async () => {
+        const next = nextEpisodeRef.current ?? await resolveNextEpisode();
         if (!next) return false;
         navigate(`/player/${next.id}`, { replace: true });
         return true;
-    }, [navigate]);
+    }, [navigate, resolveNextEpisode]);
 
     // Fetch stream info and setup video source
     useEffect(() => {
@@ -90,9 +103,9 @@ export const Player: React.FC = () => {
             // `finished` distinguishes mpv reaching the end of the file from the
             // user quitting it: play on through the series in the first case,
             // leave the player in the second.
-            mpvCleanupRef.current = await openMpvOverlayWindow(mediaId, (finished) => {
+            mpvCleanupRef.current = await openMpvOverlayWindow(mediaId, async (finished) => {
                 teardownMpv();
-                if (finished && playNextEpisode()) return;
+                if (finished && autoPlayNextRef.current && await playNextEpisode()) return;
                 navigate(-1);
             });
         };
@@ -410,7 +423,7 @@ export const Player: React.FC = () => {
     // choice only dismisses the prompt, it doesn't opt out of the series).
     const handleEnded = useCallback(() => {
         setIsPlaying(false);
-        playNextEpisode();
+        if (autoPlayNextRef.current) void playNextEpisode();
     }, [playNextEpisode]);
 
     const handleLoadedMetadata = () => {
