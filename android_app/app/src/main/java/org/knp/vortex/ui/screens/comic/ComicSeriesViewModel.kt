@@ -50,7 +50,12 @@ class ComicSeriesViewModel @Inject constructor(
                     repository.getBookSeriesChapters(seriesId)
                         .onSuccess { eps ->
                             _uiState.value = _uiState.value.copy(
-                                seriesDetail = detail,
+                                // Resolve before applying the user's display sort so
+                                // reversing chapters does not change the series cover.
+                                seriesDetail = detail.copy(
+                                    poster_url = detail.poster_url?.takeIf { it.isNotBlank() }
+                                        ?: eps.firstOrNull()?.let { "/api/v1/media/${it.id}/thumbnail" }
+                                ),
                                 chapters = sortChapters(eps, _uiState.value.sortOrder),
                                 isLoading = false
                             )

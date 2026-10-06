@@ -21,6 +21,9 @@ import org.knp.vortex.data.remote.SrvSeriesDetailDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -124,8 +127,34 @@ class MediaRepository @Inject constructor(
 
     // ---- catalog --------------------------------------------------------------------
 
+    // When a series poster is empty, resolve a chapter through that
+    // series' endpoint; a series ID must never be used as a media-item ID.
+    private suspend fun List<CardDto>.withBookSeriesCovers(): List<CardDto> = coroutineScope {
+        val requests = Semaphore(4)
+        map { card ->
+            async {
+                if (card.kind != "book_series" || !card.poster_url.isNullOrBlank()) {
+                    card
+                } else {
+                    val chapter = try {
+                        requests.withPermit {
+                            api.getBookSeriesChapters(card.id)
+                                .firstOrNull { it.book_series_id == card.id }
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        // A failed cover lookup should not hide the library.
+                        null
+                    }
+                    card.copy(poster_url = chapter?.let { "/api/v1/media/${it.id}/thumbnail" })
+                }
+            }
+        }.awaitAll()
+    }
+
     suspend fun getRecentlyAdded(): Result<List<MediaItemDto>> = runCatching {
-        api.getRecentlyAdded().map { it.toMediaItem() }
+        api.getRecentlyAdded().withBookSeriesCovers().map { it.toMediaItem() }
     }
 
     suspend fun getLibraries() = runCatching { api.getLibraries() }
@@ -153,7 +182,9 @@ class MediaRepository @Inject constructor(
         if (!response.isSuccessful) throw Exception("Delete failed: ${response.code()}")
     }
 
-    suspend fun getLibraryMedia(id: Long) = runCatching { api.getLibraryMedia(id).map { it.toMediaItem() } }
+    suspend fun getLibraryMedia(id: Long) = runCatching {
+        api.getLibraryMedia(id).withBookSeriesCovers().map { it.toMediaItem() }
+    }
 
     suspend fun browseLibrary(id: Long, path: String?) = runCatching { api.browseLibrary(id, path) }
 
@@ -166,7 +197,7 @@ class MediaRepository @Inject constructor(
 
     suspend fun getLibraryTracks(id: Long) = runCatching { api.getLibraryTracks(id) }
 
-    suspend fun getLibraryCards(id: Long) = runCatching { api.getLibraryCards(id) }
+    suspend fun getLibraryCards(id: Long) = runCatching { api.getLibraryCards(id).withBookSeriesCovers() }
 
     suspend fun getTrackLyrics(id: Long, force: Boolean = false) = runCatching { api.getTrackLyrics(id, force) }
 

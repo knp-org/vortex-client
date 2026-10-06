@@ -64,9 +64,9 @@ fun ComicSeriesDetailScreen(
                             Box(modifier = Modifier.fillMaxWidth().height(450.dp)) {
                                 // Background
                                 AsyncImage(
-                                    model = detail.poster_url?.let { 
-                                        "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${uiState.chapters.firstOrNull()?.id}/thumbnail" 
-                                    },
+                                    model = org.knp.vortex.utils.formatImageUrl(
+                                        detail.backdrop_url ?: detail.poster_url, uiState.serverUrl
+                                    ),
                                     contentDescription = "Background",
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -111,11 +111,8 @@ fun ComicSeriesDetailScreen(
                                             .width(140.dp)
                                             .aspectRatio(GlassMediaRatios.Poster)
                                     ) {
-                                        val firstChapter = uiState.chapters.firstOrNull()
                                         AsyncImage(
-                                            model = if (firstChapter != null) 
-                                                "${uiState.serverUrl.trimEnd('/')}/api/v1/media/${firstChapter.id}/thumbnail"
-                                            else null,
+                                            model = org.knp.vortex.utils.formatImageUrl(detail.poster_url, uiState.serverUrl),
                                             contentDescription = detail.name,
                                             modifier = Modifier.fillMaxSize(),
                                             contentScale = ContentScale.Crop

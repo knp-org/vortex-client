@@ -36,6 +36,7 @@ fun LibraryScreen(
             libraryName = libraryName,
             libraryType = libraryType,
             onOpenSeries = { id -> onOpenSeries(id, libraryType) },
+            onOpenBook = { id -> onPlayMedia(id, libraryType) },
             onBack = onBack
         )
         "music" -> MusicLibraryScreen(
