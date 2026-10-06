@@ -1,6 +1,6 @@
 [package]
 name = "vortex-client"
-version = "0.2.7"
+version = "0.2.9"
 description = "The official cross-platform client for Vortex, a high-performance self-hosted media server."
 authors = ["Vortex Contributors"]
 edition = "2021"
@@ -28,4 +28,3 @@ serde_json = "1"
 [target.'cfg(target_os = "linux")'.dependencies]
 raw-window-handle = "0.6"
 libc = "0.2"
-
