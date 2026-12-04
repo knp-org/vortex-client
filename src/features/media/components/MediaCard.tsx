@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+    GlassBadge,
     GlassButton,
     GlassCard,
     GlassHeading,
@@ -20,6 +21,13 @@ import { IdentifyModal } from './IdentifyModal';
 import { MediaInfoModal } from './MediaInfoModal';
 import { AddToPlaylistModal } from '@/features/music';
 
+/** An extra per-card menu action (e.g. "Mark as Read"), listed above the defaults. */
+export interface CardAction {
+    label: string;
+    icon?: React.ReactNode;
+    onSelect: () => void;
+}
+
 interface MediaCardProps {
     id?: number | string;
     title: string;
@@ -30,6 +38,9 @@ interface MediaCardProps {
     type?: 'movie' | 'series' | 'episode' | 'folder' | 'album' | 'gallery';
     aspectRatio?: 'poster' | 'video' | 'square'; // poster = 2/3, video = 16/9, square = 1/1
     className?: string;
+    actions?: CardAction[];
+    /** Small label pinned to the top-left corner (e.g. "Read"). */
+    badge?: string;
 }
 
 export const MediaCard: React.FC<MediaCardProps> = ({
@@ -41,7 +52,9 @@ export const MediaCard: React.FC<MediaCardProps> = ({
     progress,
     type = 'movie',
     aspectRatio = 'poster',
-    className = ''
+    className = '',
+    actions = [],
+    badge
 }) => {
     const aspectClass = aspectRatio === 'video' ? 'aspect-video' : aspectRatio === 'square' ? 'aspect-square' : 'aspect-[2/3]';
     // Galleries (photo albums) are just navigational — no metadata context menu.
@@ -155,6 +168,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
                     </div>
 
+                    {badge && (
+                        <GlassBadge active className="absolute top-2 left-2 z-10 !text-[10px] pointer-events-none">{badge}</GlassBadge>
+                    )}
+
                     {/* Progress Bar */}
                     {progress !== undefined && (
                         <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/50 z-10">
@@ -181,6 +198,11 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 
                         {showMenu && (
                             <GlassCard className="mt-1 w-36 p-0 rounded-lg overflow-hidden animate-fade-in text-left">
+                                {actions.map(a => (
+                                    <button key={a.label} onClick={(e) => { e.stopPropagation(); setShowMenu(false); a.onSelect(); }} className="w-full px-2.5 py-1.5 text-[11px] text-outline-variant hover:bg-white/10 hover:text-primary flex items-center gap-2 border-b border-white/5 font-label">
+                                        {a.icon} {a.label}
+                                    </button>
+                                ))}
                                 {isAlbum ? (
                                     <button onClick={(e) => handleAction(e, 'playlist')} className="w-full px-2.5 py-1.5 text-[11px] text-outline-variant hover:bg-white/10 hover:text-primary flex items-center gap-2 font-label">
                                         <IconListPlus size={12} /> Add to Playlist

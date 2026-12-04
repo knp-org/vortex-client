@@ -11,6 +11,7 @@ export type {
     MovieDetail,
     BookDetail,
     ContinueItem,
+    ProgressStatus,
     Track,
     LyricLine,
     Lyrics,

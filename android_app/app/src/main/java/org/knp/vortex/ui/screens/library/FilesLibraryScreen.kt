@@ -4,9 +4,15 @@ import org.knp.liquidglass.icons.GlassIcons
 
 import org.knp.liquidglass.components.GlassSectionHeader
 import org.knp.liquidglass.components.GlassSurface
+import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassDialog
+import org.knp.liquidglass.components.GlassIconButton
+import org.knp.liquidglass.theme.LiquidGlassColors
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
@@ -25,59 +31,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import org.knp.vortex.data.remote.FileSystemEntryDto
-import org.knp.vortex.data.repository.MediaRepository
 
-import javax.inject.Inject
-
-data class FilesLibraryUiState(
-    val isLoading: Boolean = true,
-    val entries: List<FileSystemEntryDto> = emptyList(),
-    val currentPath: String = "",
-    val error: String? = null,
-    val serverUrl: String = ""
-)
-
-@HiltViewModel
-class FilesLibraryViewModel @Inject constructor(
-    private val repository: MediaRepository,
-    private val settingsRepository: org.knp.vortex.data.repository.SettingsRepository
-) : ViewModel() {
-    var uiState by mutableStateOf(FilesLibraryUiState(serverUrl = settingsRepository.getServerUrl()))
-        private set
-
-    private var loaded = false
-
-    fun loadInitial(libId: Long) {
-        if (loaded) return
-        loaded = true
-        browse(libId, "")
-    }
-
-    fun browse(libId: Long, path: String) {
-        viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true, error = null)
-            repository.browseLibrary(libId, path)
-                .onSuccess { uiState = uiState.copy(isLoading = false, entries = it, currentPath = path) }
-                .onFailure { uiState = uiState.copy(isLoading = false, error = it.message) }
-        }
-    }
-
-    fun goUp(libId: Long) {
-        val current = uiState.currentPath
-        if (current.isEmpty()) return
-        val parts = current.split("/").filter { it.isNotEmpty() }
-        val newPath = if (parts.size <= 1) "" else parts.dropLast(1).joinToString("/")
-        browse(libId, newPath)
-    }
-}
 
 @Composable
 fun FilesLibraryScreen(
@@ -115,12 +74,48 @@ fun FilesLibraryScreen(
                             entry = entry,
                             serverUrl = uiState.serverUrl,
                             onOpenDirectory = { viewModel.browse(libraryId, entry.path) },
-                            onPlayMedia = { onPlayMedia(it, libraryType) }
+                            onPlayMedia = { onPlayMedia(it, libraryType) },
+                            onExtractDetails = { viewModel.extractVideoDetails(entry) },
                         )
                     }
                 }
             }
         }
+    }
+
+    uiState.detailsEntry?.let { entry ->
+        val sections = remember(uiState.mediaInfo) { uiState.mediaInfo?.detailSections().orEmpty() }
+        GlassDialog(
+            onDismissRequest = viewModel::dismissVideoDetails,
+            title = "Video details",
+            dismissText = "Close",
+            confirmText = if (uiState.detailsError != null) "Try again" else null,
+            onConfirm = { viewModel.extractVideoDetails(entry) },
+            content = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(entry.name, style = MaterialTheme.typography.bodyMedium, color = LiquidGlassColors.TextPrimary)
+                    when {
+                        uiState.isExtractingDetails -> {
+                            GlassCircularProgress(modifier = Modifier.align(Alignment.CenterHorizontally))
+                            Text("Extracting video details…", color = LiquidGlassColors.TextSecondary)
+                        }
+                        uiState.detailsError != null -> Text(uiState.detailsError, color = LiquidGlassColors.TextSecondary)
+                        else -> sections.forEach { section ->
+                            GlassSectionHeader(title = section.title)
+                            section.rows.forEach { (label, value) ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = LiquidGlassColors.TextSecondary)
+                                    Text(value, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = LiquidGlassColors.TextPrimary, textAlign = TextAlign.End)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -129,7 +124,8 @@ private fun FileEntryCard(
     entry: FileSystemEntryDto,
     serverUrl: String,
     onOpenDirectory: () -> Unit,
-    onPlayMedia: (Long) -> Unit
+    onPlayMedia: (Long) -> Unit,
+    onExtractDetails: () -> Unit,
 ) {
     val context = LocalContext.current
     GlassSurface(
@@ -160,7 +156,7 @@ private fun FileEntryCard(
                     .build()
             }
 
-            var isError by remember { mutableStateOf(false) }
+            var isError by remember(entry.path) { mutableStateOf(false) }
 
             if (thumbnailRequest != null && !isError) {
                 AsyncImage(
@@ -208,6 +204,16 @@ private fun FileEntryCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+            }
+
+            // Browse only supplies media IDs for scanned video files.
+            if (!entry.is_directory && entry.media_id != null) {
+                GlassIconButton(
+                    onClick = onExtractDetails,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                ) {
+                    Icon(GlassIcons.Info, contentDescription = "Video details for ${entry.name}")
                 }
             }
         }

@@ -90,6 +90,9 @@ cd android_app
 
 The server URL and auth are configured in-app on first launch.
 
+The video player's **Cast to TV** button supports Chromecast and Google Cast TVs.
+See [casting setup and compatibility](./android_app/CASTING.md).
+
 ---
 
 ## Documentation

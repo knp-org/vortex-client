@@ -15,6 +15,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import org.knp.liquidglass.icons.GlassIcons
+import org.knp.vortex.ui.components.CardAction
+import org.knp.vortex.ui.components.CardActionsMenu
+import org.knp.vortex.ui.components.ContinueReadingRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -61,6 +65,7 @@ fun HomeScreen(
     onOpenLibrary: (Long, String, String) -> Unit,  // id, name, type
     onOpenCard: (Long, String) -> Unit,  // id, kind (artist/album/music_video) — mirrors LibraryScreen
     onQuickPlay: (Long) -> Unit, // New callback for direct playback
+    onReadBook: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -269,19 +274,41 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     items(uiState.continueWatching) { item ->
-                                        MediaCard(
-                                            title = item.title,
-                                            posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl),
-                                            year = item.year,
-                                            onClick = {
-                                                // Quick Play for Continue Watching
-                                                onQuickPlay(item.id)
-                                            },
-                                            modifier = Modifier.width(120.dp),
-                                            videoUrl = if (item.poster_url == null) "${uiState.serverUrl.trimEnd('/')}/api/v1/stream/${item.id}" else null
-                                        )
+                                        Box {
+                                            MediaCard(
+                                                title = item.title,
+                                                posterUrl = org.knp.vortex.utils.formatImageUrl(item.poster_url, uiState.serverUrl),
+                                                year = item.year,
+                                                onClick = {
+                                                    // Quick Play for Continue Watching
+                                                    onQuickPlay(item.id)
+                                                },
+                                                modifier = Modifier.width(120.dp),
+                                                videoUrl = if (item.poster_url == null) "${uiState.serverUrl.trimEnd('/')}/api/v1/stream/${item.id}" else null
+                                            )
+                                            CardActionsMenu(
+                                                actions = listOf(
+                                                    CardAction("Mark as Watched", GlassIcons.Check) { viewModel.markFinished(item.id) },
+                                                    CardAction("Remove from Row", GlassIcons.Close) { viewModel.removeFromRow(item.id) }
+                                                ),
+                                                modifier = Modifier.align(Alignment.TopEnd)
+                                            )
+                                        }
                                     }
                                 }
+                            }
+                        }
+
+                        if (uiState.continueReading.isNotEmpty()) {
+                            item {
+                                ContinueReadingRow(
+                                    items = uiState.continueReading,
+                                    serverUrl = uiState.serverUrl,
+                                    onRead = onReadBook,
+                                    onMarkRead = { viewModel.markFinished(it) },
+                                    onRemove = { viewModel.removeFromRow(it) },
+                                    horizontalPadding = 24.dp
+                                )
                             }
                         }
 

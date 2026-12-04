@@ -223,7 +223,10 @@ export const Player: React.FC = () => {
 
                             // Detect buffer stall - reload from seek position
                             if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR && hlsBaseUrlRef.current) {
-                                const seekTime = lastSeekTimeRef.current || videoRef.current?.currentTime || 0;
+                                // The playhead is absolute (full-length VOD playlist) and already
+                                // reflects any seek; the last-seek ref is only a fallback, since it
+                                // goes stale as playback advances and the server honours `start`.
+                                const seekTime = videoRef.current?.currentTime || lastSeekTimeRef.current || 0;
                                 console.log(`Buffer stalled at ${seekTime}s, reloading playlist...`);
 
                                 const newUrl = `${hlsBaseUrlRef.current}&start=${Math.floor(seekTime)}`;

@@ -28,6 +28,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.knp.vortex.data.repository.MediaRepository
 import org.knp.vortex.data.repository.SettingsRepository
@@ -54,6 +59,15 @@ class ReaderViewModel @Inject constructor(
     private val _pageCount = MutableStateFlow(0)
     val pageCount: StateFlow<Int> = _pageCount.asStateFlow()
 
+    /** Page this user left off on (CBZ), applied once when the pager is created. */
+    private val _initialPage = MutableStateFlow(0)
+    val initialPage: StateFlow<Int> = _initialPage.asStateFlow()
+
+    /** Last page reported by the CBZ reader; saved as the resume point. */
+    private var currentPage = 0
+    val currentPageIndex: Int get() = currentPage
+    private var lastSavedPage = -1
+
     private val _readingStyle = MutableStateFlow(ReadingStyle.HORIZONTAL_LTR)
     val readingStyle: StateFlow<ReadingStyle> = _readingStyle.asStateFlow()
 
@@ -68,10 +82,45 @@ class ReaderViewModel @Inject constructor(
         val identifier = _seriesName.value ?: mediaId.toString()
         settingsRepository.setReadingStyle(identifier, style.name)
         viewModelScope.launch {
-            // Update server with the new reading style. 
-            // We pass the current page (if available) or just 0, and the new style.
-            mediaRepository.updateProgress(mediaId, 0, _pageCount.value.toLong(), style.name)
+            // Keep the reader's place: re-send the current page with the new style
+            // (sending 0 here used to wipe the "Continue Reading" resume point).
+            mediaRepository.updateProgress(mediaId, currentPage.toLong(), _pageCount.value.toLong(), style.name)
         }
+    }
+
+    private var progressMediaId: Long? = null
+    private var saveJob: Job? = null
+
+    /**
+     * Record the CBZ page being read (0-based) as this user's resume point. Saves
+     * are debounced while paging and flushed when the reader closes.
+     */
+    fun onPageChanged(mediaId: Long, page: Int) {
+        val count = _pageCount.value
+        if (count <= 0 || page !in 0 until count) return
+        currentPage = page
+        progressMediaId = mediaId
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(1500)
+            savePage()
+        }
+    }
+
+    private suspend fun savePage() {
+        val mediaId = progressMediaId ?: return
+        val page = currentPage
+        if (page == lastSavedPage) return
+        lastSavedPage = page
+        mediaRepository.updateProgress(mediaId, page.toLong(), _pageCount.value.toLong())
+    }
+
+    override fun onCleared() {
+        // viewModelScope is already cancelled here; flush the last page on its own scope.
+        if (progressMediaId != null && currentPage != lastSavedPage) {
+            CoroutineScope(Dispatchers.IO + NonCancellable).launch { savePage() }
+        }
+        super.onCleared()
     }
 
     fun loadReadingStyle(mediaId: Long, seriesIdentifier: String?) {
@@ -130,7 +179,14 @@ class ReaderViewModel @Inject constructor(
             mediaRepository.getBookInfo(id)
                 .onSuccess { info ->
                     _title.value = info.title
-                    _pageCount.value = info.page_count?.toInt() ?: 0
+                    // Set the resume page before the page count: the CBZ pager is
+                    // only created once pageCount > 0 and reads initialPage then.
+                    val count = info.page_count?.toInt() ?: 0
+                    val resume = info.position.toInt().coerceIn(0, (count - 1).coerceAtLeast(0))
+                    _initialPage.value = resume
+                    currentPage = resume
+                    lastSavedPage = resume
+                    _pageCount.value = count
                     _format.value = when (info.format.lowercase()) {
                         "pdf" -> ReaderFormat.PDF
                         "cbz" -> ReaderFormat.CBZ

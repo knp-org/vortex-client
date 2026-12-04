@@ -1,5 +1,5 @@
 import { api } from '@/shared/api';
-import type { MetadataPatch, Card, MovieDetail, BookDetail, SeriesDetail, BookSeriesDetail, Season, Episode, ContinueItem, MediaInfo, AlbumDetail, ArtistDetail, Lyrics, Track, GalleryDetail, ImageDetail, Photo } from '@/types';
+import type { ProgressStatus, MetadataPatch, Card, MovieDetail, BookDetail, SeriesDetail, BookSeriesDetail, Season, Episode, ContinueItem, MediaInfo, AlbumDetail, ArtistDetail, Lyrics, Track, GalleryDetail, ImageDetail, Photo } from '@/types';
 
 export interface IdentifyBody {
     provider_id: string;
@@ -18,7 +18,22 @@ export const mediaService = {
     libraryTracks: (libraryId: number | string) => api.get<Track[]>(`/libraries/${libraryId}/tracks`),
     recent: () => api.get<Card[]>('/recent'),
     search: (query: string) => api.get<Card[]>(`/library/search?query=${encodeURIComponent(query)}`),
-    continueWatching: () => api.get<ContinueItem[]>('/continue'),
+    /** In-progress movies & episodes (books are never in this rail). */
+    continueWatching: () => api.get<ContinueItem[]>('/continue?kind=watching'),
+    /** In-progress books, optionally scoped to one Books library. */
+    continueReading: (libraryId?: number | string) =>
+        api.get<ContinueItem[]>(
+            libraryId != null ? `/continue?kind=reading&library_id=${libraryId}` : '/continue?kind=reading',
+        ),
+
+    // Per-user progress state
+    /** Forget this user's progress ("Remove from Continue…" / "Mark as unread"). */
+    clearProgress: (id: number | string) => api.del(`/media/${id}/progress`),
+    /** Mark finished for this user ("Mark as watched/read"). */
+    completeProgress: (id: number | string) => api.post(`/media/${id}/progress/complete`),
+    /** This user's state for every started/finished item in a library. */
+    libraryProgress: (libraryId: number | string) =>
+        api.get<ProgressStatus[]>(`/me/progress?library_id=${libraryId}`),
 
     // Details
     movie: (id: number | string) => api.get<MovieDetail>(`/media/${id}`),

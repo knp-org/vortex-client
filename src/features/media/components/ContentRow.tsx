@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { GlassButton, GlassHeading, IconArrowLeft, IconArrowRight } from '@knp-org/liquid-glass-ui';
-import { MediaCard } from './MediaCard';
+import { MediaCard, type CardAction } from './MediaCard';
 
 export interface MediaItem {
     id: string;
@@ -18,9 +18,11 @@ interface ContentRowProps {
     isContinueWatching?: boolean;
     onViewAll?: () => void;
     onItemClick?: (item: MediaItem) => void;
+    /** Extra per-card menu actions (e.g. remove from this row). */
+    itemActions?: (item: MediaItem) => CardAction[];
 }
 
-export const ContentRow: React.FC<ContentRowProps> = ({ title, items, isContinueWatching = false, onViewAll, onItemClick }) => {
+export const ContentRow: React.FC<ContentRowProps> = ({ title, items, isContinueWatching = false, onViewAll, onItemClick, itemActions }) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     const handleScroll = (direction: 'left' | 'right') => {
@@ -76,6 +78,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({ title, items, isContinue
                             progress={isContinueWatching ? item.progress : undefined}
                             type={item.kind === 'series' ? 'series' : item.kind === 'book' ? 'movie' : 'movie'}
                             onClick={() => onItemClick && onItemClick(item)}
+                            actions={itemActions?.(item)}
                         />
                     </div>
                 ))}

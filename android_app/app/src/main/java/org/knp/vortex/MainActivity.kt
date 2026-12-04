@@ -276,7 +276,8 @@ fun AppNavigation() {
                 onQuickPlay = { id ->
                     // Direct Playback
                     navController.navigate("player/$id") 
-                }
+                },
+                onReadBook = { id -> navController.navigate("reader/$id") }
             )
         }
         
@@ -447,6 +448,7 @@ fun AppNavigation() {
                 onPlaySong = { navController.navigate("music_player") },
                 onOpenPlaylist = { playlistId -> navController.navigate("playlist/$playlistId") },
                 onOpenGallery = { galleryId -> navController.navigate("gallery/$galleryId") },
+                onReadBook = { bookId -> navController.navigate("reader/$bookId") },
                 onBack = { navController.popBackStack() }
             )
         }

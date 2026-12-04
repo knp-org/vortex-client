@@ -3,5 +3,6 @@
 export { Dashboard } from './components/Dashboard';
 export { MediaDetail } from './components/MediaDetail';
 export { BookSeriesDetail } from './components/BookSeriesDetail';
-export { MediaCard } from './components/MediaCard';
+export { MediaCard, type CardAction } from './components/MediaCard';
+export { ContinueReadingRow } from './components/ContinueReadingRow';
 export { useProgress } from './hooks/useProgress';

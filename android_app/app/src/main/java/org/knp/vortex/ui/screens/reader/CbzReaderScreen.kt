@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -50,8 +51,24 @@ fun CbzReaderScreen(
 
     if (pageCount > 0) {
         val totalPages = if (nextChapterId != null) pageCount + 1 else pageCount
-        val pagerState = rememberPagerState(pageCount = { totalPages })
-        val listState = rememberLazyListState()
+        val initialPage = remember { viewModel.initialPage.value }
+        val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { totalPages })
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
+
+        // Save the page being read so "Continue Reading" resumes here.
+        // On a style switch, first move the newly shown view to the current page
+        // so its (stale) position isn't saved over the real one.
+        LaunchedEffect(pagerState, listState, readingStyle) {
+            val page = viewModel.currentPageIndex
+            val pages = if (readingStyle == ReadingStyle.WEBTOON) {
+                if (listState.firstVisibleItemIndex != page) listState.scrollToItem(page)
+                snapshotFlow { listState.firstVisibleItemIndex }
+            } else {
+                if (pagerState.currentPage != page) pagerState.scrollToPage(page)
+                snapshotFlow { pagerState.currentPage }
+            }
+            pages.distinctUntilChanged().collect { page -> viewModel.onPageChanged(mediaId, page) }
+        }
 
         Box(
             modifier = Modifier

@@ -1,5 +1,10 @@
 <resources>
-    <style name="Theme.MediaServer" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- Cast chooser/controller fragments inherit the activity theme. The
+         platform theme lacks AppCompat colorPrimary and crashes their contrast check. -->
+    <style name="Theme.MediaServer" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@android:color/black</item>
+        <item name="colorPrimaryDark">@android:color/black</item>
+        <item name="colorAccent">@android:color/white</item>
         <item name="android:statusBarColor">@android:color/black</item>
     </style>
 </resources>

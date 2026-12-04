@@ -16,13 +16,14 @@ import {
     IconTrash,
     IconTv
 } from '@knp-org/liquid-glass-ui';
-import { MediaCard } from '@/features/media';
+import { MediaCard, ContinueReadingRow } from '@/features/media';
 import { TrackList, useMusicPlayer } from '@/features/music';
 import { AddToPlaylistModal } from '@/features/music';
 import { CreateGalleryModal, GalleryCard } from '@/features/images';
 import { useAuth } from '@/features/auth';
 import { Library as ILibrary, Card, Track } from '@/types';
 import { libraryService, mediaService } from '@/services';
+import { useBookStatus } from '../hooks/useBookStatus';
 
 type MusicView = 'albums' | 'artists' | 'tracks';
 
@@ -44,6 +45,8 @@ export const Library: React.FC = () => {
     const isMusic = library?.library_type === 'music';
     const isMusicVideos = library?.library_type === 'music_videos';
     const isImages = library?.library_type === 'images';
+    const isBooks = library?.library_type === 'books';
+    const books = useBookStatus(id, isBooks);
     // Albums and the recycle bin mutate shared catalog content, so the API allows
     // them to admins only — don't offer the affordance to anyone else.
     const isAdmin = useAuth().user?.role === 'admin';
@@ -121,6 +124,7 @@ export const Library: React.FC = () => {
                             type={card.kind === 'series' || card.kind === 'book_series' ? 'folder' : card.kind === 'album' ? 'album' : card.kind === 'artist' ? 'album' : 'movie'}
                             aspectRatio={isMusicVideos ? 'video' : isImages ? 'square' : 'poster'}
                             onClick={() => handleItemClick(card)}
+                            {...books.decorate(card)}
                         />
                     )}
                 </div>
@@ -218,6 +222,8 @@ export const Library: React.FC = () => {
                         ))}
                     </div>
                 )}
+
+                {isBooks && <ContinueReadingRow libraryId={id} refreshKey={books.version} onChanged={books.reload} />}
 
                 {/* Body */}
                 {isLoading ? skeleton

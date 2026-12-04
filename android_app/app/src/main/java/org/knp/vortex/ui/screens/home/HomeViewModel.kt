@@ -19,6 +19,7 @@ import javax.inject.Inject
 
 data class HomeUiState(
     val continueWatching: List<MediaItemDto> = emptyList(),
+    val continueReading: List<org.knp.vortex.data.remote.ContinueItemDto> = emptyList(),
     val recentlyAdded: List<MediaItemDto> = emptyList(),
     val libraries: List<LibraryDto> = emptyList(),
     val visibleLibraries: List<LibraryDto> = emptyList(), // Filtered libraries for display
@@ -79,6 +80,7 @@ class HomeViewModel @Inject constructor(
             val recentResult = repository.getRecentlyAdded()
             val librariesResult = repository.getLibraries()
             val continueResult = repository.getContinueWatching()
+            val readingResult = repository.getContinueReading()
 
             val libraries = librariesResult.getOrDefault(emptyList())
 
@@ -110,11 +112,30 @@ class HomeViewModel @Inject constructor(
                 libraryContent = libraryContent,
                 librarySeries = librarySeries,
                 continueWatching = continueResult.getOrDefault(emptyList()),
+                continueReading = readingResult.getOrDefault(emptyList()),
                 isLoading = false,
                 isRefreshing = false,
                 error = if (recentResult.isFailure && !isRefresh) "Failed to connect to server" else null
             )
         }
+    }
+
+    /** "Mark as Watched/Read": finish the item and drop it from both rows. */
+    fun markFinished(itemId: Long) = viewModelScope.launch {
+        repository.completeProgress(itemId).onSuccess { dropFromRows(itemId) }
+    }
+
+    /** "Remove from Row": forget this user's progress on the item. */
+    fun removeFromRow(itemId: Long) = viewModelScope.launch {
+        repository.clearProgress(itemId).onSuccess { dropFromRows(itemId) }
+    }
+
+    private fun dropFromRows(itemId: Long) {
+        val s = _uiState.value
+        _uiState.value = s.copy(
+            continueWatching = s.continueWatching.filterNot { it.id == itemId },
+            continueReading = s.continueReading.filterNot { it.id == itemId }
+        )
     }
 
     fun isPinSet(): Boolean = hiddenContentRepository.isPinSet()

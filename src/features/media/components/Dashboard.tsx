@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/app/layout/MainLayout';
-import { GlassText } from '@knp-org/liquid-glass-ui';
+import { GlassText, IconCheck, IconClose } from '@knp-org/liquid-glass-ui';
 import { HeroCarousel } from './HeroCarousel';
 import { ContentRow, MediaItem } from './ContentRow';
 import { Library } from '@/types';
 import { libraryService, mediaService } from '@/services';
 import { useContinueWatching } from '../hooks/useContinueWatching';
+import { ContinueReadingRow } from './ContinueReadingRow';
 
 /** Navigate to the right detail screen for a card's kind. */
 export const navigateForCard = (
@@ -58,7 +59,11 @@ const LibraryRow: React.FC<{ library: Library }> = React.memo(({ library }) => {
 
 export const Dashboard: React.FC = () => {
     const [libraries, setLibraries] = useState<Library[]>([]);
-    const continueWatching = useContinueWatching();
+    const { items: continueWatching, remove: removeWatching } = useContinueWatching();
+
+    const watchingAction = (id: string, call: (id: string) => Promise<unknown>) => () => {
+        call(id).then(() => removeWatching(id)).catch(err => console.error('Failed to update progress', err));
+    };
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -86,8 +91,15 @@ export const Dashboard: React.FC = () => {
                             items={continueWatching}
                             isContinueWatching={true}
                             onItemClick={(item) => navigate(`/player/${item.id}`)}
+                            itemActions={(item) => [
+                                { label: 'Mark as Watched', icon: <IconCheck size={12} glow={false} />, onSelect: watchingAction(item.id, mediaService.completeProgress) },
+                                { label: 'Remove from Row', icon: <IconClose size={12} glow={false} />, onSelect: watchingAction(item.id, mediaService.clearProgress) },
+                            ]}
                         />
                     )}
+
+                    {/* Continue Reading Row (every Books library) */}
+                    <ContinueReadingRow />
 
                     {/* Dynamic Library Rows (photo galleries are excluded from the home screen) */}
                     {libraries

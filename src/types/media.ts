@@ -220,6 +220,15 @@ export interface PlaylistDetail {
     tracks: Track[];
 }
 
+/** Per-user read/watch state of one item (absent = not started). */
+export interface ProgressStatus {
+    item_id: number;
+    position: number;
+    total_duration: number;
+    /** Marked finished, or reached 95% of a known length. */
+    completed: boolean;
+}
+
 /** Per-user "continue watching" entry. */
 export interface ContinueItem {
     id: number;
@@ -229,6 +238,8 @@ export interface ContinueItem {
     position: number;
     total_duration: number;
     reading_style?: string;
+    /** Exact EPUB resume point (epub.js CFI); absent for paged formats (PDF/CBZ). */
+    location?: string | null;
     stream_url: string;
 }
 

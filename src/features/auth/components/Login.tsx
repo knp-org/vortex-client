@@ -118,25 +118,30 @@ export const Login: React.FC = () => {
                         required
                     />
 
-                    <div className="relative">
-                        <GlassInput
-                            label="Password"
-                            type={showPassword ? 'text' : 'password'}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="pr-12"
-                            placeholder="••••••••"
-                            required
-                        />
-                        <GlassButton
-                            type="button"
-                            variant="ghost"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-4 bottom-3 text-gray-500 hover:text-white cursor-pointer"
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        >
-                            {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
-                        </GlassButton>
+                    <div className="flex flex-col gap-2">
+                        <label htmlFor="password" className="text-muted">Password</label>
+                        <div className="relative">
+                            <GlassInput
+                                id="password"
+                                type={showPassword ? 'text' : 'password'}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="pr-12"
+                                placeholder="••••••••"
+                                required
+                            />
+                            <GlassButton
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                shape="circle"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white cursor-pointer"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            >
+                                {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+                            </GlassButton>
+                        </div>
                     </div>
 
                     {error && (

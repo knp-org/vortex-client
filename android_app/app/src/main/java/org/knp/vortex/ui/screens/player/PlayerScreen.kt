@@ -39,6 +39,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.media3.common.Player
+import androidx.media3.common.MediaMetadata
+import org.knp.vortex.data.player.VortexCastManager
+import org.knp.vortex.data.player.VideoPlaybackHandoff
+import org.knp.vortex.data.player.VideoCastConnection
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
@@ -66,7 +71,8 @@ import okhttp3.OkHttpClient
 class PlayerViewModel @Inject constructor(
     private val repository: MediaRepository,
     private val settingsRepository: SettingsRepository,
-    private val okHttpClient: OkHttpClient
+    private val okHttpClient: OkHttpClient,
+    val castManager: VortexCastManager
 ) : ViewModel() {
     
     val callFactory: Call.Factory get() = okHttpClient
@@ -104,16 +110,28 @@ class PlayerViewModel @Inject constructor(
 
     fun getSubtitles(id: Long, onResult: (List<org.knp.vortex.data.remote.SubtitleTrackDto>) -> Unit) {
         viewModelScope.launch {
-            repository.getSubtitles(id).onSuccess { 
-                onResult(it) 
-            }
+            onResult(repository.getSubtitles(id).getOrDefault(emptyList()))
         }
     }
 
     fun saveProgress(id: Long, position: Long, total: Long) {
+        if (position < 0 || total <= 0) return
         viewModelScope.launch {
              // Simple throttling could be added here
             repository.updateProgress(id, position, total)
+        }
+    }
+
+    fun savePlayerProgress(id: Long, player: Player) {
+        // The shared Cast player may already have moved to the next episode while
+        // this screen is still finishing its navigation exit animation.
+        if (player.currentMediaItem?.mediaId != "${getServerUrl().trimEnd('/')}/api/v1/stream/$id") return
+        saveProgress(id, player.currentPosition / 1000, player.duration / 1000)
+    }
+
+    fun getTitle(id: Long, onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            onResult(repository.getMediaDetails(id).getOrNull()?.title ?: "Vortex video")
         }
     }
 
@@ -178,8 +196,9 @@ fun PlayerScreen(
     viewModel: PlayerViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    var title by remember { mutableStateOf("Vortex video") }
     var savedPosition by remember { mutableStateOf(0L) }
-    var isReady by remember { mutableStateOf(false) }
+    var metadataLoaded by remember { mutableStateOf(false) }
     var subtitles by remember { mutableStateOf<List<org.knp.vortex.data.remote.SubtitleTrackDto>>(emptyList()) }
     var subtitlesLoaded by remember { mutableStateOf(false) }
     var progressLoaded by remember { mutableStateOf(false) }
@@ -214,6 +233,10 @@ fun PlayerScreen(
         creditsDismissed = false
         showNextEpisode = false
         nextEpisode = null
+        viewModel.getTitle(mediaId) {
+            title = it
+            metadataLoaded = true
+        }
         viewModel.resolveNextEpisode(mediaId) { nextEpisode = it }
         viewModel.getPlayerSettings { json ->
             if (json != null) {
@@ -221,21 +244,18 @@ fun PlayerScreen(
                 skipBackwardMs = json.optInt("skipBackwardTime", 10) * 1000L
             }
             playerSettingsLoaded = true
-            if (progressLoaded && subtitlesLoaded) isReady = true
         }
         viewModel.getSubtitles(mediaId) { subs ->
             subtitles = subs
             subtitlesLoaded = true
-            if (progressLoaded && playerSettingsLoaded) isReady = true
         }
         viewModel.getProgress(mediaId) { pos ->
             savedPosition = pos
             progressLoaded = true
-            if (subtitlesLoaded && playerSettingsLoaded) isReady = true
         }
     }
 
-    if (!isReady) {
+    if (!progressLoaded || !subtitlesLoaded || !playerSettingsLoaded || !metadataLoaded) {
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
             Text("Loading...", color = Color.White)
         }
@@ -274,11 +294,14 @@ fun PlayerScreen(
                 // Dynamic Media URL from Settings
                 val baseUrl = viewModel.getServerUrl().trimEnd('/')
                 val token = viewModel.getToken()
-                val tokenQuery = if (token != null) "?token=$token" else ""
+                val tokenQuery = if (token != null) "?token=${android.net.Uri.encode(token)}" else ""
                 val mediaUrl = "$baseUrl/api/v1/stream/$mediaId$tokenQuery"
                 
                 val mediaItemBuilder = MediaItem.Builder()
+                    .setMediaId("$baseUrl/api/v1/stream/$mediaId")
                     .setUri(mediaUrl)
+                    .setMimeType(androidx.media3.common.MimeTypes.VIDEO_MP4)
+                    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
                 
                 val subtitleConfigs = subtitles.map { sub ->
                     // The vortex-server backend converts all SRT files and embedded subtitles to WebVTT on the fly.
@@ -303,17 +326,6 @@ fun PlayerScreen(
                         videoSize = newVideoSize
                     }
 
-                    // End of file: roll straight into the next episode, the same
-                    // jump the "Next Episode" button makes. Dismissing the prompt
-                    // with "Watch Credits" only hides it — it isn't an opt-out.
-                    override fun onPlaybackStateChanged(playbackState: Int) {
-                        if (playbackState != androidx.media3.common.Player.STATE_ENDED) return
-                        nextEpisode?.let {
-                            pause()
-                            currentOnNextEpisode(it.id)
-                        }
-                    }
-
                     override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                         val cause = error.cause
                         val isNetworkError = cause is androidx.media3.datasource.HttpDataSource.HttpDataSourceException ||
@@ -335,32 +347,76 @@ fun PlayerScreen(
         }
     }
 
-    // Create a video-specific MediaSession so that PiP play/pause controls
-    // target this video player instead of the music PlaybackService.
-    val videoMediaSession = remember(exoPlayer) {
-        MediaSession.Builder(context, exoPlayer)
-            .setId("vortex_video_$mediaId")
-            .build()
+    val castPlayer = remember { viewModel.castManager.getPlayer(skipBackwardMs, skipForwardMs) }
+    val handoff = remember(exoPlayer, castPlayer) {
+        VideoPlaybackHandoff(exoPlayer, castPlayer, viewModel.castManager.mediaUrlResolver::forReceiver)
     }
-    
-    // Auto-save Progress
-    LaunchedEffect(exoPlayer) {
-        while(true) {
-            delay(5000)
-            if (exoPlayer.isPlaying) {
-                 // DB expects seconds usually, Exo uses ms
-                viewModel.saveProgress(mediaId, exoPlayer.currentPosition / 1000, exoPlayer.duration / 1000)
-            }
-        }
+    val activePlayer by handoff.player.collectAsState()
+    val isCasting = activePlayer === castPlayer
+    val currentPlayer by rememberUpdatedState(activePlayer)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentNextEpisode by rememberUpdatedState(nextEpisode)
+
+    androidx.activity.compose.BackHandler {
+        activePlayer.pause()
+        viewModel.savePlayerProgress(mediaId, activePlayer)
+        onBack()
     }
 
-    // Show the next-episode prompt in the last 45s of a TV episode.
-    LaunchedEffect(exoPlayer) {
+    DisposableEffect(handoff) {
+        val connection = castPlayer?.let { remote ->
+            viewModel.castManager.bindConnection {
+                VideoCastConnection(
+                    context = requireNotNull(viewModel.castManager.castContext),
+                    castPlayer = remote,
+                    handoff = handoff,
+                    mediaId = requireNotNull(exoPlayer.currentMediaItem).mediaId,
+                    canResumeLocal = { lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
+                    onEnded = { durationMs ->
+                        val duration = durationMs / 1000
+                        viewModel.saveProgress(mediaId, duration, duration)
+                        currentNextEpisode?.let { currentOnNextEpisode(it.id) }
+                    },
+                    onError = { errorMessage = it },
+                )
+            }
+        }
+        onDispose { viewModel.castManager.unbindConnection(connection) }
+    }
+
+    // PiP/media controls always target whichever player currently owns playback.
+    val videoMediaSession = remember(exoPlayer) {
+        MediaSession.Builder(context, exoPlayer).setId("vortex_video_$mediaId").build()
+    }
+    DisposableEffect(activePlayer) {
+        videoMediaSession.player = activePlayer
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    val duration = activePlayer.duration / 1000
+                    viewModel.saveProgress(mediaId, duration, duration)
+                    currentNextEpisode?.let {
+                        activePlayer.pause()
+                        currentOnNextEpisode(it.id)
+                    }
+                }
+            }
+        }
+        activePlayer.addListener(listener)
+        onDispose { activePlayer.removeListener(listener) }
+    }
+
+    LaunchedEffect(activePlayer) {
+        var seconds = 0
         while (true) {
-            val dur = exoPlayer.duration
-            val pos = exoPlayer.currentPosition
+            handoff.checkpoint()
+            val dur = activePlayer.duration
+            val pos = activePlayer.currentPosition
             showNextEpisode = nextEpisode != null && !creditsDismissed &&
                 dur > 0 && pos > 0 && (dur - pos) in 1..45_000
+            if (++seconds % 5 == 0 && activePlayer.isPlaying) {
+                viewModel.savePlayerProgress(mediaId, activePlayer)
+            }
             delay(1000)
         }
     }
@@ -370,23 +426,24 @@ fun PlayerScreen(
     val window = activity?.window
 
     // Lifecycle handling
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) {
                 // Don't pause if we're entering PiP — the user expects
                 // the video to keep playing in the floating window.
                 val inPip = activity?.isInPipMode?.value == true
-                if (!inPip) {
-                    exoPlayer.pause()
+                if (!inPip && !handoff.isCasting) {
+                    currentPlayer.pause()
                 }
-                viewModel.saveProgress(mediaId, exoPlayer.currentPosition / 1000, exoPlayer.duration / 1000)
+                handoff.checkpoint()
+                viewModel.savePlayerProgress(mediaId, currentPlayer)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            handoff.checkpoint()
+            viewModel.savePlayerProgress(mediaId, currentPlayer)
             videoMediaSession.release()
             exoPlayer.release()
         }
@@ -394,8 +451,12 @@ fun PlayerScreen(
     
     val isInPipMode by activity?.isInPipMode?.collectAsState() ?: mutableStateOf(false)
 
+    DisposableEffect(isCasting) {
+        activity?.canEnterPip = !isCasting
+        onDispose { activity?.canEnterPip = false }
+    }
+
     DisposableEffect(Unit) {
-        activity?.canEnterPip = true
         if (activity != null && window != null) {
             val controller = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
             
@@ -490,7 +551,7 @@ fun PlayerScreen(
         AndroidView(
             factory = {
                 PlayerView(context).apply {
-                    player = exoPlayer
+                    player = activePlayer
                     // Enable native subtitle button
                     setShowSubtitleButton(true)
                     // Enable native fullscreen button logic to cycle scaling modes
@@ -525,15 +586,15 @@ fun PlayerScreen(
                         
                         override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
                             if (e.x < width / 2) {
-                                exoPlayer.seekBack()
+                                currentPlayer.seekBack()
                             } else {
-                                exoPlayer.seekForward()
+                                currentPlayer.seekForward()
                             }
                             return true
                         }
 
                         override fun onScroll(e1: android.view.MotionEvent?, e2: android.view.MotionEvent, distanceX: Float, distanceY: Float): Boolean {
-                            if (e1 == null) return false
+                            if (e1 == null || handoff.isCasting) return false
                             val deltaY = e1.y - e2.y
                             val deltaX = e1.x - e2.x
                             if (!isScrolling && kotlin.math.abs(deltaY) > kotlin.math.abs(deltaX) && kotlin.math.abs(deltaY) > 50) {
@@ -574,9 +635,11 @@ fun PlayerScreen(
                 .fillMaxSize()
                 .then(dragModifier),
             update = { playerView ->
+                playerView.player = activePlayer
                 // Always fill layout bounds
                 playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
                 playerView.useController = !isInPipMode
+                playerView.controllerShowTimeoutMs = if (isCasting) 0 else 3000
                 
                 val contentFrame = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_content_frame)
                 if (contentFrame != null) {
@@ -619,7 +682,7 @@ fun PlayerScreen(
                         .clip(RoundedCornerShape(50))
                         .background(Color.White)
                         .clickable {
-                            exoPlayer.pause()
+                            activePlayer.pause()
                             nextEpisode?.let { onNextEpisode(it.id) }
                         }
                         .padding(horizontal = 24.dp, vertical = 12.dp)
@@ -642,7 +705,7 @@ fun PlayerScreen(
                 .align(Alignment.TopStart)
                 .padding(16.dp),
             onClick = { 
-                exoPlayer.pause()
+                activePlayer.pause()
                 onBack() 
             }
         ) {
@@ -653,6 +716,40 @@ fun PlayerScreen(
              )
         }
 
+        if (castPlayer != null) {
+            AndroidView(
+                factory = { viewContext ->
+                    // Theme.MediaServer supplies AppCompat attributes to both the
+                    // button and the chooser/controller fragments hosted by the activity.
+                    androidx.mediarouter.app.MediaRouteButton(viewContext).apply {
+                        contentDescription = "Cast to TV"
+                        com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(viewContext, this)
+                    }
+                },
+                modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).size(48.dp),
+            )
+        }
+        if (isCasting) {
+            Text(
+                text = "Casting to ${viewModel.castManager.castContext?.sessionManager?.currentCastSession?.castDevice?.friendlyName ?: "TV"}",
+                color = Color.White,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 32.dp, start = 72.dp, end = 72.dp),
+            )
+            if (subtitles.isNotEmpty()) {
+                GlassButton(
+                    onClick = {
+                        activity?.supportFragmentManager?.let { manager ->
+                            if (manager.findFragmentByTag("cast_subtitles") == null) {
+                                com.google.android.gms.cast.framework.media.TracksChooserDialogFragment.newInstance()
+                                    .show(manager, "cast_subtitles")
+                            }
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 80.dp),
+                ) { Text("Subtitles") }
+            }
+        }
+
         if (errorMessage != null) {
             Box(
                 modifier = Modifier
@@ -660,11 +757,14 @@ fun PlayerScreen(
                     .background(Color.Black.copy(alpha = 0.8f))
                     .padding(16.dp)
             ) {
-                Text(
-                    text = errorMessage!!,
-                    color = Color.Red,
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = errorMessage!!,
+                        color = Color.White,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge
+                    )
+                    GlassButton(onClick = { errorMessage = null }) { Text("Dismiss") }
+                }
             }
         }
         

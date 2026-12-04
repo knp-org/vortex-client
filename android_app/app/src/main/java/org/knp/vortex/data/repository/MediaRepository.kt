@@ -188,6 +188,8 @@ class MediaRepository @Inject constructor(
 
     suspend fun browseLibrary(id: Long, path: String?) = runCatching { api.browseLibrary(id, path) }
 
+    suspend fun getMediaInfo(id: Long) = api.getMediaInfo(id)
+
     // Music browse
     suspend fun getArtists(libraryId: Long? = null) = runCatching { api.getArtists(libraryId) }
 
@@ -230,34 +232,28 @@ class MediaRepository @Inject constructor(
     suspend fun getGalleryDetail(id: Long) = runCatching { api.getGalleryDetail(id) }
 
     suspend fun getContinueWatching() = runCatching {
-        withShowPosters(api.getContinueWatching().map { it.toMediaItem() })
+        // The server already gives episodes their show's poster.
+        api.getContinue(kind = "watching").map { it.toMediaItem() }
     }
 
-    /**
-     * Episode entries carry the episode's own artwork (a 16/9 still); swap in the
-     * show poster so resume cards match the poster cards on the rest of the home
-     * screen. Lookups run in parallel and each series is fetched only once; an
-     * entry keeps its original artwork if the show can't be resolved.
-     */
-    private suspend fun withShowPosters(items: List<MediaItemDto>): List<MediaItemDto> = coroutineScope {
-        val episodes = items.filter { it.media_type == "episode" }
-        if (episodes.isEmpty()) return@coroutineScope items
-
-        val seriesIdByEpisode = episodes
-            .map { e -> async { e.id to runCatching { api.getMediaDetails(e.id).series_id }.getOrNull() } }
-            .awaitAll().toMap()
-
-        val posterBySeries = seriesIdByEpisode.values.filterNotNull().distinct()
-            .map { sid -> async { sid to runCatching { api.getSeriesDetail(sid).poster_url }.getOrNull() } }
-            .awaitAll().toMap()
-
-        items.map { item ->
-            val poster = seriesIdByEpisode[item.id]?.let { posterBySeries[it] }
-            if (poster != null) item.copy(poster_url = poster) else item
-        }
+    /** In-progress books for the "Continue Reading" row, optionally for one library. */
+    suspend fun getContinueReading(libraryId: Long? = null) = runCatching {
+        api.getContinue(kind = "reading", libraryId = libraryId)
     }
 
     suspend fun getProgress(id: Long) = runCatching { api.getProgress(id) }
+
+    suspend fun clearProgress(id: Long) = runCatching {
+        val response = api.clearProgress(id)
+        if (!response.isSuccessful) throw Exception("Clear progress failed: ${response.code()}")
+    }
+
+    suspend fun completeProgress(id: Long) = runCatching {
+        val response = api.completeProgress(id)
+        if (!response.isSuccessful) throw Exception("Mark finished failed: ${response.code()}")
+    }
+
+    suspend fun getLibraryProgress(libraryId: Long) = runCatching { api.getLibraryProgress(libraryId) }
 
     suspend fun updateProgress(id: Long, position: Long, total: Long, readingStyle: String? = null) = runCatching {
         api.updateProgress(id, ProgressDto(position, total, readingStyle))

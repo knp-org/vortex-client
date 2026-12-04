@@ -9,6 +9,10 @@ export interface BookInfo {
     format: BookFormat;
     page_count?: number | null;
     reading_mode: ReadingMode;
+    /** Where this user left off: page index for CBZ/PDF, percent for EPUB. */
+    position?: number;
+    /** Exact EPUB resume point (epub.js CFI); null for paged formats / unread. */
+    location?: string | null;
 }
 
 export const bookService = {
@@ -30,11 +34,15 @@ export const bookService = {
         return api.post(`/books/${id}/reading-mode`, { reading_mode });
     },
 
-    async getProgress(id: number | string): Promise<{ position: number }> {
-        return api.get<{ position: number }>(`/media/${id}/progress`);
+    async getProgress(id: number | string): Promise<{ position: number; location?: string | null }> {
+        return api.get<{ position: number; location?: string | null }>(`/media/${id}/progress`);
     },
 
-    async saveProgress(id: number | string, position: number, total_duration: number): Promise<void> {
-        return api.post(`/media/${id}/progress`, { position, total_duration });
+    /**
+     * Persist the reading position. `location` is the EPUB CFI (omit it for
+     * paged formats — the server keeps any previously stored value).
+     */
+    async saveProgress(id: number | string, position: number, total_duration: number, location?: string): Promise<void> {
+        return api.post(`/media/${id}/progress`, { position, total_duration, location });
     },
 };

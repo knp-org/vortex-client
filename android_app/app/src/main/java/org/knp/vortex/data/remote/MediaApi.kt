@@ -22,11 +22,30 @@ interface MediaApi {
     @GET("$API_VERSION/libraries/{id}/browse")
     suspend fun browseLibrary(@Path("id") id: Long, @Query("path") path: String?): List<FileSystemEntryDto>
 
+    @GET("$API_VERSION/stream/{id}/mediainfo")
+    suspend fun getMediaInfo(@Path("id") id: Long): MediaInfoDto
+
+    /** In-progress items: `watching` = movies + episodes, `reading` = books. */
     @GET("$API_VERSION/continue")
-    suspend fun getContinueWatching(): List<ContinueItemDto>
+    suspend fun getContinue(
+        @Query("kind") kind: String,
+        @Query("library_id") libraryId: Long? = null
+    ): List<ContinueItemDto>
 
     @GET("$API_VERSION/media/{id}/progress")
     suspend fun getProgress(@Path("id") id: Long): ProgressDto
+
+    /** Forget this user's progress ("Remove from row" / "Mark as unread"). */
+    @retrofit2.http.DELETE("$API_VERSION/media/{id}/progress")
+    suspend fun clearProgress(@Path("id") id: Long): retrofit2.Response<Unit>
+
+    /** Mark finished for this user ("Mark as watched/read"). */
+    @POST("$API_VERSION/media/{id}/progress/complete")
+    suspend fun completeProgress(@Path("id") id: Long): retrofit2.Response<Unit>
+
+    /** This user's state for every started/finished item in a library. */
+    @GET("$API_VERSION/me/progress")
+    suspend fun getLibraryProgress(@Query("library_id") libraryId: Long): List<ProgressStatusDto>
 
     // Per-kind detail; the server returns a `kind`-discriminated JSON object that we
     // parse into one superset DTO and map to the UI model in the repository.
@@ -237,6 +256,8 @@ data class ContinueItemDto(
     val position: Long,
     val total_duration: Long,
     val reading_style: String?,
+    /** Exact EPUB resume point (epub.js CFI); null for paged formats. */
+    val location: String? = null,
     val stream_url: String
 )
 
@@ -411,7 +432,11 @@ data class BookInfoDto(
     val title: String?,
     val format: String,
     val page_count: Long?,
-    val reading_mode: String
+    val reading_mode: String,
+    /** Where this user left off: page index for CBZ/PDF, percent for EPUB. */
+    val position: Long = 0,
+    /** Exact EPUB resume point (epub.js CFI). */
+    val location: String? = null
 )
 
 data class SubtitleTrackDto(
@@ -515,10 +540,20 @@ data class LibraryDto(
     val default_reading_mode: String? = null
 )
 
+/** Per-user read/watch state of one item (server `ProgressStatusItem`); absent = not started. */
+data class ProgressStatusDto(
+    val item_id: Long,
+    val position: Long,
+    val total_duration: Long,
+    val completed: Boolean
+)
+
 data class ProgressDto(
     val position: Long,
     val total_duration: Long? = 0,
-    val reading_style: String? = null
+    val reading_style: String? = null,
+    /** Opaque resume locator (EPUB CFI); null keeps the stored value. */
+    val location: String? = null
 )
 
 // TV Show / Comic UI models (mapped from server Cards/SeriesDetail in the repository).

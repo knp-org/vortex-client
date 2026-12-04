@@ -184,9 +184,15 @@ const EpubViewer: React.FC<{
     id: string;
     readingMode: ReadingMode;
     initialPercent: number;
-    onProgress: (percent: number) => void;
+    /** Exact resume point (CFI); preferred over `initialPercent` when present. */
+    initialCfi: string | null;
+    onProgress: (percent: number, cfi?: string) => void;
     navRef: React.MutableRefObject<{ next: () => void; prev: () => void } | null>;
-}> = ({ id, readingMode, initialPercent, onProgress, navRef }) => {
+}> = ({ id, readingMode, initialPercent, initialCfi, onProgress, navRef }) => {
+    // The latest CFI, so re-creating the rendition (reading-mode change) keeps
+    // the reader where it is instead of jumping back to the opening position.
+    const cfiRef = useRef<string | null>(initialCfi);
+
     const hostRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -213,8 +219,10 @@ const EpubViewer: React.FC<{
         book.ready
             .then(() => book.locations.generate(1200))
             .then(() => {
-                const target = initialPercent > 0 ? book.locations.cfiFromPercentage(initialPercent / 100) : undefined;
-                return rendition.display(target);
+                const target = cfiRef.current
+                    ?? (initialPercent > 0 ? book.locations.cfiFromPercentage(initialPercent / 100) : undefined);
+                // A stale CFI (e.g. the file was replaced) must not strand the reader.
+                return rendition.display(target).catch(() => rendition.display());
             })
             .then(() => { displayed = true; })
             .catch((e: unknown) => console.error('EPUB load failed', e));
@@ -222,7 +230,9 @@ const EpubViewer: React.FC<{
         rendition.on('relocated', (location: any) => {
             if (!displayed) return;
             const pct = location?.start?.percentage;
-            if (typeof pct === 'number') onProgress(Math.round(pct * 100));
+            const cfi: string | undefined = location?.start?.cfi;
+            if (cfi) cfiRef.current = cfi;
+            if (typeof pct === 'number') onProgress(Math.round(pct * 100), cfi);
         });
 
         return () => {
@@ -250,12 +260,13 @@ export const Reader: React.FC = () => {
     const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
     const [pageCount, setPageCount] = useState(0);
     const [initialPage, setInitialPage] = useState(0);
+    const [initialCfi, setInitialCfi] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [menuOpen, setMenuOpen] = useState(false);
 
     const pagedRef = useRef<PagedViewerHandle>(null);
     const epubNavRef = useRef<{ next: () => void; prev: () => void } | null>(null);
-    const lastSaved = useRef<number>(-1);
+    const lastSaved = useRef<string>('');
 
     // Load book info + restore progress.
     useEffect(() => {
@@ -263,15 +274,14 @@ export const Reader: React.FC = () => {
         let cancelled = false;
         (async () => {
             try {
-                const [bookInfo, progress] = await Promise.all([
-                    bookService.info(id),
-                    bookService.getProgress(id).catch(() => ({ position: 0 })),
-                ]);
+                // `info` carries this user's resume point (page / percent + EPUB CFI).
+                const bookInfo = await bookService.info(id);
                 if (cancelled) return;
                 setInfo(bookInfo);
                 setReadingMode(bookInfo.reading_mode ?? DEFAULT_READING_MODE);
-                setInitialPage(progress.position || 0);
-                setCurrentPage(progress.position || 0);
+                setInitialPage(bookInfo.position || 0);
+                setInitialCfi(bookInfo.location ?? null);
+                setCurrentPage(bookInfo.position || 0);
                 if (bookInfo.format === 'cbz' && bookInfo.page_count) {
                     setPageCount(bookInfo.page_count);
                 }
@@ -297,18 +307,43 @@ export const Reader: React.FC = () => {
         return () => { cancelled = true; task.destroy(); };
     }, [id, info?.format]);
 
-    // Persist reading position (deduped) for paged formats.
-    const saveProgress = useCallback((page: number) => {
-        if (!id) return;
-        if (page === lastSaved.current) return;
-        lastSaved.current = page;
+    // Persist reading position: page index for CBZ/PDF; percent plus the exact
+    // CFI for EPUB, so "Continue Reading" lands on the same spot. Saves are
+    // debounced while paging and flushed when leaving or hiding the reader.
+    const pendingSave = useRef<{ page: number; cfi?: string } | null>(null);
+    const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const flushProgress = useCallback(() => {
+        if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
+        const pending = pendingSave.current;
+        pendingSave.current = null;
+        if (!id || !pending) return;
+        const key = `${pending.page}|${pending.cfi ?? ''}`;
+        if (key === lastSaved.current) return;
+        lastSaved.current = key;
         const total = info?.format === 'epub' ? 100 : (pageCount || 0);
-        bookService.saveProgress(id, page, total).catch(() => { /* best effort */ });
+        bookService.saveProgress(id, pending.page, total, pending.cfi).catch(() => { /* best effort */ });
     }, [id, info?.format, pageCount]);
 
-    const handlePageChange = useCallback((page: number) => {
+    const saveProgress = useCallback((page: number, cfi?: string) => {
+        pendingSave.current = { page, cfi };
+        if (saveTimer.current) clearTimeout(saveTimer.current);
+        saveTimer.current = setTimeout(flushProgress, 1500);
+    }, [flushProgress]);
+
+    // Flush the last position when the tab is hidden or the reader closes.
+    useEffect(() => {
+        const onHide = () => { if (document.visibilityState === 'hidden') flushProgress(); };
+        document.addEventListener('visibilitychange', onHide);
+        return () => {
+            document.removeEventListener('visibilitychange', onHide);
+            flushProgress();
+        };
+    }, [flushProgress]);
+
+    const handlePageChange = useCallback((page: number, cfi?: string) => {
         setCurrentPage(page);
-        saveProgress(page);
+        saveProgress(page, cfi);
     }, [saveProgress]);
 
     // Change + persist the reading mode.
@@ -437,6 +472,7 @@ export const Reader: React.FC = () => {
                         id={id}
                         readingMode={readingMode}
                         initialPercent={initialPage}
+                        initialCfi={initialCfi}
                         onProgress={handlePageChange}
                         navRef={epubNavRef}
                     />
