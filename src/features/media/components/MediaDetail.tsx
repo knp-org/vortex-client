@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MainLayout } from '@/app/layout/MainLayout';
 import {
     GlassBadge,
@@ -11,6 +11,7 @@ import {
     IconBookOpen,
     IconFavorites,
     IconEdit,
+    IconListPlus,
     IconLock,
     IconMoreVertical,
     IconPlay,
@@ -24,6 +25,7 @@ import { CastRow } from './CastRow';
 import { EpisodesSection } from './EpisodesSection';
 import { resolveImageUrl } from '@/services';
 import { useMediaDetail } from '../hooks/useMediaDetail';
+import { AddToReadingListModal } from '@/features/reading-lists';
 
 export const MediaDetail: React.FC = () => {
     const {
@@ -37,6 +39,7 @@ export const MediaDetail: React.FC = () => {
         trailerUrl, openTrailer,
         isFavorite, toggleFavorite,
     } = useMediaDetail();
+    const [isReadingListOpen, setIsReadingListOpen] = useState(false);
 
     if (isLoading) {
         return (
@@ -239,6 +242,19 @@ export const MediaDetail: React.FC = () => {
                                     )}
                                 </GlassButton>
 
+                                {isBook && media && (
+                                    <GlassButton
+                                        variant="secondary"
+                                        shape="pill"
+                                        onClick={() => setIsReadingListOpen(true)}
+                                        title="Add to reading list"
+                                    >
+                                        <span className="inline-flex items-center gap-2">
+                                            <IconListPlus size={18} glow={false} /> Reading List
+                                        </span>
+                                    </GlassButton>
+                                )}
+
                                 {trailerUrl && (
                                     <GlassButton
                                         variant="secondary"
@@ -377,6 +393,10 @@ export const MediaDetail: React.FC = () => {
                     currentTitle={title || ""}
                     isSeries={!!isSeries}
                 />
+
+                {isReadingListOpen && media && (
+                    <AddToReadingListModal itemIds={[media.id]} onClose={() => setIsReadingListOpen(false)} />
+                )}
             </GlassCard>
         </MainLayout >
     );

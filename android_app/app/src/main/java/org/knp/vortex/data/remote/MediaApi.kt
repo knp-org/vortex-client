@@ -190,6 +190,28 @@ interface MediaApi {
     @retrofit2.http.DELETE("$API_VERSION/me/playlists/{id}/tracks/{itemId}")
     suspend fun removePlaylistTrack(@Path("id") id: Long, @Path("itemId") itemId: Long): retrofit2.Response<Unit>
 
+    // Per-user reading lists: ordered book items across any books (server routes under /me/reading-lists).
+    @GET("$API_VERSION/me/reading-lists")
+    suspend fun getReadingLists(): List<ReadingListDto>
+
+    @POST("$API_VERSION/me/reading-lists")
+    suspend fun createReadingList(@Body request: ReadingListNameRequest): ReadingListDto
+
+    @GET("$API_VERSION/me/reading-lists/{id}")
+    suspend fun getReadingListDetail(@Path("id") id: Long): ReadingListDetailDto
+
+    @retrofit2.http.DELETE("$API_VERSION/me/reading-lists/{id}")
+    suspend fun deleteReadingList(@Path("id") id: Long): retrofit2.Response<Unit>
+
+    @POST("$API_VERSION/me/reading-lists/{id}/items")
+    suspend fun addReadingListItem(@Path("id") id: Long, @Body request: AddTrackRequest): retrofit2.Response<Unit>
+
+    @retrofit2.http.PUT("$API_VERSION/me/reading-lists/{id}/items")
+    suspend fun reorderReadingList(@Path("id") id: Long, @Body request: ReorderReadingListRequest): retrofit2.Response<Unit>
+
+    @retrofit2.http.DELETE("$API_VERSION/me/reading-lists/{id}/items/{itemId}")
+    suspend fun removeReadingListItem(@Path("id") id: Long, @Path("itemId") itemId: Long): retrofit2.Response<Unit>
+
     // Photo galleries (Images libraries): galleries group photos into albums,
     // parallel to series → episodes. Listing returns gallery Cards (kind "gallery",
     // with up to 4 `thumbs` for a mosaic); detail carries the album's photos.
@@ -414,6 +436,44 @@ data class CreatePlaylistRequest(
 // Server expects `item_id` (the media_items.id of the track).
 data class AddTrackRequest(
     val item_id: Long
+)
+
+// Per-user reading list summary (server `ReadingListDto`).
+data class ReadingListDto(
+    val id: Long,
+    val name: String,
+    val item_count: Long,
+    val created_at: String?
+)
+
+// One book item in a reading list, with this user's progress (server `ReadingListEntry`).
+data class ReadingListEntryDto(
+    val item_id: Long,
+    val title: String?,
+    val book_series_id: Long?,
+    val series_name: String?,
+    val chapter_number: Double?,
+    val poster_url: String?,
+    val page_count: Long?,
+    /** Saved position (page index, or percent for EPUB); null = unstarted. */
+    val position: Long?,
+    val total: Long?,
+    val completed: Boolean
+)
+
+// Reading list with its entries in reading order (server `ReadingListDetail`).
+data class ReadingListDetailDto(
+    val id: Long,
+    val name: String,
+    val items: List<ReadingListEntryDto>
+)
+
+data class ReadingListNameRequest(
+    val name: String
+)
+
+data class ReorderReadingListRequest(
+    val item_ids: List<Long>
 )
 
 data class LyricsDto(

@@ -15,6 +15,7 @@ Shape: `features/<name>/{ components/, hooks/, index.ts }`. Data/state lives in
 | **books** | Book/comic series detail | `BookSeriesDetail` |
 | **player** | Video player (HLS + embedded mpv) + controls toolkit | `Player`, `MpvOverlay`, `PlayerControls`, `useMpvPlayerBackend`, … |
 | **reader** | On-demand pdf/epub reader (lazy-loaded) | `Reader` |
+| **reading-lists** | Per-user ordered lists of book chapters across any books; next/prev hand-off in the reader | `ReadingLists`, `AddToReadingListModal`, `useReadingListNav`, `readerPath` |
 | **settings** | Settings screen + tabs (account, libraries, metadata, player, …) | `Settings` |
 
 Cross-feature use today: `library` and `settings` consume `media`/`library`

@@ -3,10 +3,13 @@ import {
     IconArrowLeft,
     IconBookOpen,
     IconCheck,
+    IconChevronLeft,
+    IconChevronRight,
     IconSettings2,
     IconSpinner
 } from '@knp-org/liquid-glass-ui';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useReadingListNav, readerPath } from '@/features/reading-lists';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import ePub from 'epubjs';
@@ -250,9 +253,18 @@ const EpubViewer: React.FC<{
 /* Main reader page                                                    */
 /* ------------------------------------------------------------------ */
 
+/** Remounts the reader per book so moving through a reading list starts fresh. */
 export const Reader: React.FC = () => {
     const { id } = useParams<{ id: string }>();
+    return <ReaderView key={id} />;
+};
+
+const ReaderView: React.FC = () => {
+    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const listId = Number(searchParams.get('list')) || undefined;
+    const listNav = useReadingListNav(listId, id ? Number(id) : undefined);
 
     const [info, setInfo] = useState<BookInfo | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -353,6 +365,16 @@ export const Reader: React.FC = () => {
         if (id) bookService.setReadingMode(id, mode).catch(console.error);
     }, [id]);
 
+    // Reading-list hand-off: on the last page, "next" opens the list's next item.
+    // `replace` keeps Back pointing at the list rather than every chapter read.
+    const atEnd = info?.format === 'epub' ? currentPage >= 99 : pageCount > 0 && currentPage >= pageCount - 1;
+    const openEntry = useCallback((itemId: number) => {
+        flushProgress();
+        navigate(readerPath(itemId, listId), { replace: true });
+    }, [flushProgress, navigate, listId]);
+    const advanceRef = useRef<(() => void) | null>(null);
+    advanceRef.current = atEnd && listNav.next ? () => openEntry(listNav.next!.item_id) : null;
+
     // Keyboard navigation: page turn + escape.
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -361,6 +383,7 @@ export const Reader: React.FC = () => {
             const prev = ['ArrowLeft', 'ArrowUp', 'PageUp'];
             if (next.includes(e.key)) {
                 e.preventDefault();
+                if (advanceRef.current) { advanceRef.current(); return; }
                 pagedRef.current?.next();
                 epubNavRef.current?.next();
             } else if (prev.includes(e.key)) {
@@ -403,6 +426,29 @@ export const Reader: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
+                    {listNav.position && (
+                        <div className="flex items-center gap-1">
+                            <button
+                                onClick={() => listNav.prev && openEntry(listNav.prev.item_id)}
+                                disabled={!listNav.prev}
+                                className="p-2 rounded-full hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                                title="Previous in reading list"
+                            >
+                                <IconChevronLeft size={18} />
+                            </button>
+                            <span className="text-xs text-outline-variant tabular-nums font-label truncate max-w-40" title={listNav.listName}>
+                                {listNav.listName} · {listNav.position.index + 1}/{listNav.position.count}
+                            </span>
+                            <button
+                                onClick={() => listNav.next && openEntry(listNav.next.item_id)}
+                                disabled={!listNav.next}
+                                className="p-2 rounded-full hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                                title="Next in reading list"
+                            >
+                                <IconChevronRight size={18} />
+                            </button>
+                        </div>
+                    )}
                     {info.format !== 'epub' && pageCount > 0 && (
                         <span className="text-xs text-outline-variant tabular-nums font-label">
                             {currentPage + 1} / {pageCount}
@@ -476,6 +522,21 @@ export const Reader: React.FC = () => {
                         onProgress={handlePageChange}
                         navRef={epubNavRef}
                     />
+                )}
+
+                {atEnd && listNav.next && (
+                    <button
+                        onClick={() => openEntry(listNav.next!.item_id)}
+                        className="absolute bottom-6 right-6 z-30 flex items-center gap-3 pl-5 pr-4 py-3 rounded-full bg-black/80 backdrop-blur-glass border border-outline text-primary shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:bg-black/90 font-label"
+                    >
+                        <span className="flex flex-col items-start leading-tight">
+                            <span className="text-[10px] uppercase tracking-wider text-outline-variant">Up next</span>
+                            <span className="text-sm max-w-56 truncate">
+                                {[listNav.next.series_name, listNav.next.title].filter(Boolean).join(' · ') || 'Next item'}
+                            </span>
+                        </span>
+                        <IconChevronRight size={18} />
+                    </button>
                 )}
             </div>
         </div>

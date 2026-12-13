@@ -21,6 +21,7 @@ fun LibraryScreen(
     onOpenPlaylist: (Long) -> Unit,
     onOpenGallery: (Long) -> Unit,
     onReadBook: (Long) -> Unit,
+    onOpenReadingLists: () -> Unit,
     onBack: () -> Unit
 ) {
     when (libraryType.lowercase()) {
@@ -39,6 +40,7 @@ fun LibraryScreen(
             onOpenSeries = { id -> onOpenSeries(id, libraryType) },
             onOpenBook = { id -> onPlayMedia(id, libraryType) },
             onReadBook = onReadBook,
+            onOpenReadingLists = onOpenReadingLists,
             onBack = onBack
         )
         "music" -> MusicLibraryScreen(

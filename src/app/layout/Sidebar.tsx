@@ -109,6 +109,16 @@ export const Sidebar: React.FC = () => {
                         <span className="font-bold">Playlists</span>
                     </div>
                     <div
+                        onClick={() => navigate('/reading-lists')}
+                        className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${location.pathname.startsWith('/reading-lists')
+                            ? 'bg-white/10 text-primary border border-white/20 shadow-inner'
+                            : 'text-outline-variant hover:bg-white/5 hover:text-primary'
+                            } font-heading`}
+                    >
+                        <span className="text-lg"><IconBookOpen size={20} /></span>
+                        <span className="font-bold">Reading Lists</span>
+                    </div>
+                    <div
                         onClick={() => navigate('/settings')}
                         className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${isSettingsActive
                             ? 'bg-white/10 text-primary border border-white/20 shadow-inner'

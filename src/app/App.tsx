@@ -8,6 +8,7 @@ import { Settings } from '@/features/settings';
 import { Player, MpvOverlay } from '@/features/player';
 import { MusicPlayerProvider, MusicPlayerBar, FullScreenPlayer, AlbumDetail, ArtistDetail, Playlists } from '@/features/music';
 import { GalleryDetail, RecycleBin } from '@/features/images';
+import { ReadingLists } from '@/features/reading-lists';
 
 // The reader pulls in heavy renderers (pdf.js / epub.js); load it on demand
 // so they stay out of the main bundle.
@@ -67,6 +68,8 @@ function App() {
               <Route path="/artists/:id" element={<RouteGuard><ArtistDetail /></RouteGuard>} />
               <Route path="/playlists" element={<RouteGuard><Playlists /></RouteGuard>} />
               <Route path="/playlists/:id" element={<RouteGuard><Playlists /></RouteGuard>} />
+              <Route path="/reading-lists" element={<RouteGuard><ReadingLists /></RouteGuard>} />
+              <Route path="/reading-lists/:id" element={<RouteGuard><ReadingLists /></RouteGuard>} />
               <Route path="/player/:id" element={<RouteGuard><Player /></RouteGuard>} />
               <Route path="/reader/:id" element={
                 <RouteGuard>

@@ -44,6 +44,7 @@ fun CbzReaderScreen(
     val pageCount by viewModel.pageCount.collectAsState()
     val readingStyle by viewModel.readingStyle.collectAsState()
     val nextChapterId by viewModel.nextChapterId.collectAsState()
+    val readingListName by viewModel.readingListName.collectAsState()
     val serverUrl = viewModel.getServerUrl()
     
     var showControls by remember { mutableStateOf(false) }
@@ -91,7 +92,7 @@ fun CbzReaderScreen(
                         if (page < pageCount) {
                             PageImage(page, mediaId, serverUrl)
                         } else {
-                            NextChapterScreen(nextChapterId, onNextChapter)
+                            NextChapterScreen(nextChapterId, onNextChapter, readingListName)
                         }
                     }
                 }
@@ -104,7 +105,7 @@ fun CbzReaderScreen(
                         if (page < pageCount) {
                             PageImage(page, mediaId, serverUrl)
                         } else {
-                            NextChapterScreen(nextChapterId, onNextChapter)
+                            NextChapterScreen(nextChapterId, onNextChapter, readingListName)
                         }
                     }
                 }
@@ -141,11 +142,11 @@ fun CbzReaderScreen(
                                         ) {
                                         Icon(GlassIcons.ArrowRight, contentDescription = null)
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Read Next Chapter")
+                                        Text(nextLabel(readingListName))
                                     }
                                 } else {
                                     Text(
-                                        text = "End of Series",
+                                        text = endLabel(readingListName),
                                         color = Color.White,
                                         style = MaterialTheme.typography.titleLarge
                                     )
@@ -227,7 +228,7 @@ fun PageImage(page: Int, mediaId: Long, serverUrl: String) {
 }
 
 @Composable
-fun NextChapterScreen(nextChapterId: Long?, onNextChapter: (Long) -> Unit) {
+fun NextChapterScreen(nextChapterId: Long?, onNextChapter: (Long) -> Unit, readingListName: String? = null) {
     Box(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         contentAlignment = Alignment.Center
@@ -238,14 +239,20 @@ fun NextChapterScreen(nextChapterId: Long?, onNextChapter: (Long) -> Unit) {
                 ) {
                 Icon(GlassIcons.ArrowRight, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Read Next Chapter")
+                Text(nextLabel(readingListName))
             }
         } else {
             Text(
-                text = "End of Series",
+                text = endLabel(readingListName),
                 color = Color.White,
                 style = MaterialTheme.typography.titleLarge
             )
         }
     }
 }
+
+private fun nextLabel(readingListName: String?) =
+    if (readingListName != null) "Next in $readingListName" else "Read Next Chapter"
+
+private fun endLabel(readingListName: String?) =
+    if (readingListName != null) "End of $readingListName" else "End of Series"

@@ -220,6 +220,36 @@ export interface PlaylistDetail {
     tracks: Track[];
 }
 
+/** A per-user, ordered list of book items (chapters/volumes) across any books. */
+export interface ReadingList {
+    id: number;
+    name: string;
+    item_count: number;
+    created_at?: string;
+}
+
+/** One book item in a reading list, with the caller's progress on it. */
+export interface ReadingListEntry {
+    /** Book media-item id; open with `/reader/:id`. */
+    item_id: number;
+    title?: string;
+    book_series_id?: number;
+    series_name?: string;
+    chapter_number?: number;
+    poster_url?: string;
+    page_count?: number;
+    /** Saved position (page index, or percent for EPUB); absent = unstarted. */
+    position?: number;
+    total?: number;
+    completed: boolean;
+}
+
+export interface ReadingListDetail {
+    id: number;
+    name: string;
+    items: ReadingListEntry[];
+}
+
 /** Per-user read/watch state of one item (absent = not started). */
 export interface ProgressStatus {
     item_id: number;

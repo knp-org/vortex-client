@@ -103,6 +103,7 @@ fun BookLibraryScreen(
     onOpenSeries: (Long) -> Unit,
     onOpenBook: (Long) -> Unit,
     onReadBook: (Long) -> Unit,
+    onOpenReadingLists: () -> Unit,
     onBack: () -> Unit,
     viewModel: BookLibraryViewModel = hiltViewModel()
 ) {
@@ -115,6 +116,9 @@ fun BookLibraryScreen(
         title = libraryDisplayTitle(libraryName, libraryType),
         onBack = onBack,
         actions = {
+            GlassPlainIconButton(onClick = onOpenReadingLists) {
+                Icon(GlassIcons.List, contentDescription = "Reading lists", tint = Color.White)
+            }
             GlassPlainIconButton(onClick = { viewModel.load(libraryId) }) {
                 Icon(GlassIcons.Refresh, contentDescription = "Reload books", tint = Color.White)
             }

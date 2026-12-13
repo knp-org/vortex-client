@@ -226,6 +226,35 @@ class MediaRepository @Inject constructor(
         if (!response.isSuccessful) throw Exception("Remove failed: ${response.code()}")
     }
 
+    // Per-user reading lists (books only). DTOs are already in UI shape, so no mappers needed.
+    suspend fun getReadingLists() = runCatching { api.getReadingLists() }
+
+    suspend fun createReadingList(name: String) = runCatching {
+        api.createReadingList(org.knp.vortex.data.remote.ReadingListNameRequest(name))
+    }
+
+    suspend fun getReadingListDetail(id: Long) = runCatching { api.getReadingListDetail(id) }
+
+    suspend fun deleteReadingList(id: Long) = runCatching {
+        val response = api.deleteReadingList(id)
+        if (!response.isSuccessful) throw Exception("Delete failed: ${response.code()}")
+    }
+
+    suspend fun addToReadingList(listId: Long, itemId: Long) = runCatching {
+        val response = api.addReadingListItem(listId, org.knp.vortex.data.remote.AddTrackRequest(itemId))
+        if (!response.isSuccessful) throw Exception("Add failed: ${response.code()}")
+    }
+
+    suspend fun reorderReadingList(listId: Long, itemIds: List<Long>) = runCatching {
+        val response = api.reorderReadingList(listId, org.knp.vortex.data.remote.ReorderReadingListRequest(itemIds))
+        if (!response.isSuccessful) throw Exception("Reorder failed: ${response.code()}")
+    }
+
+    suspend fun removeFromReadingList(listId: Long, itemId: Long) = runCatching {
+        val response = api.removeReadingListItem(listId, itemId)
+        if (!response.isSuccessful) throw Exception("Remove failed: ${response.code()}")
+    }
+
     // Photo galleries (Images libraries). DTOs are already in UI shape, so no mappers needed.
     suspend fun getGalleries(libraryId: Long? = null) = runCatching { api.getGalleries(libraryId) }
 

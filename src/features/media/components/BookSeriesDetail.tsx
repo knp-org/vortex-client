@@ -10,11 +10,13 @@ import {
     GlassText,
     IconArrowLeft,
     IconBookOpen,
-    IconEdit
+    IconEdit,
+    IconListPlus
 } from '@knp-org/liquid-glass-ui';
 import { EditMetadataModal } from './EditMetadataModal';
 import { resolveImageUrl, mediaService } from '@/services';
 import { useAuth } from '@/features/auth';
+import { AddToReadingListModal } from '@/features/reading-lists';
 import type { BookSeriesDetail as BookSeriesDetailType, BookDetail } from '@/types';
 
 export const BookSeriesDetail: React.FC = () => {
@@ -27,6 +29,7 @@ export const BookSeriesDetail: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isEditOpen, setIsEditOpen] = useState(false);
+    const [readingListItems, setReadingListItems] = useState<number[] | null>(null);
 
     const loadSeries = React.useCallback(async () => {
         if (!seriesId) return;
@@ -137,6 +140,17 @@ export const BookSeriesDetail: React.FC = () => {
                                     <IconBookOpen className="w-4 h-4 mr-2" />
                                     <span className="font-bold">Start Reading</span>
                                 </GlassButton>
+                                <GlassButton
+                                    variant="secondary"
+                                    shape="pill"
+                                    onClick={() => setReadingListItems(chapters.map(c => c.id))}
+                                    disabled={chapters.length === 0}
+                                    title="Add all chapters to a reading list"
+                                >
+                                    <span className="inline-flex items-center gap-2">
+                                        <IconListPlus size={18} glow={false} /> Add to Reading List
+                                    </span>
+                                </GlassButton>
                             </div>
 
                             {series.plot && (
@@ -187,6 +201,17 @@ export const BookSeriesDetail: React.FC = () => {
                                         )}
                                     </div>
                                 </div>
+                                <GlassButton
+                                    variant="ghost"
+                                    shape="circle"
+                                    size="sm"
+                                    onClick={(e) => { e.stopPropagation(); setReadingListItems([chapter.id]); }}
+                                    aria-label="Add to reading list"
+                                    title="Add to reading list"
+                                    className="shrink-0"
+                                >
+                                    <IconListPlus size={16} glow={false} />
+                                </GlassButton>
                             </div>
                         ))}
                     </div>
@@ -200,6 +225,9 @@ export const BookSeriesDetail: React.FC = () => {
                     source={series}
                     onSaved={loadSeries}
                 />
+                {readingListItems && (
+                    <AddToReadingListModal itemIds={readingListItems} onClose={() => setReadingListItems(null)} />
+                )}
             </GlassCard>
         </MainLayout>
     );

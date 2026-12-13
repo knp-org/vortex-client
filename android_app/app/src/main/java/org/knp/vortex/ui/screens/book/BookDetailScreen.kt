@@ -10,7 +10,9 @@ import org.knp.liquidglass.theme.LiquidGlassShapes
 import org.knp.liquidglass.components.GlassBackground
 import org.knp.liquidglass.components.GlassButton
 import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassIconButton
 import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.vortex.ui.screens.readinglist.AddToReadingListSheet
 import org.knp.liquidglass.components.GlassSurface
 import org.knp.liquidglass.components.GlassTopBar
 import org.knp.liquidglass.theme.LiquidGlassColors
@@ -53,9 +55,14 @@ fun BookDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     var showMenu by remember { mutableStateOf(false) }
+    var showReadingListSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(mediaId) {
         viewModel.loadMedia(mediaId)
+    }
+
+    if (showReadingListSheet) {
+        AddToReadingListSheet(itemIds = listOf(mediaId), onDismiss = { showReadingListSheet = false })
     }
 
     GlassBackground {
@@ -152,13 +159,19 @@ fun BookDetailScreen(
                                     
                                     Spacer(modifier = Modifier.height(12.dp))
                                     
-                                    GlassButton(
-                                        onClick = { onRead(mediaId) },
-                                        shape = RoundedCornerShape(24.dp),
-                                        ) {
-                                        Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        GlassButton(
+                                            onClick = { onRead(mediaId) },
+                                            shape = RoundedCornerShape(24.dp),
+                                            ) {
+                                            Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text("Read Now", fontWeight = FontWeight.Bold)
+                                        }
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Read Now", fontWeight = FontWeight.Bold)
+                                        GlassIconButton(onClick = { showReadingListSheet = true }) {
+                                            Icon(GlassIcons.BookmarkAdd, contentDescription = "Add to reading list")
+                                        }
                                     }
                                 }
                             }

@@ -389,18 +389,46 @@ fun AppNavigation() {
         }
 
         composable(
-            "reader/{id}",
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) {
-            val id = it.arguments?.getLong("id") ?: return@composable
+            "reader/{id}?list={list}",
+            arguments = listOf(
+                navArgument("id") { type = NavType.LongType },
+                navArgument("list") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { entry ->
+            val id = entry.arguments?.getLong("id") ?: return@composable
+            val listId = entry.arguments?.getLong("list")?.takeIf { it > 0 }
             ReaderScreen(
                 mediaId = id, 
                 onBack = { navController.popBackStack() },
                 onNextChapter = { nextId ->
-                    navController.navigate("reader/$nextId") {
-                        popUpTo("reader/$id") { inclusive = true }
+                    val next = if (listId != null) "reader/$nextId?list=$listId" else "reader/$nextId"
+                    navController.navigate(next) {
+                        popUpTo(entry.destination.id) { inclusive = true }
                     }
-                }
+                },
+                readingListId = listId
+            )
+        }
+
+        composable("reading_lists") {
+            org.knp.vortex.ui.screens.readinglist.ReadingListsScreen(
+                onOpenList = { listId -> navController.navigate("reading_list/$listId") },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "reading_list/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val listId = backStackEntry.arguments?.getLong("id") ?: return@composable
+            org.knp.vortex.ui.screens.readinglist.ReadingListDetailScreen(
+                listId = listId,
+                onRead = { itemId -> navController.navigate("reader/$itemId?list=$listId") },
+                onBack = { navController.popBackStack() }
             )
         }
 
@@ -449,6 +477,7 @@ fun AppNavigation() {
                 onOpenPlaylist = { playlistId -> navController.navigate("playlist/$playlistId") },
                 onOpenGallery = { galleryId -> navController.navigate("gallery/$galleryId") },
                 onReadBook = { bookId -> navController.navigate("reader/$bookId") },
+                onOpenReadingLists = { navController.navigate("reading_lists") },
                 onBack = { navController.popBackStack() }
             )
         }

@@ -77,6 +77,10 @@ class ReaderViewModel @Inject constructor(
     private val _seriesName = MutableStateFlow<String?>(null)
     val seriesName: StateFlow<String?> = _seriesName.asStateFlow()
 
+    /** Set when reading from a reading list; "next" then follows the list, not the series. */
+    private val _readingListName = MutableStateFlow<String?>(null)
+    val readingListName: StateFlow<String?> = _readingListName.asStateFlow()
+
     fun updateReadingStyle(mediaId: Long, style: ReadingStyle) {
         _readingStyle.value = style
         val identifier = _seriesName.value ?: mediaId.toString()
@@ -173,8 +177,19 @@ class ReaderViewModel @Inject constructor(
     }
 
     /** PDFs render natively; everything else (epub/cbz) falls back to the web reader. */
-    fun resolveFormat(id: Long) {
+    fun resolveFormat(id: Long, readingListId: Long? = null) {
         if (_format.value != null) return
+        if (readingListId != null) {
+            viewModelScope.launch {
+                mediaRepository.getReadingListDetail(readingListId).onSuccess { list ->
+                    val idx = list.items.indexOfFirst { it.item_id == id }
+                    if (idx >= 0) {
+                        _readingListName.value = list.name
+                        _nextChapterId.value = list.items.getOrNull(idx + 1)?.item_id
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             mediaRepository.getBookInfo(id)
                 .onSuccess { info ->
@@ -207,7 +222,9 @@ class ReaderViewModel @Inject constructor(
                 
                 val currentEpisode = details.episode_number
                 val seriesId = details.series_id
-                if (details.media_type == "book" && seriesId != null) {
+                if (readingListId != null) {
+                    // Next comes from the reading list (loaded above).
+                } else if (details.media_type == "book" && seriesId != null) {
                     // Book chapters: the server returns them in reading order, so the
                     // next chapter is simply the one after this item in the list.
                     mediaRepository.getBookSeriesChapters(seriesId).onSuccess { chapters ->
@@ -236,12 +253,13 @@ fun ReaderScreen(
     mediaId: Long,
     onBack: () -> Unit,
     onNextChapter: (Long) -> Unit = {},
+    readingListId: Long? = null,
     viewModel: ReaderViewModel = hiltViewModel(),
 ) {
     val format by viewModel.format.collectAsState()
     val title by viewModel.title.collectAsState()
 
-    LaunchedEffect(mediaId) { viewModel.resolveFormat(mediaId) }
+    LaunchedEffect(mediaId) { viewModel.resolveFormat(mediaId, readingListId) }
 
     when (format) {
         null -> Box(
@@ -256,7 +274,7 @@ fun ReaderScreen(
         }
         ReaderFormat.PDF -> PdfReaderScreen(mediaId = mediaId, title = title, onBack = onBack)
         ReaderFormat.CBZ -> CbzReaderScreen(mediaId = mediaId, viewModel = viewModel, onBack = onBack, onNextChapter = onNextChapter)
-        ReaderFormat.WEB -> WebBookReader(mediaId = mediaId, viewModel = viewModel)
+        ReaderFormat.WEB -> WebBookReader(mediaId = mediaId, readingListId = readingListId, viewModel = viewModel)
     }
 }
 
@@ -264,10 +282,13 @@ fun ReaderScreen(
 @Composable
 private fun WebBookReader(
     mediaId: Long,
+    readingListId: Long?,
     viewModel: ReaderViewModel,
 ) {
     val serverUrl = viewModel.getServerUrl()
     val authToken = viewModel.getAuthToken()
+    // The web reader handles reading-list next/previous itself via `?list=`.
+    val readerUrl = "$serverUrl/reader/$mediaId" + (readingListId?.let { "?list=$it" } ?: "")
 
     // We append a timestamp to force the webview to reload and allow our injected localstorage to take effect
     var loadAttempt by remember { mutableStateOf(0) }
@@ -332,7 +353,7 @@ private fun WebBookReader(
                                         }
 
                                         if (isLogin) {
-                                            window.location.replace('$serverUrl/reader/$mediaId');
+                                            window.location.replace('$readerUrl');
                                         } else if (currentToken !== '$authToken') {
                                             window.location.reload();
                                         }
@@ -346,7 +367,7 @@ private fun WebBookReader(
                 },
                 update = { webView ->
                     if (loadAttempt == 0) {
-                        webView.loadUrl("$serverUrl/reader/$mediaId")
+                        webView.loadUrl(readerUrl)
                         loadAttempt++
                     }
                 },

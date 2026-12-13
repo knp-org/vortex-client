@@ -8,7 +8,9 @@ import org.knp.liquidglass.theme.LiquidGlassShapes
 import org.knp.liquidglass.components.GlassBackground
 import org.knp.liquidglass.components.GlassButton
 import org.knp.liquidglass.components.GlassCircularProgress
+import org.knp.liquidglass.components.GlassIconButton
 import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.vortex.ui.screens.readinglist.AddToReadingListSheet
 import org.knp.liquidglass.components.GlassSurface
 import org.knp.liquidglass.components.GlassTopBar
 import org.knp.liquidglass.theme.LiquidGlassColors
@@ -44,6 +46,11 @@ fun ComicSeriesDetailScreen(
     viewModel: ComicSeriesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var readingListItems by remember { mutableStateOf<List<Long>?>(null) }
+
+    readingListItems?.let { ids ->
+        AddToReadingListSheet(itemIds = ids, onDismiss = { readingListItems = null })
+    }
 
     GlassBackground {
         Scaffold(containerColor = Color.Transparent) { _ ->
@@ -139,18 +146,27 @@ fun ComicSeriesDetailScreen(
                                             
                                             Spacer(modifier = Modifier.height(12.dp))
                                             
-                                            // Continue Reading button
-                                            GlassButton(
-                                                onClick = { 
-                                                    uiState.chapters.firstOrNull()?.let { 
-                                                        onReadChapter(it.id) 
-                                                    }
-                                                },
-                                                shape = RoundedCornerShape(24.dp),
-                                                ) {
-                                                Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                // Continue Reading button
+                                                GlassButton(
+                                                    onClick = { 
+                                                        uiState.chapters.firstOrNull()?.let { 
+                                                            onReadChapter(it.id) 
+                                                        }
+                                                    },
+                                                    shape = RoundedCornerShape(24.dp),
+                                                    ) {
+                                                    Icon(GlassIcons.Book, contentDescription = null, modifier = Modifier.size(20.dp))
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    Text("Start Reading", fontWeight = FontWeight.Bold)
+                                                }
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Start Reading", fontWeight = FontWeight.Bold)
+                                                GlassIconButton(
+                                                    onClick = { readingListItems = uiState.chapters.map { it.id } },
+                                                    enabled = uiState.chapters.isNotEmpty()
+                                                ) {
+                                                    Icon(GlassIcons.BookmarkAdd, contentDescription = "Add all chapters to reading list")
+                                                }
                                             }
                                         }
                                     }
@@ -170,7 +186,12 @@ fun ComicSeriesDetailScreen(
                         }
 
                         items(uiState.chapters) { chapter ->
-                            ChapterItem(chapter, uiState.serverUrl, onClick = { onReadChapter(chapter.id) })
+                            ChapterItem(
+                                chapter,
+                                uiState.serverUrl,
+                                onClick = { onReadChapter(chapter.id) },
+                                onAddToReadingList = { readingListItems = listOf(chapter.id) }
+                            )
                             Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
@@ -201,7 +222,7 @@ fun ComicSeriesDetailScreen(
 }
 
 @Composable
-fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
+fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit, onAddToReadingList: () -> Unit) {
     GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
@@ -249,12 +270,13 @@ fun ChapterItem(chapter: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
                 )
             }
             
-            Icon(
-                imageVector = GlassIcons.Book,
-                contentDescription = "Read",
-                tint = Color.White.copy(alpha = 0.5f),
-                modifier = Modifier.size(24.dp)
-            )
+            GlassPlainIconButton(onClick = onAddToReadingList) {
+                Icon(
+                    imageVector = GlassIcons.BookmarkAdd,
+                    contentDescription = "Add to reading list",
+                    tint = Color.White.copy(alpha = 0.7f)
+                )
+            }
         }
     }
 }
