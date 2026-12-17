@@ -48,7 +48,6 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.knp.liquidglass.components.GlassAlert
-import org.knp.liquidglass.components.GlassCircularProgress
 import org.knp.liquidglass.components.GlassDropdownMenu
 import org.knp.liquidglass.components.GlassDropdownMenuItem
 import org.knp.liquidglass.components.GlassMenuDivider
@@ -66,8 +65,8 @@ class LightboxActions(
     /** A Cast session is connected: every settled photo is mirrored to the TV. */
     val castConnected: Boolean,
     val onShowOnCast: (ImageDto) -> Unit,
-    val settingWallpaper: Boolean,
-    val onSetWallpaper: (ImageDto, WallpaperTarget) -> Unit,
+    /** Opens the wallpaper cropper on a photo. */
+    val onSetWallpaper: (ImageDto) -> Unit,
     /** One-shot status line; [onMessageShown] clears it. */
     val message: String?,
     val onMessageShown: () -> Unit,
@@ -77,7 +76,7 @@ class LightboxActions(
  * Full-screen lightbox: swipe (or chevron-tap) between photos, pinch or double-tap to
  * zoom, drag to pan while zoomed, single tap to show/hide the chrome. Back dismisses.
  * The top bar adds a slideshow toggle, a Cast button and a menu to set the photo as
- * wallpaper or change the slideshow speed.
+ * wallpaper (via the cropper) or change the slideshow speed.
  *
  * Zoom gestures are hand-rolled instead of `detectTransformGestures` because that
  * detector consumes single-finger drags even at 1x, which would block the pager's swipe:
@@ -174,9 +173,6 @@ internal fun PhotoLightbox(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(start = 12.dp).weight(1f)
                     )
-                    if (actions.settingWallpaper) {
-                        GlassCircularProgress(modifier = Modifier.padding(8.dp).size(20.dp), color = Color.White)
-                    }
                     if (images.size > 1) {
                         GlassPlainIconButton(onClick = { playing = !playing }) {
                             Icon(
@@ -203,18 +199,15 @@ internal fun PhotoLightbox(
                             Icon(GlassIcons.MoreVertical, contentDescription = "More", tint = Color.White)
                         }
                         GlassDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            WallpaperTarget.entries.forEach { target ->
-                                GlassDropdownMenuItem(
-                                    text = "Set as wallpaper: ${target.label}",
-                                    enabled = !actions.settingWallpaper,
-                                    leadingIcon = { Icon(GlassIcons.Wallpaper, contentDescription = null) },
-                                    onClick = {
-                                        menuOpen = false
-                                        images.getOrNull(pagerState.currentPage)
-                                            ?.let { actions.onSetWallpaper(it, target) }
-                                    }
-                                )
-                            }
+                            GlassDropdownMenuItem(
+                                text = "Set as wallpaper…",
+                                leadingIcon = { Icon(GlassIcons.Wallpaper, contentDescription = null) },
+                                onClick = {
+                                    menuOpen = false
+                                    playing = false
+                                    images.getOrNull(pagerState.currentPage)?.let(actions.onSetWallpaper)
+                                }
+                            )
                             if (images.size > 1) {
                                 GlassMenuDivider()
                                 SLIDESHOW_INTERVALS.forEachIndexed { index, seconds ->

@@ -149,12 +149,25 @@ fun GalleryDetailScreen(
                     castAvailable = castAvailable,
                     castConnected = castConnected,
                     onShowOnCast = viewModel::castPhoto,
-                    settingWallpaper = uiState.settingWallpaper,
-                    onSetWallpaper = viewModel::setWallpaper,
+                    onSetWallpaper = viewModel::openWallpaperCropper,
                     message = uiState.message,
                     onMessageShown = viewModel::clearMessage,
                 ),
             )
         }
+    }
+
+    // Over the lightbox: frame, zoom and position the photo before applying it.
+    if (uiState.wallpaperImage != null) {
+        val screen = remember { viewModel.screenSize() }
+        WallpaperCropper(
+            bitmap = uiState.wallpaperBitmap,
+            screen = screen,
+            applying = uiState.settingWallpaper,
+            message = uiState.message,
+            onMessageShown = viewModel::clearMessage,
+            onApply = viewModel::applyWallpaper,
+            onDismiss = viewModel::closeWallpaperCropper,
+        )
     }
 }
