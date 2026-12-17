@@ -93,14 +93,15 @@ class MediaRepository @Inject constructor(
         still_url = still_url, rating = rating?.toFloat(), cast = creditsToJson(cast),
         director = null, age_rating = age_rating, studio = studio, trailer_url = trailer_url,
         origin_country = origin_country, collection_name = collection_name, creator = creator,
-        tags = joinOrNull(tags), page_count = page_count?.toInt()
+        tags = joinOrNull(tags), page_count = page_count?.toInt(),
+        author = author
     )
 
     private fun CardDto.toSeries(): SeriesDto =
         SeriesDto(id = id, name = title ?: "", poster_url = poster_url, season_count = 0)
 
     private fun SrvSeasonDto.toUi(): SeasonDto =
-        SeasonDto(season_number = season_number.toInt(), episode_count = episode_count.toInt(), poster_url = poster_url)
+        SeasonDto(id = id, season_number = season_number.toInt(), episode_count = episode_count.toInt(), poster_url = poster_url)
 
     private fun SrvSeriesDetailDto.toUi(): SeriesDetailDto = SeriesDetailDto(
         id = id, name = name, poster_url = poster_url, backdrop_url = backdrop_url, plot = plot,

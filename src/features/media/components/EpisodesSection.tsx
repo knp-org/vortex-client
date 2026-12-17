@@ -1,9 +1,9 @@
 import React from 'react';
 import {
     GlassButton, GlassCard, GlassHeading, GlassText, GlassSpinner,
-    IconChevronDown, IconPlaySolid,
+    IconChevronDown, IconEdit, IconPlaySolid,
 } from '@knp-org/liquid-glass-ui';
-import { SeriesDetail, Episode } from '@/types';
+import { SeriesDetail, Episode, Season } from '@/types';
 import { resolveImageUrl } from '@/services';
 
 interface EpisodesSectionProps {
@@ -15,13 +15,18 @@ interface EpisodesSectionProps {
     isSeasonOpen: boolean;
     setIsSeasonOpen: (open: boolean) => void;
     onPlay: (mediaId?: number) => void;
+    /** Admin-only edit entry points; omitted for regular users. */
+    onEditEpisode?: (episode: Episode) => void;
+    onEditSeason?: (season: Season) => void;
 }
 
 /** Season selector + episodes carousel on the series detail screen. */
 export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
     series, episodes, isEpisodesLoading,
     selectedSeason, setSelectedSeason, isSeasonOpen, setIsSeasonOpen, onPlay,
+    onEditEpisode, onEditSeason,
 }) => {
+    const currentSeason = series?.seasons.find(s => s.season_number === selectedSeason);
     return (
         <div className="mt-16 mb-12">
             <div className="flex items-center justify-between mb-6">
@@ -29,7 +34,21 @@ export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
 
                 {/* Season Selector */}
                 {series && (
-                    <div className="relative z-40">
+                    <div className="relative z-40 flex items-center gap-2">
+                        {onEditSeason && currentSeason && (
+                            <GlassButton
+                                variant="ghost"
+                                shape="pill"
+                                size="sm"
+                                className="!text-xs"
+                                title="Edit season"
+                                onClick={() => onEditSeason(currentSeason)}
+                            >
+                                <span className="inline-flex items-center gap-2">
+                                    <IconEdit size={12} glow={false} /> Edit Season
+                                </span>
+                            </GlassButton>
+                        )}
                         <GlassButton
                             variant="ghost"
                             shape="pill"
@@ -88,6 +107,17 @@ export const EpisodesSection: React.FC<EpisodesSectionProps> = ({
                                             <IconPlaySolid size={20} glow={false} className="ml-0.5" />
                                         </GlassCard>
                                     </div>
+                                    {onEditEpisode && (
+                                        <GlassButton
+                                            shape="circle"
+                                            size="xs"
+                                            title="Edit episode"
+                                            className="!absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            onClick={e => { e.stopPropagation(); onEditEpisode(episode); }}
+                                        >
+                                            <IconEdit size={12} glow={false} />
+                                        </GlassButton>
+                                    )}
                                 </div>
                                 <div className="px-1">
                                     <div className="flex justify-between items-start gap-2 mb-1">

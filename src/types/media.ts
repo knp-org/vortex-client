@@ -55,6 +55,8 @@ export interface Season {
     season_number: number;
     episode_count: number;
     poster_url?: string;
+    name?: string;
+    plot?: string;
 }
 
 export interface SeriesDetail {
@@ -106,6 +108,12 @@ export interface BookDetail {
     published_date?: string;
     isbn?: string;
     chapter_number?: number;
+    /** Comma-separated author name(s). */
+    author?: string;
+    year?: number;
+    language?: string;
+    genres?: string[];
+    tags?: string[];
     metadata_locked?: boolean;
 }
 
@@ -116,6 +124,9 @@ export interface BookSeriesDetail {
     poster_url?: string;
     backdrop_url?: string;
     rating?: number;
+    /** Comma-separated author name(s). */
+    author?: string;
+    year?: number;
 }
 
 export interface Track {
@@ -360,6 +371,9 @@ export interface MetadataPatch {
     published_date?: string | null;
     isbn?: string | null;
     page_count?: number | null;
+    /** Comma-separated author name(s) (books, book series). */
+    author?: string | null;
+    language?: string | null;
     // Episodes
     episode_number?: number | null;
     air_date?: string | null;

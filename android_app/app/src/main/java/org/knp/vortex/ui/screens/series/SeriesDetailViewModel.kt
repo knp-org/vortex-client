@@ -26,6 +26,7 @@ data class SeriesDetailUiState(
 class SeriesDetailViewModel @Inject constructor(
     private val repository: MediaRepository,
     private val settingsRepository: org.knp.vortex.data.repository.SettingsRepository,
+    private val metadataRepository: org.knp.vortex.data.repository.MetadataRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -34,17 +35,27 @@ class SeriesDetailViewModel @Inject constructor(
 
     private val seriesId: Long = savedStateHandle.get<Long>("seriesId") ?: 0L
 
+
+    private val _canEditMetadata = MutableStateFlow(false)
+    /** Metadata edits are admin-only server-side; hide the entry point for others. */
+    val canEditMetadata: StateFlow<Boolean> = _canEditMetadata.asStateFlow()
+
     init {
         loadSeriesDetail()
+        viewModelScope.launch { _canEditMetadata.value = metadataRepository.canEdit() }
+        // Reload (keeping the open season) after a save on the metadata editor screen.
+        viewModelScope.launch { metadataRepository.edits.collect { loadSeriesDetail(keepSeason = true) } }
     }
 
-    fun loadSeriesDetail() {
+    fun loadSeriesDetail(keepSeason: Boolean = false) {
+        val previousSeason = _uiState.value.selectedSeason
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             repository.getSeriesDetail(seriesId)
                 .onSuccess { detail ->
-                    // Auto-select first season if available
-                    val initialSeason = detail.seasons.firstOrNull()?.season_number ?: 1
+                    // Auto-select first season if available (or keep the open one on reload)
+                    val initialSeason = previousSeason.takeIf { keepSeason && detail.seasons.any { s -> s.season_number == it } }
+                        ?: detail.seasons.firstOrNull()?.season_number ?: 1
                     _uiState.value = SeriesDetailUiState(
                         seriesDetail = detail, 
                         selectedSeason = initialSeason,

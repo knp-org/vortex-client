@@ -1,6 +1,7 @@
 package org.knp.vortex.data.remote
 
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 data class AuthRequest(
@@ -22,4 +23,8 @@ interface AuthApi {
     // user already exists.
     @POST("/api/v1/auth/setup")
     suspend fun register(@Body request: AuthRequest): AuthResponse
+
+    /** The signed-in user (id, username, role). */
+    @GET("/api/v1/auth/me")
+    suspend fun me(): MeDto
 }

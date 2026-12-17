@@ -50,9 +50,11 @@ fun BookDetailScreen(
     mediaId: Long,
     onRead: (Long) -> Unit,
     onBack: () -> Unit,
+    onEditMetadata: (kind: String, id: Long) -> Unit = { _, _ -> },
     viewModel: BookDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val canEditMetadata by viewModel.canEditMetadata.collectAsState()
     val scrollState = rememberScrollState()
     var showMenu by remember { mutableStateOf(false) }
     var showReadingListSheet by remember { mutableStateOf(false) }
@@ -156,6 +158,20 @@ fun BookDetailScreen(
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    val byline = listOfNotNull(
+                                        media.author?.takeIf { it.isNotBlank() }?.let { "by $it" },
+                                        media.year?.toString(),
+                                    ).joinToString("  ·  ")
+                                    if (byline.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = byline,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = LiquidGlassColors.TextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                     
                                     Spacer(modifier = Modifier.height(12.dp))
                                     
@@ -250,6 +266,15 @@ fun BookDetailScreen(
                                             showMenu = false
                                         }
                                     )
+                                    if (canEditMetadata) {
+                                        GlassDropdownMenuItem(
+                                            text = "Edit Metadata",
+                                            onClick = {
+                                                showMenu = false
+                                                onEditMetadata("book", mediaId)
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }

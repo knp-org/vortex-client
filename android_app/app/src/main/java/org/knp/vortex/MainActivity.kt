@@ -546,7 +546,8 @@ fun AppNavigation() {
                     val encodedTitle = URLEncoder.encode(title ?: "", StandardCharsets.UTF_8.toString())
                     val encodedType = URLEncoder.encode(mediaType ?: "movie", StandardCharsets.UTF_8.toString())
                     navController.navigate("identify/$id/$encodedTitle/$encodedType")
-                }
+                },
+                onEditMetadata = { kind, id -> navController.navigate("edit_metadata/$kind/$id") }
             )
         }
 
@@ -596,7 +597,8 @@ fun AppNavigation() {
                     } else {
                         navController.navigate("player/$id")
                     }
-                }
+                },
+                onEditMetadata = { kind, id -> navController.navigate("edit_metadata/$kind/$id") }
             )
         }
 
@@ -608,7 +610,8 @@ fun AppNavigation() {
             org.knp.vortex.ui.screens.book.BookDetailScreen(
                 mediaId = mediaId,
                 onRead = { id -> navController.navigate("reader/$id") },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onEditMetadata = { kind, id -> navController.navigate("edit_metadata/$kind/$id") }
             )
         }
         
@@ -618,7 +621,20 @@ fun AppNavigation() {
         ) { _ ->
             org.knp.vortex.ui.screens.comic.ComicSeriesDetailScreen(
                 onBack = { navController.popBackStack() },
-                onReadChapter = { id -> navController.navigate("reader/$id") }
+                onReadChapter = { id -> navController.navigate("reader/$id") },
+                onEditMetadata = { kind, id -> navController.navigate("edit_metadata/$kind/$id") }
+            )
+        }
+
+        composable(
+            route = "edit_metadata/{kind}/{id}",
+            arguments = listOf(
+                navArgument("kind") { type = NavType.StringType },
+                navArgument("id") { type = NavType.LongType }
+            )
+        ) { _ ->
+            org.knp.vortex.ui.screens.metadata.EditMetadataScreen(
+                onBack = { navController.popBackStack() }
             )
         }
     }

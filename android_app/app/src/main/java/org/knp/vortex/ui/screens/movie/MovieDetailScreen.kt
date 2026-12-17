@@ -53,9 +53,11 @@ fun MovieDetailScreen(
     onPlay: (Long) -> Unit,
     onBack: () -> Unit,
     onIdentify: (Long, String?, String?) -> Unit = { _, _, _ -> },
+    onEditMetadata: (kind: String, id: Long) -> Unit = { _, _ -> },
     viewModel: MovieDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val canEditMetadata by viewModel.canEditMetadata.collectAsState()
     val scrollState = rememberScrollState()
     var showMenu by remember { mutableStateOf(false) }
 
@@ -339,6 +341,15 @@ fun MovieDetailScreen(
                                             showMenu = false
                                         }
                                     )
+                                    if (canEditMetadata) {
+                                        GlassDropdownMenuItem(
+                                            text = "Edit Metadata",
+                                            onClick = {
+                                                showMenu = false
+                                                onEditMetadata(uiState.media?.media_type ?: "movie", mediaId)
+                                            }
+                                        )
+                                    }
                                     GlassDropdownMenuItem(
                                         text = "Identify", // Fixed Text Color
                                         onClick = {

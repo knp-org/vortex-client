@@ -43,9 +43,11 @@ import org.knp.vortex.ui.theme.*
 fun ComicSeriesDetailScreen(
     onBack: () -> Unit,
     onReadChapter: (Long) -> Unit,
+    onEditMetadata: (kind: String, id: Long) -> Unit = { _, _ -> },
     viewModel: ComicSeriesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val canEditMetadata by viewModel.canEditMetadata.collectAsState()
     var readingListItems by remember { mutableStateOf<List<Long>?>(null) }
 
     readingListItems?.let { ids ->
@@ -207,6 +209,11 @@ fun ComicSeriesDetailScreen(
                     onBack = onBack,
                     containerColor = Color.Transparent,
                     actions = {
+                        if (canEditMetadata) {
+                            GlassPlainIconButton(onClick = { onEditMetadata("book_series", viewModel.bookSeriesId) }) {
+                                Icon(GlassIcons.Edit, contentDescription = "Edit Metadata", tint = Color.White)
+                            }
+                        }
                         GlassPlainIconButton(onClick = { viewModel.toggleSortOrder() }) {
                             Icon(
                                 imageVector = GlassIcons.Sort,

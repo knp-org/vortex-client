@@ -31,6 +31,21 @@ class VortexCastManager @Inject constructor(
         if (connection === previous) connection = null
     }
 
+    /**
+     * The shared Cast context without creating a player (photo casting needs only the
+     * session). Main thread; null on devices without Google Play services.
+     */
+    fun ensureCastContext(): CastContext? {
+        castContext?.let { return it }
+        if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) !=
+            ConnectionResult.SUCCESS) return null
+        return try {
+            CastContext.getSharedInstance(context).also { castContext = it }
+        } catch (_: RuntimeException) {
+            null
+        }
+    }
+
     // Call on the main thread. Cast is optional on devices without Google Play services.
     fun getPlayer(seekBackMs: Long, seekForwardMs: Long): CastPlayer? {
         player?.let { return it }

@@ -54,9 +54,11 @@ fun SeriesDetailScreen(
     onBack: () -> Unit,
     onIdentify: (Long, String) -> Unit,
     onPlayEpisode: (Long, String) -> Unit,
+    onEditMetadata: (kind: String, id: Long) -> Unit = { _, _ -> },
     viewModel: SeriesDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val canEditMetadata by viewModel.canEditMetadata.collectAsState()
     var showMenu by remember { mutableStateOf(false) }
 
     GlassBackground {
@@ -265,7 +267,13 @@ fun SeriesDetailScreen(
                                     contentPadding = PaddingValues(horizontal = 24.dp)
                                     ) {
                                     items(uiState.episodes, key = { it.id }) { episode ->
-                                        SleekEpisodeItem(episode, uiState.serverUrl, onClick = { onPlayEpisode(episode.id, episode.file_path) })
+                                        SleekEpisodeItem(
+                                            episode, uiState.serverUrl,
+                                            onClick = { onPlayEpisode(episode.id, episode.file_path) },
+                                            onEdit = if (canEditMetadata) {
+                                                { onEditMetadata("episode", episode.id) }
+                                            } else null
+                                        )
                                     }
                                 }
                             } else {
@@ -312,6 +320,26 @@ fun SeriesDetailScreen(
                                         showMenu = false
                                     }
                                 )
+                                if (canEditMetadata) {
+                                    GlassDropdownMenuItem(
+                                        text = "Edit Series",
+                                        onClick = {
+                                            showMenu = false
+                                            uiState.seriesDetail?.let { onEditMetadata("series", it.id) }
+                                        }
+                                    )
+                                    uiState.seriesDetail?.seasons
+                                        ?.firstOrNull { it.season_number == uiState.selectedSeason && it.id > 0 }
+                                        ?.let { season ->
+                                            GlassDropdownMenuItem(
+                                                text = "Edit Season ${season.season_number}",
+                                                onClick = {
+                                                    showMenu = false
+                                                    onEditMetadata("season", season.id)
+                                                }
+                                            )
+                                        }
+                                }
                             }
                         }
                     }
@@ -322,7 +350,7 @@ fun SeriesDetailScreen(
 }
 
 @Composable
-fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit) {
+fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit, onEdit: (() -> Unit)? = null) {
     Column(
         modifier = Modifier
             .width(280.dp)
@@ -376,6 +404,14 @@ fun SleekEpisodeItem(episode: EpisodeDto, serverUrl: String, onClick: () -> Unit
                         tint = LiquidGlassColors.TextPrimary,
                         modifier = Modifier.padding(8.dp).align(Alignment.Center)
                     )
+                }
+            }
+            if (onEdit != null) {
+                org.knp.liquidglass.components.GlassIconButton(
+                    onClick = onEdit,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(36.dp)
+                ) {
+                    Icon(GlassIcons.Edit, contentDescription = "Edit episode", tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
         }

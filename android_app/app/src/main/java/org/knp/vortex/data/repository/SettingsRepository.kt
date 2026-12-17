@@ -19,6 +19,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
         private const val KEY_AUTH_TOKEN = "auth_token"
         private const val KEY_USERNAME = "username"
+        private const val KEY_USER_ROLE = "user_role"
         private const val KEY_SAVED_URLS = "saved_urls"
         private const val DEFAULT_URL = "http://127.0.0.1:3000"
     }
@@ -92,8 +93,16 @@ class SettingsRepository @Inject constructor(
     }
 
     fun setAuthToken(token: String?) {
-        prefs.edit().putString(KEY_AUTH_TOKEN, token).apply()
+        // A new token may belong to a different user: forget the cached role.
+        prefs.edit().putString(KEY_AUTH_TOKEN, token).remove(KEY_USER_ROLE).apply()
         _authToken.value = token
+    }
+
+    /** Cached role of the signed-in user (`admin` | `user`), or null if not yet known. */
+    fun getUserRole(): String? = prefs.getString(KEY_USER_ROLE, null)
+
+    fun setUserRole(role: String?) {
+        prefs.edit().putString(KEY_USER_ROLE, role).apply()
     }
 
     fun getUsername(): String? {

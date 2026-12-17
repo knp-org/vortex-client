@@ -321,6 +321,9 @@ data class SrvMediaDetailDto(
     val published_date: String?,
     val isbn: String?,
     val chapter_number: Double?,
+    val author: String? = null,
+    val language: String? = null,
+    val metadata_locked: Boolean? = null,
     // book-series grouping (distinct from TV series_id/series_name)
     val book_series_id: Long?,
     val book_series_name: String?,
@@ -337,7 +340,9 @@ data class SrvBookSeriesDetailDto(
     val plot: String?,
     val poster_url: String?,
     val backdrop_url: String?,
-    val rating: Double?
+    val rating: Double?,
+    val author: String? = null,
+    val year: Long? = null
 )
 
 // Server `SeriesDetail` (id-keyed; genres/tags/cast are arrays).
@@ -366,7 +371,9 @@ data class SrvSeasonDto(
     val id: Long,
     val season_number: Long,
     val episode_count: Long,
-    val poster_url: String?
+    val poster_url: String?,
+    val name: String? = null,
+    val plot: String? = null
 )
 
 // Server `EpisodeDto` (no file_path; carries a stream_url instead).
@@ -589,7 +596,9 @@ data class MediaItemDto(
     val collection_name: String?,
     val creator: String?,
     val tags: String?,
-    val page_count: Int?
+    val page_count: Int?,
+    /** Books: comma-separated author name(s). */
+    val author: String? = null
 )
 
 data class LibraryDto(
@@ -625,6 +634,8 @@ data class SeriesDto(
 )
 
 data class SeasonDto(
+    /** Season's own id (for editing); 0 when unknown. */
+    val id: Long = 0,
     val season_number: Int,
     val episode_count: Int,
     val poster_url: String?

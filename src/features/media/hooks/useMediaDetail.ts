@@ -40,6 +40,9 @@ export function useMediaDetail() {
     );
     const [episodes, setEpisodes] = useState<Episode[]>([]);
     const [isEpisodesLoading, setIsEpisodesLoading] = useState(false);
+    /** Bumped to refetch the open season's episodes (e.g. after an episode edit). */
+    const [episodesNonce, setEpisodesNonce] = useState(0);
+    const reloadEpisodes = () => setEpisodesNonce(n => n + 1);
     const [isSeasonOpen, setIsSeasonOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -117,7 +120,7 @@ export function useMediaDetail() {
             }
         };
         fetchEpisodes();
-    }, [isSeries, seriesId, selectedSeason]);
+    }, [isSeries, seriesId, selectedSeason, episodesNonce]);
 
     // Favorites apply to individual items (movie/book/episode), not whole series.
     useEffect(() => {
@@ -164,8 +167,12 @@ export function useMediaDetail() {
     };
 
     /** Which entity the metadata editor should edit on this screen. */
-    const editKind: 'movie' | 'series' | 'book' | 'episode' =
-        isSeries ? 'series' : isBook ? 'book' : media?.kind === 'episode' ? 'episode' : 'movie';
+    const editKind: 'movie' | 'music_video' | 'series' | 'book' | 'episode' =
+        isSeries ? 'series'
+            : isBook ? 'book'
+            : media?.kind === 'episode' ? 'episode'
+            : media?.kind === 'music_video' ? 'music_video'
+            : 'movie';
 
     const openEditor = () => {
         setIsMenuOpen(false);
@@ -222,7 +229,7 @@ export function useMediaDetail() {
         selectedSeason, setSelectedSeason, episodes, isEpisodesLoading,
         isSeasonOpen, setIsSeasonOpen,
         isIdentifyOpen, setIsIdentifyOpen, isMenuOpen, setIsMenuOpen,
-        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata,
+        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata, reloadEpisodes,
         parsedCast, handleIdentify, handleRefresh, handlePlay,
         isFavorite, toggleFavorite,
     };

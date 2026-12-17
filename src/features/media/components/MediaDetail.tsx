@@ -21,6 +21,7 @@ import {
 } from '@knp-org/liquid-glass-ui';
 import { IdentifyModal } from './IdentifyModal';
 import { EditMetadataModal } from './EditMetadataModal';
+import { useChildEditor } from '../hooks/useChildEditor';
 import { CastRow } from './CastRow';
 import { EpisodesSection } from './EpisodesSection';
 import { resolveImageUrl } from '@/services';
@@ -34,12 +35,13 @@ export const MediaDetail: React.FC = () => {
         selectedSeason, setSelectedSeason, episodes, isEpisodesLoading,
         isSeasonOpen, setIsSeasonOpen,
         isIdentifyOpen, setIsIdentifyOpen, isMenuOpen, setIsMenuOpen,
-        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata,
+        isEditOpen, setIsEditOpen, editKind, openEditor, refreshData, canEditMetadata, reloadEpisodes,
         parsedCast, handleIdentify, handleRefresh, handlePlay,
         trailerUrl, openTrailer,
         isFavorite, toggleFavorite,
     } = useMediaDetail();
     const [isReadingListOpen, setIsReadingListOpen] = useState(false);
+    const childEditor = useChildEditor();
 
     if (isLoading) {
         return (
@@ -206,6 +208,8 @@ export const MediaDetail: React.FC = () => {
                                 )}
                                 {isBook ? (
                                     <>
+                                        {media?.author && <span>by {media.author}</span>}
+                                        {media?.publisher && <span>{media.publisher}</span>}
                                         {bookFormat && (
                                             <GlassBadge className="uppercase !text-xs">{bookFormat}</GlassBadge>
                                         )}
@@ -373,6 +377,8 @@ export const MediaDetail: React.FC = () => {
                             isSeasonOpen={isSeasonOpen}
                             setIsSeasonOpen={setIsSeasonOpen}
                             onPlay={handlePlay}
+                            onEditEpisode={canEditMetadata ? childEditor.editEpisode : undefined}
+                            onEditSeason={canEditMetadata ? childEditor.editSeason : undefined}
                         />
                     )}
                 </div>
@@ -385,6 +391,17 @@ export const MediaDetail: React.FC = () => {
                     source={isSeries ? series : media}
                     onSaved={refreshData}
                 />
+
+                {childEditor.target && (
+                    <EditMetadataModal
+                        isOpen
+                        onClose={childEditor.close}
+                        id={childEditor.target.id}
+                        kind={childEditor.target.kind}
+                        source={childEditor.target.source}
+                        onSaved={async () => { await refreshData(); reloadEpisodes(); }}
+                    />
+                )}
 
                 <IdentifyModal
                     isOpen={isIdentifyOpen}

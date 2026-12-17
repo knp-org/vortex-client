@@ -87,8 +87,24 @@ export async function del<T>(endpoint: string): Promise<T> {
     return handleResponse<T>(response);
 }
 
+/**
+ * POST a file as the raw request body (no multipart). The server sniffs the type
+ * from the bytes; the `Content-Type` is informational.
+ */
+export async function upload<T>(endpoint: string, file: Blob): Promise<T> {
+    const headers = getHeaders() as Record<string, string>;
+    headers['Content-Type'] = file.type || 'application/octet-stream';
+    const response = await fetch(`${getApiBase()}${endpoint}`, {
+        method: 'POST',
+        headers,
+        body: file,
+        credentials: 'include',
+    });
+    return handleResponse<T>(response);
+}
+
 // Re-export for convenience
-export const api = { get, post, put, del };
+export const api = { get, post, put, del, upload };
 
 /**
  * Resolves a relative URL path (e.g. /api/v1/images/foo.jpg) to an absolute URL

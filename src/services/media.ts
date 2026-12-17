@@ -67,6 +67,11 @@ export const mediaService = {
         api.put<SeriesDetail, MetadataPatch>(`/series/${id}`, body),
     updateBookSeries: (id: number | string, body: MetadataPatch) =>
         api.put<BookSeriesDetail, MetadataPatch>(`/book-series/${id}`, body),
+    /** Edit one season (name, plot, poster); `id` is the season's own id. */
+    updateSeason: (id: number | string, body: MetadataPatch) =>
+        api.put<Season, MetadataPatch>(`/seasons/${id}`, body),
+    /** Upload custom artwork; returns the server URL to store in a `*_url` field. */
+    uploadArtwork: (file: File) => api.upload<{ url: string }>('/artwork', file),
     refreshMedia: (id: number | string) => api.post(`/media/${id}/refresh`),
     identifyMedia: (id: number | string, body: IdentifyBody) => api.post(`/media/${id}/identify`, body),
     refreshSeries: (id: number | string) => api.post(`/series/${id}/refresh`),

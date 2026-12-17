@@ -119,6 +119,8 @@ export const BookSeriesDetail: React.FC = () => {
 
                             <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-gray-400 mb-6">
                                 <GlassBadge className="uppercase !text-xs">Series</GlassBadge>
+                                {series.author && <span>by {series.author}</span>}
+                                {series.year && <span>{series.year}</span>}
                                 <span>{chapters.length} Chapters</span>
                                 {series.rating && (
                                     <span>★ {(series.rating / 2).toFixed(1)}</span>

@@ -76,6 +76,12 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideMetadataApi(retrofit: Retrofit): org.knp.vortex.data.remote.MetadataApi {
+        return retrofit.create(org.knp.vortex.data.remote.MetadataApi::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideAuthApi(retrofit: Retrofit): org.knp.vortex.data.remote.AuthApi {
         return retrofit.create(org.knp.vortex.data.remote.AuthApi::class.java)
     }

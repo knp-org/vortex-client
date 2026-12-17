@@ -21,13 +21,27 @@ data class MovieDetailUiState(
 @HiltViewModel
 class MovieDetailViewModel @Inject constructor(
     private val repository: MediaRepository,
-    private val settingsRepository: org.knp.vortex.data.repository.SettingsRepository
+    private val settingsRepository: org.knp.vortex.data.repository.SettingsRepository,
+    private val metadataRepository: org.knp.vortex.data.repository.MetadataRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MovieDetailUiState(serverUrl = settingsRepository.getServerUrl()))
     val uiState: StateFlow<MovieDetailUiState> = _uiState.asStateFlow()
 
+    private val _canEditMetadata = MutableStateFlow(false)
+    /** Metadata edits are admin-only server-side; hide the entry point for others. */
+    val canEditMetadata: StateFlow<Boolean> = _canEditMetadata.asStateFlow()
+
+    private var loadedId: Long? = null
+
+    init {
+        viewModelScope.launch { _canEditMetadata.value = metadataRepository.canEdit() }
+        // Reload after a save on the metadata editor screen.
+        viewModelScope.launch { metadataRepository.edits.collect { loadedId?.let { loadMedia(it) } } }
+    }
+
     fun loadMedia(id: Long) {
+        loadedId = id
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             repository.getMediaDetails(id)

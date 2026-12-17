@@ -30,6 +30,7 @@ data class ComicSeriesUiState(
 class ComicSeriesViewModel @Inject constructor(
     private val repository: MediaRepository,
     private val settingsRepository: org.knp.vortex.data.repository.SettingsRepository,
+    private val metadataRepository: org.knp.vortex.data.repository.MetadataRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -38,8 +39,18 @@ class ComicSeriesViewModel @Inject constructor(
 
     private val seriesId: Long = savedStateHandle.get<Long>("seriesId") ?: 0L
 
+
+    private val _canEditMetadata = MutableStateFlow(false)
+    /** Metadata edits are admin-only server-side; hide the entry point for others. */
+    val canEditMetadata: StateFlow<Boolean> = _canEditMetadata.asStateFlow()
+
+    /** The book series' own id (for the metadata editor). */
+    val bookSeriesId: Long get() = seriesId
+
     init {
         loadSeriesDetail()
+        viewModelScope.launch { _canEditMetadata.value = metadataRepository.canEdit() }
+        viewModelScope.launch { metadataRepository.edits.collect { loadSeriesDetail() } }
     }
 
     fun loadSeriesDetail() {
