@@ -180,6 +180,10 @@ export interface Photo {
     taken_at?: string;
     width?: number;
     height?: number;
+    /** File modification time, "YYYY-MM-DD HH:MM:SS" UTC. */
+    modified_at?: string;
+    /** When the photo was first scanned into the library. */
+    added_at?: string;
     url: string;
     thumb_url: string;
 }

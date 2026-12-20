@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-    GlassButton, GlassSpinner, GlassEmptyState, GlassPhotoGrid, GlassLightbox,
+    GlassButton, GlassSpinner, GlassEmptyState, GlassPhotoGrid, GlassLightbox, GlassSelect,
     IconArrowLeft, IconEdit, IconCheck, IconTrash, IconClose, IconInfo, IconPlus,
     type GlassPhotoItem, type GlassLightboxSlide,
 } from '@knp-org/liquid-glass-ui';
@@ -14,6 +14,7 @@ import { EditGalleryModal } from './EditGalleryModal';
 import { PhotoMetaPanel } from './PhotoMetaPanel';
 import { AddPhotosModal } from './AddPhotosModal';
 import { MoveToAlbumModal } from './MoveToAlbumModal';
+import { usePhotoSort, PHOTO_SORT_OPTIONS } from '../hooks/usePhotoSort';
 
 export const GalleryDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -45,8 +46,10 @@ export const GalleryDetail: React.FC = () => {
 
     useEffect(() => { load(); }, [load]);
 
+    const { sort, setSort, sorted } = usePhotoSort(gallery?.images);
+
     const photos: GlassPhotoItem[] = useMemo(
-        () => (gallery?.images ?? []).map((p) => ({
+        () => sorted.map((p) => ({
             id: p.id,
             thumbUrl: resolveImageUrl(p.thumb_url),
             url: resolveImageUrl(p.url),
@@ -54,7 +57,7 @@ export const GalleryDetail: React.FC = () => {
             width: p.width,
             height: p.height,
         })),
-        [gallery],
+        [sorted],
     );
 
     const slides: GlassLightboxSlide[] = useMemo(
@@ -179,6 +182,16 @@ export const GalleryDetail: React.FC = () => {
                 </div>
 
                 {/* Photos */}
+                {photos.length > 1 && (
+                    <div className="flex justify-end">
+                        <GlassSelect
+                            value={sort}
+                            options={PHOTO_SORT_OPTIONS}
+                            onChange={setSort}
+                            containerClassName="w-60"
+                        />
+                    </div>
+                )}
                 {photos.length === 0 ? (
                     <GlassEmptyState
                         icon="🖼️"

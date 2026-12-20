@@ -7,6 +7,8 @@ import org.knp.liquidglass.components.glassSurface
 import org.knp.liquidglass.theme.LiquidGlassShapes
 
 import org.knp.liquidglass.components.GlassPlainIconButton
+import org.knp.liquidglass.components.GlassDropdownMenu
+import org.knp.liquidglass.components.GlassDropdownMenuItem
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -84,12 +86,29 @@ fun GalleryDetailScreen(
     var slideshow by remember { mutableStateOf(false) }
     val castAvailable = remember { viewModel.photoCaster.isAvailable() }
     val castConnected by viewModel.photoCaster.connected.collectAsState()
-    val hasPhotos = !uiState.gallery?.images.isNullOrEmpty()
+    val hasPhotos = uiState.images.isNotEmpty()
+    var sortMenuOpen by remember { mutableStateOf(false) }
 
     LibraryScaffold(
         title = uiState.gallery?.name ?: "Album",
         onBack = onBack,
         actions = {
+            if (uiState.images.size > 1) {
+                Box {
+                    GlassPlainIconButton(onClick = { sortMenuOpen = true }) {
+                        Icon(GlassIcons.Sort, contentDescription = "Sort photos", tint = Color.White)
+                    }
+                    GlassDropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        PhotoSort.entries.forEach { option ->
+                            GlassDropdownMenuItem(
+                                text = option.label,
+                                selected = option == uiState.sort,
+                                onClick = { sortMenuOpen = false; viewModel.setSort(option) }
+                            )
+                        }
+                    }
+                }
+            }
             if (hasPhotos) {
                 GlassPlainIconButton(onClick = { slideshow = true; lightboxIndex = 0 }) {
                     Icon(GlassIcons.Slideshow, contentDescription = "Slideshow", tint = Color.White)
@@ -102,7 +121,7 @@ fun GalleryDetailScreen(
             uiState.error != null -> LibraryError(uiState.error)
             !hasPhotos -> LibraryEmpty("This album has no photos yet.")
             else -> {
-                val images = uiState.gallery!!.images
+                val images = uiState.images
                 uiState.gallery!!.description?.takeIf { it.isNotBlank() }?.let { desc ->
                     Text(
                         text = desc,
@@ -136,7 +155,7 @@ fun GalleryDetailScreen(
     }
 
     lightboxIndex?.let { start ->
-        val images = uiState.gallery?.images.orEmpty()
+        val images = uiState.images
         if (images.isNotEmpty()) {
             PhotoLightbox(
                 images = images,

@@ -256,6 +256,8 @@ data class ImageDto(
     val taken_at: String?,
     val width: Long?,
     val height: Long?,
+    val modified_at: String? = null, // file mtime, "YYYY-MM-DD HH:MM:SS" UTC
+    val added_at: String? = null, // when first scanned into the library
     val url: String,
     val thumb_url: String
 )

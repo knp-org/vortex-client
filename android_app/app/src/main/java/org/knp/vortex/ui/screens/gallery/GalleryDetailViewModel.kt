@@ -34,6 +34,9 @@ import javax.inject.Inject
 
 data class GalleryDetailUiState(
     val gallery: GalleryDetailDto? = null,
+    /** The album's photos in [sort] order — what the grid and lightbox show. */
+    val images: List<ImageDto> = emptyList(),
+    val sort: PhotoSort = PhotoSort.DEFAULT,
     val isLoading: Boolean = true,
     val error: String? = null,
     val serverUrl: String = "",
@@ -63,7 +66,12 @@ class GalleryDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(GalleryDetailUiState(serverUrl = settingsRepository.getServerUrl()))
+    private val _uiState = MutableStateFlow(
+        GalleryDetailUiState(
+            serverUrl = settingsRepository.getServerUrl(),
+            sort = PhotoSort.fromName(settingsRepository.getPhotoSort()),
+        )
+    )
     val uiState: StateFlow<GalleryDetailUiState> = _uiState.asStateFlow()
 
     private val galleryId: Long = savedStateHandle.get<Long>("galleryId") ?: 0L
@@ -76,9 +84,17 @@ class GalleryDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             repository.getGalleryDetail(galleryId)
-                .onSuccess { _uiState.value = _uiState.value.copy(isLoading = false, gallery = it) }
+                .onSuccess { g ->
+                    _uiState.update { it.copy(isLoading = false, gallery = g, images = it.sort.sort(g.images)) }
+                }
                 .onFailure { _uiState.value = _uiState.value.copy(isLoading = false, error = it.message) }
         }
+    }
+
+    /** Reorder the album's photos and remember the choice for every album. */
+    fun setSort(sort: PhotoSort) {
+        settingsRepository.setPhotoSort(sort.name)
+        _uiState.update { it.copy(sort = sort, images = sort.sort(it.gallery?.images.orEmpty())) }
     }
 
     /** Absolute URL for the full-size photo; the endpoint is protected, so carry the token. */

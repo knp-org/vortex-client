@@ -21,6 +21,7 @@ class SettingsRepository @Inject constructor(
         private const val KEY_USERNAME = "username"
         private const val KEY_USER_ROLE = "user_role"
         private const val KEY_SAVED_URLS = "saved_urls"
+        private const val KEY_PHOTO_SORT = "photo_sort"
         private const val DEFAULT_URL = "http://127.0.0.1:3000"
     }
 
@@ -54,6 +55,13 @@ class SettingsRepository @Inject constructor(
         val newSet = currentSet.toMutableSet().apply { add(normalizedUrl) }
         prefs.edit().putStringSet(KEY_SAVED_URLS, newSet).apply()
         _savedUrls.value = newSet.toList()
+    }
+
+    /** Album photo sort order (a `PhotoSort` name), or null if never chosen. */
+    fun getPhotoSort(): String? = prefs.getString(KEY_PHOTO_SORT, null)
+
+    fun setPhotoSort(sort: String) {
+        prefs.edit().putString(KEY_PHOTO_SORT, sort).apply()
     }
 
     fun getServerUrl(): String {

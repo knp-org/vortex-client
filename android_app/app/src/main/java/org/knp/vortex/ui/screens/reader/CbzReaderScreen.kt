@@ -56,14 +56,30 @@ fun CbzReaderScreen(
         val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { totalPages })
         val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialPage)
 
+        // Webtoon pages expand from one placeholder item into several strip items once
+        // their size is known, so list indices and page numbers differ.
+        val webtoonPages = remember { mutableStateMapOf<Int, WebtoonPageInfo>() }
+        fun itemsInPage(page: Int) = webtoonPages[page]?.stripCount ?: 1
+        fun webtoonIndexOf(page: Int) = (0 until page).sumOf { itemsInPage(it) }
+        fun webtoonPageAt(index: Int): Int {
+            var start = 0
+            for (page in 0 until pageCount) {
+                start += itemsInPage(page)
+                if (index < start) return page
+            }
+            return pageCount
+        }
+
         // Save the page being read so "Continue Reading" resumes here.
         // On a style switch, first move the newly shown view to the current page
         // so its (stale) position isn't saved over the real one.
         LaunchedEffect(pagerState, listState, readingStyle) {
             val page = viewModel.currentPageIndex
             val pages = if (readingStyle == ReadingStyle.WEBTOON) {
-                if (listState.firstVisibleItemIndex != page) listState.scrollToItem(page)
-                snapshotFlow { listState.firstVisibleItemIndex }
+                if (webtoonPageAt(listState.firstVisibleItemIndex) != page) {
+                    listState.scrollToItem(webtoonIndexOf(page))
+                }
+                snapshotFlow { webtoonPageAt(listState.firstVisibleItemIndex) }
             } else {
                 if (pagerState.currentPage != page) pagerState.scrollToPage(page)
                 snapshotFlow { pagerState.currentPage }
@@ -114,16 +130,25 @@ fun CbzReaderScreen(
                         state = listState,
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(pageCount) { page ->
-                            AsyncImage(
-                                model = ImageRequest.Builder(LocalContext.current)
-                                    .data("$serverUrl/api/v1/books/$mediaId/page/$page")
-                                    .crossfade(true)
-                                    .build(),
-                                contentDescription = "Page ${page + 1}",
-                                modifier = Modifier.fillMaxWidth(),
-                                contentScale = ContentScale.FillWidth
-                            )
+                        for (page in 0 until pageCount) {
+                            val url = "$serverUrl/api/v1/books/$mediaId/page/$page"
+                            val info = webtoonPages[page]
+                            if (info == null) {
+                                item(key = "p$page") {
+                                    WebtoonPagePlaceholder(url) { webtoonPages[page] = it }
+                                }
+                            } else {
+                                // Strip 0 keeps the placeholder's key so the scroll
+                                // position stays anchored when the page expands.
+                                items(info.stripCount, key = { if (it == 0) "p$page" else "p$page-$it" }) { strip ->
+                                    WebtoonStrip(
+                                        url = url,
+                                        info = info,
+                                        index = strip,
+                                        contentDescription = if (strip == 0) "Page ${page + 1}" else null
+                                    )
+                                }
+                            }
                         }
                         // Always show an end-of-chapter panel in webtoon mode so the
                         // "Read Next Chapter" action is reliably reachable (and the
@@ -158,7 +183,7 @@ fun CbzReaderScreen(
             }
 
             if (showControls) {
-                val currentDisplayPage = if (readingStyle == ReadingStyle.WEBTOON) listState.firstVisibleItemIndex + 1 else pagerState.currentPage + 1
+                val currentDisplayPage = if (readingStyle == ReadingStyle.WEBTOON) webtoonPageAt(listState.firstVisibleItemIndex) + 1 else pagerState.currentPage + 1
                 val displayPageText = if (currentDisplayPage > pageCount) "End of Chapter" else "$currentDisplayPage / $pageCount"
                 
                 // Top Bar using Liquid Glass
