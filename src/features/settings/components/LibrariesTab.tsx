@@ -133,7 +133,7 @@ export const LibrariesTab: React.FC = () => {
                         libraries.map((lib) => {
                             const busy = scanningLibraryId === lib.id || refreshingLibraryId === lib.id;
                             return (
-                                <GlassCard key={lib.id} className="flex items-center justify-between p-4">
+                                <GlassCard key={lib.id} className="relative flex items-center justify-between p-4 has-[.glass-menu]:z-10">
                                     <div className="flex items-center space-x-4">
                                         <div className="w-10 h-10 rounded-xl bg-white/10 border border-outline flex items-center justify-center text-xl text-primary">
                                             {libraryIcon(lib.library_type)}
